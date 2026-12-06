@@ -82,6 +82,25 @@ BRIO_SECRET="a-long-random-phrase" BRIO_BASE_URL="https://your.domain" npm start
 
 Or with Docker: `docker build -t brio .` and `docker run -p 3000:3000 -v brio-data:/data -e BRIO_SECRET=... -e BRIO_BASE_URL=... brio`. Variables are listed in `.env.example`. `BRIO_SECRET` is required in production; use `https` in `BRIO_BASE_URL` so the session cookie is `Secure`.
 
+## Run as a demo (Docker)
+
+Production image, port 3000, SQLite in a volume at `/data`:
+
+```sh
+docker build -t edsondev-demo-brio .
+docker run -d --name edsondev-demo-brio -p 3000:3000 \
+  -e BRIO_BASE_URL=https://brio.edsondev.com.br -e DEMO_RESET_HOURS=6 \
+  -m 192m -v brio_data:/data edsondev-demo-brio
+```
+
+On the first boot the entrypoint generates a random `BRIO_SECRET` persisted in the volume (`/data/brio_secret.txt`,
+never committed), waits for the server, seeds the sample data through the API (`scripts/seed.mjs`; account
+`demo@brio.test` / `demo-brio-2026`) and keeps e-mail in the outbox file (`BRIO_MAIL_LOG=1`, `/data/outbox.log`) —
+no SMTP is contacted. A background loop wipes the data and re-seeds every `DEMO_RESET_HOURS` hours
+(default 6; `0` disables it), logging each reset to stdout without dropping the server. Health check: `GET /health`.
+
+Demo credential: `demo@brio.test` / `demo-brio-2026`.
+
 ## How to test
 
 ```sh
