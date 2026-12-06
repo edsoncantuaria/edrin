@@ -6,3 +6,7 @@ playwright-report
 .git
 .env*
 !.env.example
+.claude
+docs
+tests
+e2e

@@ -6,14 +6,17 @@ RUN npm ci --ignore-scripts
 COPY . .
 RUN npm run build
 
-# Runtime enxuto: node sem simbolos de depuracao e sem npm/corepack/yarn (nada deles roda aqui dentro)
-FROM node:24-alpine
+# Standalone sem sharp/@img: o Brio não usa next/image, então o otimizador de imagens não roda.
+RUN rm -rf .next/standalone/node_modules/sharp .next/standalone/node_modules/@img \
+    && find .next/standalone/node_modules -type f \( -name '*.d.ts' -o -name '*.map' -o -name '*.md' \) -delete
+
+# Runtime: Alpine com o Node 24 dos pacotes, bem menor que node:24-alpine (strip do binário
+# numa camada nova duplicava o node na imagem). icu-data-full: valores e datas saem em pt-BR
+# no servidor (SSR e PDF), que o ICU reduzido não cobre.
+FROM alpine:3.24
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 BRIO_DB=/data/brio.db BRIO_OUTBOX=/data/outbox.log
-RUN apk add --no-cache binutils \
-    && strip --strip-all /usr/local/bin/node \
-    && apk del binutils \
-    && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
-              /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn* /usr/local/bin/docker-entrypoint.sh
+RUN apk add --no-cache nodejs icu-data-full \
+    && addgroup -g 1000 node && adduser -u 1000 -G node -s /bin/sh -D node
 WORKDIR /app
 COPY --from=build /app/.next/standalone ./
 COPY --chmod=755 docker/demo-entrypoint.sh docker/demo-entrypoint.sh
