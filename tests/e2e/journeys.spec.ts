@@ -99,7 +99,7 @@ test("4. reaproveitar: duplicar, salvar como modelo, usar o modelo e o catálogo
   await page.getByRole("button", { name: "Duplicar" }).click();
   await page.waitForURL((u) => u.pathname.startsWith("/propostas/") && !u.pathname.endsWith(id));
   await expect(page.locator("h1")).toContainText("cópia");
-  await expect(page.locator("#client")).toHaveValue(/.+/); // cliente recorrente já preenchido
+  await expect(page.locator("#client")).not.toContainText("Sem cliente"); // cliente recorrente já preenchido
 
   await page.goto("/catalogo");
   await page.getByRole("button", { name: "Novo item" }).click();
@@ -196,7 +196,8 @@ test("8. editor: total, parcelas e PDF coerentes e em inglês", async ({ page })
   await signup(page);
   await newProposalFromTemplate(page);
   await expect(page.getByTestId("total")).toHaveText(/R\$\s*6\.200,00/);
-  await page.locator("#dtype").selectOption("pct");
+  await page.locator("#dtype").click();
+  await page.getByRole("option", { name: "Percentual" }).click();
   await page.locator("#dval").fill("10");
   await expect(page.getByTestId("total")).toHaveText(/R\$\s*5\.580,00/);
   await page.locator("#inst").fill("3");
@@ -226,7 +227,8 @@ test("9. modelos: criar em branco, editar o conteúdo e usar numa proposta nova"
   await page.goto("/modelos");
   await page.getByRole("button", { name: "Novo modelo" }).click();
   await page.getByLabel("Nome do modelo").fill("Landing page rápida");
-  await page.getByLabel("Começar de").selectOption("blank");
+  await page.getByLabel("Começar de").click();
+  await page.getByRole("option", { name: "Em branco" }).click();
   await page.getByRole("button", { name: "Criar e editar" }).click();
   await page.waitForURL(/\/modelos\/[0-9a-f-]{36}$/);
   await page.locator("#scope").fill("Uma página com formulário de contato.");

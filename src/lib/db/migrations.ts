@@ -287,4 +287,9 @@ ALTER TABLE workspaces ADD COLUMN auto_remind_days INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE versions ADD COLUMN auto_reminded_at TEXT;
 `,
   },
+  {
+    id: 11,
+    name: "foto_cliente",
+    sql: `ALTER TABLE clients ADD COLUMN avatar TEXT NOT NULL DEFAULT '';`,
+  },
 ];

@@ -7,6 +7,7 @@ import { errMessage } from "@/lib/i18n";
 import { tu } from "@/lib/i18n-ui";
 import { formatMoney } from "@/lib/money";
 import type { ChargeView } from "@/lib/service/charges";
+import { DateField } from "./Inputs";
 import type { Locale } from "@/lib/types";
 
 /** Cobrança no mesmo sistema da proposta: aberto em revisão, pago em tinta, vencido em vermelho cheio, cancelado hachurado e riscado. */
@@ -249,7 +250,7 @@ export function ChargesPanel({
                 >
                   <div className="f" style={{ minWidth: 160 }}>
                     <label htmlFor={`paid-${c.id}`}>{u.chargePaidAt}</label>
-                    <input id={`paid-${c.id}`} type="date" className="in num" value={paidDate} onChange={(e) => setPaidDate(e.target.value)} required />
+                    <DateField id={`paid-${c.id}`} locale={locale} value={paidDate} onChange={setPaidDate} required />
                   </div>
                   <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>{u.chargeMarkPaid}</button>
                 </form>
@@ -273,7 +274,7 @@ export function ChargesPanel({
                   </div>
                   <div className="f" style={{ maxWidth: 200 }}>
                     <label htmlFor={`due-${c.id}`}>{u.chargeDue}</label>
-                    <input id={`due-${c.id}`} type="date" className="in num" value={dueInput} onChange={(e) => setDueInput(e.target.value)} />
+                    <DateField id={`due-${c.id}`} locale={locale} value={dueInput} onChange={setDueInput} />
                   </div>
                   <div className="row">
                     <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>{u.chargeSaveLine}</button>

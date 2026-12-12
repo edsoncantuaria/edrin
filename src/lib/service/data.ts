@@ -53,7 +53,7 @@ export function importAll(db: Db, ws: string, payload: unknown): { clients: numb
       if (!parsed.success) throw badRequest("import_invalid", "Cliente inválido no arquivo.");
       const id = newId();
       clientMap.set(c.id as string, id);
-      db.prepare("INSERT INTO clients (id, workspace_id, name, company, email, phone, document, notes, created_at) VALUES (?,?,?,?,?,?,?,?,?)").run(id, ws, parsed.data.name, parsed.data.company, parsed.data.email, parsed.data.phone, parsed.data.document, parsed.data.notes, (c.created_at as string) ?? at);
+      db.prepare("INSERT INTO clients (id, workspace_id, name, company, email, phone, document, notes, avatar, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)").run(id, ws, parsed.data.name, parsed.data.company, parsed.data.email, parsed.data.phone, parsed.data.document, parsed.data.notes, parsed.data.avatar, (c.created_at as string) ?? at);
     }
     for (const c of p.catalog as Rec[]) {
       const parsed = catalogSchema.safeParse({ name: c.name, description: c.description, unit: c.unit, priceCents: c.price_cents });

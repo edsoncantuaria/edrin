@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Copy, Download, Mail, MessageCircle, Plus, Send, Trash2 } from "lucide-react";
-import { MoneyInput, PctInput, QtyInput } from "./Inputs";
+import { IntInput, MoneyInput, PctInput, QtyInput, Select } from "./Inputs";
 import { buildPdf, PdfPreview } from "./PdfPreview";
 import { Acc } from "./Acc";
 import { StatusPill } from "./StatusPill";
@@ -308,10 +308,7 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
                   <div className="f"><label htmlFor="tplname">{tu(locale).templateName}</label><input id="tplname" className="in" value={tplTitle} maxLength={120} onChange={(e) => setTplTitle(e.target.value)} /><span className="hint">{tu(locale).templateHint}</span></div>
                 ) : (<>
                 <div className="f"><label htmlFor="client">{t.chooseClient}</label>
-                  <select id="client" data-field="client" aria-invalid={bad("client")} className="in" value={clientId} onChange={(e) => setClientId(e.target.value)}>
-                    <option value="">{t.noClient}</option>
-                    {clientList.map((c) => <option key={c.id} value={c.id}>{c.name}{c.company ? ` · ${c.company}` : ""}</option>)}
-                  </select></div>
+                  <Select id="client" field="client" invalid={bad("client")} ariaLabel={t.chooseClient} value={clientId} onChange={setClientId} options={[{ value: "", label: t.noClient }, ...clientList.map((c) => ({ value: c.id, label: c.company ? `${c.name} · ${c.company}` : c.name }))]} /></div>
                 {newClient ? (
                   <div className="grid2">
                     <div className="f"><label htmlFor="nc-name">{t.name}</label><input id="nc-name" className="in" value={newClient.name} maxLength={160} onChange={(e) => setNewClient({ ...newClient, name: e.target.value })} /></div>
@@ -381,31 +378,24 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
                   </div>
                 ))}
                 <div className="row">
-                  <select aria-label={t.addFromCatalog} className="in" style={{ flex: 1, minWidth: 180 }} value={catalogPick} onChange={(e) => {
-                    const c = catalog.find((x) => x.id === e.target.value);
+                  <Select ariaLabel={t.addFromCatalog} style={{ flex: 1, minWidth: 180 }} value={catalogPick} onChange={(v) => {
+                    const c = catalog.find((x) => x.id === v);
                     if (c) set("items", [...data.items, { name: c.name, description: c.description, unit: c.unit, group: "", optional: false, qtyH: 100, priceCents: c.priceCents }]);
                     setCatalogPick("");
-                  }}>
-                    <option value="">{t.addFromCatalog}</option>
-                    {catalog.map((c) => <option key={c.id} value={c.id}>{c.name} · {formatMoney(c.priceCents, locale, data.currency)}</option>)}
-                  </select>
+                  }} options={[{ value: "", label: t.addFromCatalog }, ...catalog.map((c) => ({ value: c.id, label: `${c.name} · ${formatMoney(c.priceCents, locale, data.currency)}` }))]} />
                   <button className="btn" onClick={() => set("items", [...data.items, { name: "", description: "", unit: "", group: "", optional: false, qtyH: 100, priceCents: 0 }])}><Plus aria-hidden="true" />{t.addBlank}</button>
                 </div>
 
                 <div className="grid2">
                   <div className="f"><label htmlFor="dtype">{t.discount}</label>
-                    <select id="dtype" className="in" value={disc.type} onChange={(e) => set("discount", e.target.value === "pct" ? { type: "pct", bp: 0 } : e.target.value === "fixed" ? { type: "fixed", cents: 0 } : { type: "none" })}>
-                      <option value="none">{t.discountNone}</option><option value="pct">{t.discountPct}</option><option value="fixed">{t.discountFixed}</option>
-                    </select></div>
+                    <Select id="dtype" ariaLabel={t.discount} value={disc.type} onChange={(v) => set("discount", v === "pct" ? { type: "pct", bp: 0 } : v === "fixed" ? { type: "fixed", cents: 0 } : { type: "none" })} options={[{ value: "none", label: t.discountNone }, { value: "pct", label: t.discountPct }, { value: "fixed", label: t.discountFixed }]} /></div>
                   {disc.type === "pct" && <div className="f"><label htmlFor="dval">{t.discount} (%)</label><PctInput id="dval" label={t.discount} bp={disc.bp} onChange={(bp) => set("discount", { type: "pct", bp })} /></div>}
                   {disc.type === "fixed" && <div className="f"><label htmlFor="dval">{t.discount}</label><MoneyInput id="dval" cents={disc.cents} locale={locale} onChange={(cents) => set("discount", { type: "fixed", cents })} /></div>}
                 </div>
                 <div className="grid2">
                   <div className="f"><label htmlFor="taxr">{t.taxRate}</label><PctInput id="taxr" label={t.taxRate} bp={data.tax.bp} onChange={(bp) => set("tax", { ...data.tax, bp })} /></div>
                   <div className="f"><label htmlFor="taxm">{t.tax}</label>
-                    <select id="taxm" className="in" value={data.tax.mode} onChange={(e) => set("tax", { ...data.tax, mode: e.target.value as "added" | "included" })}>
-                      <option value="added">{t.taxAdded}</option><option value="included">{t.taxIncluded}</option>
-                    </select></div>
+                    <Select id="taxm" ariaLabel={t.tax} value={data.tax.mode} onChange={(v) => set("tax", { ...data.tax, mode: v as "added" | "included" })} options={[{ value: "added", label: t.taxAdded }, { value: "included", label: t.taxIncluded }]} /></div>
                 </div>
 
                 <div className="totals num" data-testid="totals">
@@ -420,12 +410,10 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
 
               <Acc id="s-cond" title={t.conditionsSection} open>
                 <div className="grid2">
-                  <div className="f"><label htmlFor="inst">{t.installments}</label><input id="inst" type="number" min={1} max={48} className="in num" value={data.installments} onChange={(e) => set("installments", Math.min(48, Math.max(1, Math.floor(Number(e.target.value) || 1))))} /></div>
-                  <div className="f"><label htmlFor="valid">{t.validityDays}</label><input id="valid" type="number" min={1} max={365} className="in num" value={data.validityDays} onChange={(e) => set("validityDays", Math.min(365, Math.max(1, Math.floor(Number(e.target.value) || 1))))} /></div>
+                  <div className="f"><label htmlFor="inst">{t.installments}</label><IntInput id="inst" ariaLabel={t.installments} min={1} max={48} value={data.installments} onChange={(n) => set("installments", n)} /></div>
+                  <div className="f"><label htmlFor="valid">{t.validityDays}</label><IntInput id="valid" ariaLabel={t.validityDays} min={1} max={365} value={data.validityDays} onChange={(n) => set("validityDays", n)} /></div>
                   <div className="f"><label htmlFor="etype">{t.entry}</label>
-                    <select id="etype" className="in" value={entry.type} onChange={(e) => set("entry", e.target.value === "pct" ? { type: "pct", bp: 3000 } : e.target.value === "fixed" ? { type: "fixed", cents: 0 } : { type: "none" })}>
-                      <option value="none">{t.entryNone}</option><option value="pct">{t.discountPct}</option><option value="fixed">{t.discountFixed}</option>
-                    </select></div>
+                    <Select id="etype" ariaLabel={t.entry} value={entry.type} onChange={(v) => set("entry", v === "pct" ? { type: "pct", bp: 3000 } : v === "fixed" ? { type: "fixed", cents: 0 } : { type: "none" })} options={[{ value: "none", label: t.entryNone }, { value: "pct", label: t.discountPct }, { value: "fixed", label: t.discountFixed }]} /></div>
                   {entry.type === "pct" && <div className="f"><label htmlFor="eval">{t.entry} (%)</label><PctInput id="eval" label={t.entry} bp={entry.bp} onChange={(bp) => set("entry", { type: "pct", bp })} /></div>}
                   {entry.type === "fixed" && <div className="f"><label htmlFor="eval">{t.entry}</label><MoneyInput id="eval" cents={entry.cents} locale={locale} onChange={(cents) => set("entry", { type: "fixed", cents })} /></div>}
                 </div>
@@ -445,13 +433,10 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
                   </div>
                 ))}
                 <div className="row">
-                  <select aria-label={x.clausePreset} className="in" style={{ flex: 1, minWidth: 180 }} value="" onChange={(e) => {
-                    const pr = clausePresets[data.lang].find((q) => q.id === e.target.value);
+                  <Select ariaLabel={x.clausePreset} style={{ flex: 1, minWidth: 180 }} value="" onChange={(v) => {
+                    const pr = clausePresets[data.lang].find((q) => q.id === v);
                     if (pr) set("clauses", [...data.clauses, { title: pr.title, body: pr.body }]);
-                  }}>
-                    <option value="">{x.clausePreset}</option>
-                    {clausePresets[data.lang].map((q) => <option key={q.id} value={q.id}>{q.title}</option>)}
-                  </select>
+                  }} options={[{ value: "", label: x.clausePreset }, ...clausePresets[data.lang].map((q) => ({ value: q.id, label: q.title }))]} />
                   <button className="btn" onClick={() => set("clauses", [...data.clauses, { title: "", body: "" }])}><Plus aria-hidden="true" />{x.addClause}</button>
                 </div>
               </Acc>

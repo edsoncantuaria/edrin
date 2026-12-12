@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { BookMarked, Plus, Search } from "lucide-react";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Pager } from "./Pager";
+import { Select } from "./Inputs";
 import { api, ApiError } from "@/lib/client";
 import { formatMoney } from "@/lib/money";
 import { errMessage, tr } from "@/lib/i18n";
@@ -57,9 +58,7 @@ export function TemplatesList({ templates, total, page, q, locale }: { templates
           <div className="grid2">
             <div className="f"><label htmlFor="tn">{u.templateName}</label><input id="tn" className="in" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} autoFocus /></div>
             <div className="f"><label htmlFor="tf">{u.templateFrom}</label>
-              <select id="tf" className="in" value={from} onChange={(e) => setFrom(e.target.value as "blank" | "starter")}>
-                <option value="starter">{u.templateStarter}</option><option value="blank">{u.templateBlank}</option>
-              </select></div>
+              <Select id="tf" ariaLabel={u.templateFrom} value={from} onChange={(v) => setFrom(v as "blank" | "starter")} options={[{ value: "starter", label: u.templateStarter }, { value: "blank", label: u.templateBlank }]} /></div>
           </div>
           {err && <p className="err" role="alert">{err}</p>}
           <div className="row"><button className="btn btn-primary" disabled={busy || !name.trim()}>{u.templateCreate}</button><button type="button" className="btn btn-ghost" onClick={() => setCreating(false)}>{t.cancel}</button></div>

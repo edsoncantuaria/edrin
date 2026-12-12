@@ -104,7 +104,7 @@ export const emptyData = (lang: "pt-BR" | "en"): ProposalData => ({
 export type Locale = "pt-BR" | "en";
 export const localeSchema = z.enum(["pt-BR", "en"]);
 
-export type ClientRow = { id: string; name: string; company: string; email: string; phone: string; document: string; notes: string; created_at: string };
+export type ClientRow = { id: string; name: string; company: string; email: string; phone: string; document: string; notes: string; avatar: string; created_at: string };
 export type VersionRow = {
   id: string; proposal_id: string; version: number; status: import("./status").Status; data: string; total_cents: number;
   selected_optionals?: string;
