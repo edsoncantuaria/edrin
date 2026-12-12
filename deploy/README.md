@@ -1,6 +1,6 @@
-# Deploy do Brio (`brio.edsondev.com.br`)
+# Deploy do Edrin (`edrin.edsondev.com.br`)
 
-1. Copie `.env.example` para `deploy/.env` (`chmod 600`) e defina `BRIO_SECRET`, `BRIO_BASE_URL=https://brio.edsondev.com.br` e `BRIO_SMTP_URL`.
+1. Copie `.env.example` para `deploy/.env` (`chmod 600`) e defina `BRIO_SECRET`, `BRIO_BASE_URL=https://edrin.edsondev.com.br` e `BRIO_SMTP_URL`.
 2. Garanta a rede externa `docker network create vitrines-edge` (já existente na VPS).
 3. Suba com `docker compose -f deploy/docker-compose.yml up -d --build`.
 4. Adicione o bloco de `deploy/cloudflared.ingress.example.yml` no ingress do tunnel e valide `GET /health`.

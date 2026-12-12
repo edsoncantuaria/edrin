@@ -1,4 +1,4 @@
-# Runbook de operação do Brio
+# Runbook de operação do Edrin
 
 Guia direto para subir localmente, configurar e-mail e boletos, fazer backup/restore dos dados e validar em menos de 1 minuto.
 
@@ -18,14 +18,14 @@ Acesse `http://localhost:3000`. Para popular uma conta de exemplo pronta:
 npm run seed
 ```
 
-(Conta `demo@brio.test`; senha visível em `scripts/seed.mjs`.)
+(Conta `demo@edrin.test`; senha visível em `scripts/seed.mjs`.)
 
 ## 2. Variáveis de ambiente principais
 
 | Variável | Obrigatória | Função |
 |---|---|---|
 | `BRIO_SECRET` | Sim em produção | Mínimo 16 caracteres aleatórios. Assina hashes de IP e criptografa segredos TOTP. |
-| `BRIO_BASE_URL` | Sim em produção | URL pública (ex.: `https://brio.edsondev.com.br`). Define links gerados e ativa cookie `Secure` em HTTPS. |
+| `BRIO_BASE_URL` | Sim em produção | URL pública (ex.: `https://edrin.edsondev.com.br`). Define links gerados e ativa cookie `Secure` em HTTPS. |
 | `BRIO_DB` | Não | Caminho do SQLite (padrão `./data/brio.db`; no Docker `/data/brio.db`). |
 | `BRIO_SMTP_URL` | Recomendada | URL SMTP (`smtps://usuario:senha@smtp.provedor.com:465`). Sem ela, em dev/demo os e-mails vão para `BRIO_OUTBOX`. |
 | `BRIO_MAIL_FROM` | Recomendada | Remetente (ex.: `"Edson Cantuaria <contato@seudominio.com>"`). |
@@ -57,13 +57,13 @@ npm run seed
 ### Pelo container Docker (SQLite direto)
 ```sh
 # Backup consistente a quente (sem parar o container):
-docker exec brio node -e "const {DatabaseSync}=require('node:sqlite'); const db=new DatabaseSync('/data/brio.db'); db.exec(\"VACUUM INTO '/data/backup.db'\");"
-docker cp brio:/data/backup.db ./brio-backup-$(date +%F).db
+docker exec edrin node -e "const {DatabaseSync}=require('node:sqlite'); const db=new DatabaseSync('/data/brio.db'); db.exec(\"VACUUM INTO '/data/backup.db'\");"
+docker cp edrin:/data/backup.db ./edrin-backup-$(date +%F).db
 
 # Restore (pare o container antes de substituir o arquivo):
-docker compose -f deploy/docker-compose.yml stop brio
-docker cp ./brio-backup-YYYY-MM-DD.db brio:/data/brio.db
-docker compose -f deploy/docker-compose.yml start brio
+docker compose -f deploy/docker-compose.yml stop edrin
+docker cp ./edrin-backup-YYYY-MM-DD.db edrin:/data/brio.db
+docker compose -f deploy/docker-compose.yml start edrin
 ```
 
 ## 6. Teste rápido de saúde (< 1 minuto)
@@ -74,4 +74,4 @@ Com o servidor rodando em `http://localhost:3000`:
 2. Abra `http://localhost:3000`, crie uma conta em **Criar minha primeira proposta**.
 3. Preencha razão social e CPF/CNPJ em **Conta**, cadastre um cliente em **Clientes** e crie uma proposta a partir do modelo **Projeto de site** com 2 parcelas.
 4. Envie a proposta, abra o link público em uma aba anônima, assine com o código registrado em `data/outbox.log` (ou recebido por SMTP).
-5. Volte para a proposta no Brio: as 2 parcelas aparecem em **Cobranças por boleto** prontas para colar linha digitável/PDF ou emitir no Asaas, e o sino de notificações mostra os eventos do cliente.
+5. Volte para a proposta no Edrin: as 2 parcelas aparecem em **Cobranças por boleto** prontas para colar linha digitável/PDF ou emitir no Asaas, e o sino de notificações mostra os eventos do cliente.

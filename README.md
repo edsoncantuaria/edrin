@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="./design/logo/logo.svg" alt="Brio logo" width="160">
+<picture><source media="(prefers-color-scheme: dark)" srcset="./design/logo/logo-dark.svg"><img src="./design/logo/logo.svg" alt="Edrin logo" width="160"></picture>
 
 <p align="center">
   <b>Commercial proposals: write, send as a link or A4 PDF, follow, close.</b><br />
@@ -27,12 +27,12 @@
 > Version 0.3.1, single instance (one owner per workspace), ready to use in production on your own server. Proposals use advanced electronic signature (Brazilian Law 14.063/2020) with optional gov.br/ICP-Brasil PDF attachment, and installment boleto billing (manual or via Asaas). Set `BRIO_SMTP_URL` so emails reach people; without it they go to a log file. See [docs/runbook.md](docs/runbook.md).
 
 <div align="center">
-  <img src="./docs/screenshots/editor.jpg" alt="Brio editor: item form on the left and the A4 PDF preview on the right" width="760">
+  <img src="./docs/screenshots/editor.jpg" alt="Edrin editor: item form on the left and the A4 PDF preview on the right" width="760">
 </div>
 
 ## What it is
 
-Brio is a proposal system, not a form that prints a PDF. You write a proposal from a template, pick the client, pull items from the catalog, and the total, discount, tax and installments are calculated for you. The preview beside the form is the real PDF (English or Portuguese, two palettes).
+Edrin is a proposal system, not a form that prints a PDF. You write a proposal from a template, pick the client, pull items from the catalog, and the total, discount, tax and installments are calculated for you. The preview beside the form is the real PDF (English or Portuguese, two palettes).
 
 You send a link. The client reads, comments, accepts or declines without an account. The sent version locks; editing opens version 2 and the old link says so. A "Today" screen shows how much is waiting for an answer and what needs attention, each with a suggested message to copy.
 
@@ -42,7 +42,7 @@ Stack: Next.js 16 (App Router, TypeScript), SQLite through `node:sqlite`, `@reac
 
 - AI draft (optional): describe the proposal and get an editable draft; free OpenRouter model first, DeepSeek as cheap fallback. Your text goes to the provider, so keep client secrets out.
 - Optional authenticator (TOTP) for sending and signing, with recovery codes.
-- Optional gov.br / ICP-Brasil: sign the PDF outside, attach it; Brio checks document and signature integrity and shows the signer (the ITI validator checks the certificate chain).
+- Optional gov.br / ICP-Brasil: sign the PDF outside, attach it; Edrin checks document and signature integrity and shows the signer (the ITI validator checks the certificate chain).
 - Electronic signature: issuer signs on sending (account password), client signs with name, CPF/CNPJ and an emailed 6-digit code; Ed25519-sealed record, public verification page. No ICP-Brasil, no trusted timestamp. Not legal advice: have a lawyer review the clause templates.
 - Installment boleto billing: each accepted installment becomes a charge (`open`, `paid`, `overdue`, `canceled`) in manual mode (47/48-digit digitable line with check-digit validation, bank/due-date extraction, PDF attachment and manual settlement) or automatic mode via `BoletoProvider` (initial Asaas driver with sandbox, authenticated webhook and "Check now"). Pix, credit cards and tax invoicing are out of scope.
 - Not bulk email: proposal/reminder emails and event alerts are sent one-to-one via your configured SMTP (`BRIO_SMTP_URL`).
@@ -60,7 +60,7 @@ npm ci
 npm run dev        # http://localhost:3000
 ```
 
-Create an account on the landing page, pick the "Projeto de site" template, choose a client and press "Enviar proposta". For a populated demo, in a second terminal: `npm run seed` (optional sample data, account `demo@brio.test`, password in `scripts/seed.mjs`).
+Create an account on the landing page, pick the "Projeto de site" template, choose a client and press "Enviar proposta". For a populated demo, in a second terminal: `npm run seed` (optional sample data, account `demo@edrin.test`, password in `scripts/seed.mjs`).
 
 ## Install
 
@@ -72,7 +72,9 @@ npm run build
 BRIO_SECRET="a-long-random-phrase" BRIO_BASE_URL="https://your.domain" npm start
 ```
 
-Or with Docker: `docker build -t brio .` and `docker run -p 3000:3000 -v brio-data:/data -e BRIO_SECRET=... -e BRIO_BASE_URL=... brio`. Variables are listed in `.env.example`. `BRIO_SECRET` is required in production; use `https` in `BRIO_BASE_URL` so the session cookie is `Secure`.
+Or with Docker: `docker build -t edrin .` and `docker run -p 3000:3000 -v edrin-data:/data -e BRIO_SECRET=... -e BRIO_BASE_URL=... edrin`. Variables are listed in `.env.example`. `BRIO_SECRET` is required in production; use `https` in `BRIO_BASE_URL` so the session cookie is `Secure`.
+
+The project was called Brio before: environment variables keep the `BRIO_` prefix, the default database file stays `brio.db` and the session cookie stays `brio_session`, so existing installs keep working. Old `brio-export` files can still be imported.
 
 ## How to test
 
@@ -99,7 +101,7 @@ Trade-offs (SQLite, browser-side PDF, simple acceptance, in-memory limits) are i
 
 ## i18n
 
-Interface and PDF in Portuguese (default) and English. The language comes from the account, then the `brio_lang` cookie, then the browser. The landing page has a switch.
+Interface and PDF in Portuguese (default) and English. The language comes from the account, then the `edrin_lang` cookie, then the browser. The landing page has a switch.
 
 ## FAQ
 

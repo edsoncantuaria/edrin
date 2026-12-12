@@ -6,6 +6,17 @@ and the project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v
 
 ## [Unreleased]
 
+### Changed
+- Rebrand: **Brio is now Edrin**. New name in the UI, landing, metadata, manifest, logo, favicon and PWA icons, emails, notifications, READMEs and `package.json`.
+- New visual identity: dominant editorial ink field (landing, app shell, PDF cover) with paper reading surfaces and a restrained review red used for actions, rules and marks. Radii 4 to 8 px, flatter shadows, new "E" mark.
+- Proposal and charge statuses now pair an icon with the label: draft (dashed), sent and viewed (review red), accepted (solid ink with a check), declined (hatched and struck), expired (dashed, clock). No information was lost.
+- New landing structure: proposal-under-review layout (marked headline, paper sheet with margin notes, numbered revision log) replaces the two-column hero.
+- Export format name is now `edrin-export`; downloads are named `edrin-*`. Old `brio-export` files are still accepted on import.
+- Language and theme cookies renamed to `edrin_lang` and `edrin_theme` (the old cookies are still read until the new ones are set).
+
+### Kept on purpose
+- `BRIO_*` environment variables, `brio.db`, the `brio_session` cookie and the `brio-totp` key-derivation context keep their names so existing deployments, sessions and encrypted authenticator secrets keep working. Public client links and signature verification are unchanged.
+
 ## [0.3.1] - 2026-12-04
 
 UI/UX polish from a visual audit at 1440 and 390 px. No schema, API or behavior change.

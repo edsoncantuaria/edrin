@@ -1,6 +1,6 @@
 # Produto (Etapa A, para aprovação)
 
-Nome: **Brio** (aprovado pelo Edson; funciona em PT e EN, regra B7; ver `identidade.md`). Antes se chamou "Fechou", "Firma" e "Pronto" (descartados na checagem). Repositório: `proposta-pdf` (issue #41).
+Nome: **Edrin** (rebrand de 2026-12; antes **Brio**, aprovado pelo Edson; funciona em PT e EN, regra B7; ver `identidade.md`). Antes se chamou "Fechou", "Firma" e "Pronto" (descartados na checagem). Repositório: `proposta-pdf` (issue #41).
 
 ## 1. Pessoa-alvo
 

@@ -1,6 +1,6 @@
 # Trecho de ingress para o Cloudflare Tunnel da VPS edsondev.
-# O container `brio` entra na rede externa `vitrines-edge`, sem publicar portas no host.
+# O container `edrin` entra na rede externa `vitrines-edge`, sem publicar portas no host.
 ingress:
-  - hostname: brio.edsondev.com.br
-    service: http://brio:3000
+  - hostname: edrin.edsondev.com.br
+    service: http://edrin:3000
   - service: http_status:404

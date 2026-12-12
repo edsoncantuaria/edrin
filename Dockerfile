@@ -1,4 +1,4 @@
-# Imagem de produção do Brio (build standalone). Um processo, SQLite em /data.
+# Imagem de produção do Edrin (build standalone). Um processo, SQLite em /data.
 FROM node:24-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./

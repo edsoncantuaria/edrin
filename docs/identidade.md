@@ -1,3 +1,47 @@
+# Identidade: Edrin (rebrand do Brio, 2026-12)
+
+> **Esta seção vale hoje.** O restante do arquivo (nome Brio, logo do "b", amarelo-sinal, raios 6/12/16/24/32/40) é o registro da identidade anterior e fica como histórico. Fonte dos tokens: `design/tokens.json`.
+
+## Por que mudou
+O creme clarinho com amarelo repetia a cara dos outros sistemas. Edrin troca para **tinta preta editorial dominante** com **vermelho de revisão** contido: a metáfora é a proposta sendo revisada, não um app de produtividade.
+
+## Nome
+**Edrin**. Marca em UI, landing, metadados, manifest, logo, e-mails, READMEs e CHANGELOG. Identificadores internos mantidos de propósito para não quebrar instalações existentes (variáveis `BRIO_*`, arquivo `brio.db`, volume `brio-data`, cookie de sessão `brio_session`, contexto HKDF `brio-totp` dos segredos de autenticador). O formato de export passou a `edrin-export`; exports `brio-export` continuam importáveis. Links públicos do cliente (`/p/<token>`) e a verificação de assinatura (`/verificar/<código>`) não mudaram.
+
+## Cor
+| Papel | Claro | Escuro |
+|---|---|---|
+| Campo (casca do app, landing, capa) | `#14110D` | `#0C0A07` |
+| Papel (superfícies de leitura) | `#ECE6D6`, cartão `#F8F4E9` | `#14110D`, cartão `#1E1A15` |
+| Texto | `#14110D` | `#ECE6D6` |
+| Vermelho de revisão (ação, destaque) | `#C8281E` (texto `#A81F16`) | `#D8402F` (texto `#F0584A`) |
+| Vermelho sobre o campo | `#F0584A` | `#F0584A` |
+
+O vermelho aparece em uma ação primária por bloco, filete, sublinhado e selo, nunca como fundo de página; avisos informativos e barras de gráfico usam tinta. Sombras quase planas; raios 4 / 6 / 8 px.
+
+## Estados (ícone + rótulo, nunca só cor)
+| Estado | Marca |
+|---|---|
+| Rascunho | contorno tracejado em tinta suave, lápis |
+| Enviada | contorno vermelho, envio |
+| Vista | vermelho com fundo suave, olho |
+| Aceita (aprovada) | tinta cheia com visto (papel sobre campo) |
+| Recusada | hachurada e riscada, círculo cortado |
+| Expirada | contorno tracejado em tinta, relógio |
+
+Cobranças seguem o mesmo sistema: aberto (vermelho, relógio), pago (tinta cheia, visto), vencido (vermelho cheio, alerta), cancelado (hachurado e riscado).
+
+## Logo
+Um "E" feito de três linhas de texto (a do meio mais curta) sobre um filete vermelho, em quadrado de 8/64 de raio. Versões: `mark.svg` (tinta), `mark-paper.svg` (papel, para fundo escuro), `logo*.svg` com o nome, mono, contorno e favicon sem filete (que borra em 16 px). Gerado por `npm run logo`.
+
+## Landing
+Campo de tinta; a página é uma folha em revisão: manchete com sublinhado vermelho, folha de papel com a captura do editor e notas de margem, diário de revisões numerado (Escreve, Envia, Acompanha, Fecha), faixa de papel para "para quem" e perguntas, fechamento no campo.
+
+## Mobile
+Convenção intacta: barra inferior, voltar, alvos de toque de 44 px, formulários e acessibilidade. Só o visual mudou (barra inferior em tinta, item ativo com filete vermelho; o cabeçalho de cada tela e o topo da entrada também são em tinta).
+
+---
+
 # Identidade: Brio (aprovada pelo Edson em 2026-12-03)
 
 ## Nome (regra B7: nome que funciona em PT e EN)
