@@ -4,13 +4,15 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="./design/logo/logo-dark.svg"><img src="./design/logo/logo.svg" alt="Edrin logo" width="160"></picture>
 
+# Edrin
+
 <p align="center">
   <b>Commercial proposals: write, send as a link or A4 PDF, follow, close.</b><br />
   For people who bill by the project and want to know when a proposal was opened, what expires and what closed.
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-14110D.svg" alt="License: MIT"></a>
 </p>
 
 <p align="center">
@@ -27,7 +29,7 @@
 > Version 0.3.1, single instance (one owner per workspace), ready to use in production on your own server. Proposals use advanced electronic signature (Brazilian Law 14.063/2020) with optional gov.br/ICP-Brasil PDF attachment, and installment boleto billing (manual or via Asaas). Set `BRIO_SMTP_URL` so emails reach people; without it they go to a log file. See [docs/runbook.md](docs/runbook.md).
 
 <div align="center">
-  <img src="./docs/screenshots/editor.jpg" alt="Edrin editor: item form on the left and the A4 PDF preview on the right" width="760">
+  <img src="./docs/screenshots/hoje.jpg" alt="Edrin Today screen: proposals waiting for an answer, what needs attention and recent activity" width="760">
 </div>
 
 ## What it is
@@ -37,6 +39,16 @@ Edrin is a proposal system, not a form that prints a PDF. You write a proposal f
 You send a link. The client reads, comments, accepts or declines without an account. The sent version locks; editing opens version 2 and the old link says so. A "Today" screen shows how much is waiting for an answer and what needs attention, each with a suggested message to copy.
 
 Stack: Next.js 16 (App Router, TypeScript), SQLite through `node:sqlite`, `@react-pdf/renderer` in the browser. AI is optional and off by default.
+
+## Screenshots
+
+| Proposal editor with the real A4 PDF preview | Proposals list with status filters |
+| --- | --- |
+| ![Edrin editor: item form on the left and the A4 PDF preview on the right](./docs/screenshots/editor.jpg) | ![Edrin proposals list filtered by status](./docs/screenshots/propostas.jpg) |
+
+| Client link, no account needed | Today screen |
+| --- | --- |
+| ![Proposal link the client opens without an account](./docs/screenshots/link.jpg) | ![Edrin Today screen with amounts waiting for an answer](./docs/screenshots/hoje.jpg) |
 
 ## What it is not
 
@@ -74,7 +86,7 @@ BRIO_SECRET="a-long-random-phrase" BRIO_BASE_URL="https://your.domain" npm start
 
 Or with Docker: `docker build -t edrin .` and `docker run -p 3000:3000 -v edrin-data:/data -e BRIO_SECRET=... -e BRIO_BASE_URL=... edrin`. Variables are listed in `.env.example`. `BRIO_SECRET` is required in production; use `https` in `BRIO_BASE_URL` so the session cookie is `Secure`.
 
-The project was called Brio before: environment variables keep the `BRIO_` prefix, the default database file stays `brio.db` and the session cookie stays `brio_session`, so existing installs keep working. Old `brio-export` files can still be imported.
+Compatibility note: environment variables keep the `BRIO_` prefix, the default database file stays `brio.db` and the session cookie stays `brio_session`, so existing installs keep working across the rename. Earlier `brio-export` files can still be imported.
 
 ## How to test
 

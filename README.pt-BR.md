@@ -4,13 +4,15 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="./design/logo/logo-dark.svg"><img src="./design/logo/logo.svg" alt="Logo do Edrin" width="160"></picture>
 
+# Edrin
+
 <p align="center">
   <b>Propostas comerciais: escreve, envia por link ou PDF A4, acompanha, fecha.</b><br />
   Para quem cobra por projeto e quer saber quando abriram a proposta, o que vence e o que fechou.
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="Licença: MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-14110D.svg" alt="Licença: MIT"></a>
 </p>
 
 <p align="center">
@@ -23,7 +25,7 @@
 > Versão 0.3.1, instância única (um dono por espaço), pronta para uso em produção no seu servidor. A proposta usa assinatura eletrônica avançada (Lei 14.063/2020) com anexo opcional de PDF assinado no gov.br/ICP-Brasil, e cobrança por boleto ligada às parcelas (manual ou via Asaas). Defina `BRIO_SMTP_URL` para os e-mails chegarem às pessoas; sem isso vão para um arquivo de log. Veja [docs/runbook.md](docs/runbook.md).
 
 <div align="center">
-  <img src="./docs/screenshots/editor.jpg" alt="Editor do Edrin: formulário de itens à esquerda e a prévia do PDF A4 à direita" width="760">
+  <img src="./docs/screenshots/hoje.jpg" alt="Tela Hoje do Edrin: propostas esperando resposta, o que pede atenção e atividade recente" width="760">
 </div>
 
 ## O que é
@@ -33,6 +35,16 @@ O Edrin é um sistema de propostas, não um formulário que imprime PDF. Você e
 Você envia um link. O cliente lê, comenta, aceita ou recusa sem criar conta. A versão enviada trava; editar abre a versão 2 e o link antigo avisa. A tela Hoje mostra quanto espera resposta e o que pede atenção, cada item com uma mensagem sugerida para copiar.
 
 Stack: Next.js 16 (App Router, TypeScript), SQLite via `node:sqlite`, `@react-pdf/renderer` no navegador. A IA é opcional e vem desligada.
+
+## Capturas
+
+| Editor da proposta com a prévia real do PDF A4 | Lista de propostas com filtro por status |
+| --- | --- |
+| ![Editor do Edrin: formulário de itens à esquerda e a prévia do PDF A4 à direita](./docs/screenshots/editor.jpg) | ![Lista de propostas do Edrin filtrada por status](./docs/screenshots/propostas.jpg) |
+
+| Link do cliente, sem criar conta | Tela Hoje |
+| --- | --- |
+| ![Link da proposta que o cliente abre sem conta](./docs/screenshots/link.jpg) | ![Tela Hoje do Edrin com valores esperando resposta](./docs/screenshots/hoje.jpg) |
 
 ## O que não é
 
@@ -70,7 +82,7 @@ BRIO_SECRET="uma-frase-longa-e-aleatoria" BRIO_BASE_URL="https://seu.dominio" np
 
 Ou com Docker: `docker build -t edrin .` e `docker run -p 3000:3000 -v edrin-data:/data -e BRIO_SECRET=... -e BRIO_BASE_URL=... edrin`. As variáveis estão em `.env.example`. `BRIO_SECRET` é obrigatório em produção; use `https` em `BRIO_BASE_URL` para o cookie de sessão sair `Secure`.
 
-O projeto se chamava Brio: as variáveis de ambiente mantêm o prefixo `BRIO_`, o arquivo padrão do banco segue `brio.db` e o cookie de sessão segue `brio_session`, então instalações existentes continuam funcionando. Exports `brio-export` antigos ainda podem ser importados.
+Nota de compatibilidade: as variáveis de ambiente mantêm o prefixo `BRIO_`, o arquivo padrão do banco segue `brio.db` e o cookie de sessão segue `brio_session`, então instalações existentes continuam funcionando após a troca de nome. Exports `brio-export` anteriores ainda podem ser importados.
 
 ## Como testar
 
