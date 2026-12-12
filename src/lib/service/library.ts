@@ -14,6 +14,8 @@ export const clientSchema = z.object({
   phone: z.string().trim().max(40).default(""),
   document: z.union([z.literal(""), z.string().trim().max(20).refine(isTaxId, "document")]).default(""),
   notes: z.string().max(2000).default(""),
+  // Foto do cliente: data URL JPEG/PNG já reduzida no navegador (máx. ~400 KB).
+  avatar: z.union([z.literal(""), z.string().max(560000).regex(/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/)]).default(""),
 });
 export type ClientInput = z.infer<typeof clientSchema>;
 
@@ -38,7 +40,7 @@ export function createClient(db: Db, ws: string, input: unknown): ClientRow {
   if (!p.success) throw badRequest("client_invalid");
   const id = newId();
   const d = p.data;
-  db.prepare("INSERT INTO clients (id, workspace_id, name, company, email, phone, document, notes, created_at) VALUES (?,?,?,?,?,?,?,?,?)").run(id, ws, d.name, d.company, d.email, d.phone, d.document, d.notes, nowIso());
+  db.prepare("INSERT INTO clients (id, workspace_id, name, company, email, phone, document, notes, avatar, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)").run(id, ws, d.name, d.company, d.email, d.phone, d.document, d.notes, d.avatar, nowIso());
   return db.prepare("SELECT * FROM clients WHERE id=?").get(id) as ClientRow;
 }
 
@@ -46,7 +48,7 @@ export function updateClient(db: Db, ws: string, id: string, input: unknown): Cl
   const p = clientSchema.safeParse(input);
   if (!p.success) throw badRequest("client_invalid");
   const d = p.data;
-  const r = db.prepare("UPDATE clients SET name=?, company=?, email=?, phone=?, document=?, notes=? WHERE id=? AND workspace_id=?").run(d.name, d.company, d.email, d.phone, d.document, d.notes, id, ws);
+  const r = db.prepare("UPDATE clients SET name=?, company=?, email=?, phone=?, document=?, notes=?, avatar=? WHERE id=? AND workspace_id=?").run(d.name, d.company, d.email, d.phone, d.document, d.notes, d.avatar, id, ws);
   if (r.changes === 0) throw notFound();
   return db.prepare("SELECT * FROM clients WHERE id=?").get(id) as ClientRow;
 }

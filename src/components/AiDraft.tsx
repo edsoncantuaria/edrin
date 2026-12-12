@@ -5,6 +5,7 @@ import { Sparkles } from "lucide-react";
 import { api, ApiError } from "@/lib/client";
 import { errMessage } from "@/lib/i18n";
 import { tu } from "@/lib/i18n-ui";
+import { Select } from "./Inputs";
 import type { Locale } from "@/lib/types";
 
 export function AiDraft({ locale, clients }: { locale: Locale; clients: { id: string; name: string }[] }) {
@@ -33,7 +34,7 @@ export function AiDraft({ locale, clients }: { locale: Locale; clients: { id: st
         <textarea id="ai-p" className="in" style={{ minHeight: 120 }} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={u.aiPlaceholder} maxLength={4000} required minLength={10} /></div>
       <div className="grid2">
         <div className="f"><label htmlFor="ai-c">{locale === "en" ? "Client" : "Cliente"}</label>
-          <select id="ai-c" className="in" value={clientId} onChange={(e) => setClientId(e.target.value)}><option value="">{locale === "en" ? "No client yet" : "Sem cliente por enquanto"}</option>{clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
+          <Select id="ai-c" ariaLabel={locale === "en" ? "Client" : "Cliente"} value={clientId} onChange={setClientId} options={[{ value: "", label: locale === "en" ? "No client yet" : "Sem cliente por enquanto" }, ...clients.map((c) => ({ value: c.id, label: c.name }))]} /></div>
       </div>
       <p className="hint">{u.aiPrice} {u.aiPrivacy}</p>
       <div aria-live="polite">{err && <p className="err" role="alert">{err}</p>}</div>

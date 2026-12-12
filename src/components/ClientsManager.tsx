@@ -6,13 +6,14 @@ import { Plus, Search, Users } from "lucide-react";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Pager } from "./Pager";
 import { CsvImport } from "./CsvImport";
+import { PhotoField } from "./Inputs";
 import { api, ApiError } from "@/lib/client";
 import { errMessage, tr } from "@/lib/i18n";
 import { tx } from "@/lib/i18n-extra";
 import { tu } from "@/lib/i18n-ui";
 import type { Locale } from "@/lib/types";
 
-type C = { id: string; name: string; company: string; email: string; phone: string; document: string; notes: string; proposals: number };
+type C = { id: string; name: string; company: string; email: string; phone: string; document: string; notes: string; avatar?: string; proposals: number };
 
 function ClientForm({ c, locale, onDone }: { c?: C; locale: Locale; onDone: () => void }) {
   const t = tr(locale);
@@ -20,10 +21,11 @@ function ClientForm({ c, locale, onDone }: { c?: C; locale: Locale; onDone: () =
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [askDel, setAskDel] = useState(false);
+  const [avatar, setAvatar] = useState(c?.avatar ?? "");
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    const body = { name: f.get("name"), company: f.get("company"), email: f.get("email"), phone: f.get("phone"), document: f.get("document"), notes: f.get("notes") };
+    const body = { name: f.get("name"), company: f.get("company"), email: f.get("email"), phone: f.get("phone"), document: f.get("document"), notes: f.get("notes"), avatar };
     setBusy(true); setErr("");
     try { await api(c ? `/api/clients/${c.id}` : "/api/clients", c ? "PUT" : "POST", body); router.refresh(); onDone(); }
     catch (x) { setErr(errMessage(locale, x instanceof ApiError ? x.code : "internal")); setBusy(false); }
@@ -44,6 +46,7 @@ function ClientForm({ c, locale, onDone }: { c?: C; locale: Locale; onDone: () =
         <div className="f"><label htmlFor={`p-${id}`}>{t.phone}</label><input id={`p-${id}`} name="phone" className="in" defaultValue={c?.phone} inputMode="tel" /></div>
         <div className="f"><label htmlFor={`d-${id}`}>{tx(locale).clientDocument}</label><input id={`d-${id}`} name="document" className="in num" defaultValue={c?.document} inputMode="numeric" maxLength={20} /></div>
       </div>
+      <PhotoField value={avatar} onChange={setAvatar} locale={locale} label={locale === "en" ? "Client photo or logo" : "Foto ou logo do cliente"} />
       <div className="f"><label htmlFor={`o-${id}`}>{t.notes}</label><textarea id={`o-${id}`} name="notes" className="in" defaultValue={c?.notes} /></div>
       {err && <p className="err" role="alert">{err}</p>}
       <div className="row">
@@ -85,7 +88,7 @@ export function ClientsManager({ clients, total, page, q, locale }: { clients: C
                 <tbody>
                   {clients.map((c) => (
                     <tr key={c.id} className="click-row" onClick={() => { setEditing(c.id); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
-                      <td><b>{c.name}</b></td><td>{c.company || "—"}</td><td>{c.email || "—"}</td><td className="n">{c.proposals}</td>
+                      <td><span className="cell-with-avatar">{c.avatar ? <img className="avatar" src={c.avatar} alt="" /> : <span className="avatar-fallback" aria-hidden="true">{c.name.trim().slice(0, 1).toUpperCase()}</span>}<b>{c.name}</b></span></td><td>{c.company || "—"}</td><td>{c.email || "—"}</td><td className="n">{c.proposals}</td>
                       <td className="n" onClick={(e) => e.stopPropagation()}><button className="btn btn-sm" onClick={() => { setEditing(c.id); window.scrollTo({ top: 0, behavior: "smooth" }); }} aria-label={`${t.edit} ${c.name}`}>{t.edit}</button></td>
                     </tr>
                   ))}

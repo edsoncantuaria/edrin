@@ -62,7 +62,7 @@ export async function addClientInEditor(page: Page, name: string, email: string)
   await page.locator("#nc-name").fill(name);
   await page.locator("#nc-email").fill(email);
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
-  await expect(page.locator("#client")).toHaveValue(/.+/);
+  await expect(page.locator("#client")).not.toContainText("Sem cliente");
 }
 
 export async function waitSaved(page: Page) {

@@ -7,6 +7,7 @@ import { errMessage, tr } from "@/lib/i18n";
 import { tx } from "@/lib/i18n-extra";
 import { tu } from "@/lib/i18n-ui";
 import { Acc } from "./Acc";
+import { Select } from "./Inputs";
 import { TotpSetup } from "./TotpSetup";
 import type { Profile } from "@/lib/service/library";
 import type { Locale } from "@/lib/types";
@@ -117,14 +118,9 @@ export function AccountForms({ locale, name, issuerEmail, email, theme, profile,
             <div className="f"><label htmlFor="name">{t.issuerName}</label><input id="name" name="name" className="in" defaultValue={name} required maxLength={120} /></div>
             <div className="f"><label htmlFor="ie">{t.issuerEmail}</label><input id="ie" name="issuerEmail" type="email" className="in" defaultValue={issuerEmail} /></div>
             <div className="f"><label htmlFor="loc">{t.interfaceLanguage}</label>
-              <select id="loc" name="locale" className="in" defaultValue={locale}><option value="pt-BR">Português (Brasil)</option><option value="en">English</option></select></div>
+              <Select id="loc" name="locale" ariaLabel={t.interfaceLanguage} defaultValue={locale} options={[{ value: "pt-BR", label: "Português (Brasil)" }, { value: "en", label: "English" }]} /></div>
             <div className="f"><label htmlFor="arm">{u.autoRemindLabel}</label>
-              <select id="arm" name="autoRemindDays" className="in" defaultValue={String(profile.autoRemindDays ?? 0)}>
-                <option value="0">{u.autoRemindOff}</option>
-                <option value="3">{u.autoRemindDays(3)}</option>
-                <option value="5">{u.autoRemindDays(5)}</option>
-                <option value="7">{u.autoRemindDays(7)}</option>
-              </select>
+              <Select id="arm" name="autoRemindDays" ariaLabel={u.autoRemindLabel} defaultValue={String(profile.autoRemindDays ?? 0)} options={[{ value: "0", label: u.autoRemindOff }, { value: "3", label: u.autoRemindDays(3) }, { value: "5", label: u.autoRemindDays(5) }, { value: "7", label: u.autoRemindDays(7) }]} />
               <span className="hint">{u.autoRemindHint}</span>
             </div>
           </div>
