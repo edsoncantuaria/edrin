@@ -106,7 +106,7 @@ async function askLocale(f: Fetcher, mdl: string, system: string, prompt: string
   try {
     res = await f(url(), {
       method: "POST", signal: ctl.signal,
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey()}`, "X-Title": "Brio" },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey()}`, "X-Title": "Edrin" },
       body: JSON.stringify({ model: mdl, temperature: 0.4, max_tokens: 4000, response_format: { type: "json_object" }, messages: [{ role: "system", content: system }, { role: "user", content: prompt }] }),
     });
   } catch { throw new AppError(502, "ai_failed", "Falha ao falar com a IA."); }

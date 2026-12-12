@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(process.env.BRIO_BASE_URL || "http://localhost:3000"),
     title: { default: `${t.appName}: ${t.tagline}`, template: `%s · ${t.appName}` },
     description: t.tagline,
-    applicationName: "Brio",
+    applicationName: "Edrin",
     manifest: "/manifest.webmanifest",
     icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/favicon-32.png", sizes: "32x32", type: "image/png" }], apple: "/apple-touch-icon.png" },
     openGraph: { title: `${t.appName}: ${t.tagline}`, description: t.tagline, images: ["/og.png"], type: "website" },
@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#FBF9F2" }, { media: "(prefers-color-scheme: dark)", color: "#000000" }],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#14110D" }, { media: "(prefers-color-scheme: dark)", color: "#0C0A07" }],
   width: "device-width",
   initialScale: 1,
 };

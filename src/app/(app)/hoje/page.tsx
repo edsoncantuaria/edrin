@@ -1,3 +1,4 @@
+import { StatusPill } from "@/components/StatusPill";
 import Link from "next/link";
 import { BarChart3, CheckCircle2, Circle, Package, Plus, Sparkles, Users } from "lucide-react";
 import { AttentionList, type AttentionRow } from "@/components/AttentionList";
@@ -5,7 +6,7 @@ import { isTaxId } from "@/lib/br";
 import { getDb } from "@/lib/db";
 import { followUpMessage } from "@/lib/followup";
 import { requireSession, serverBase } from "@/lib/http";
-import { dateFmt, statusLabel, tr } from "@/lib/i18n";
+import { dateFmt, tr } from "@/lib/i18n";
 import { tu } from "@/lib/i18n-ui";
 import { formatMoney } from "@/lib/money";
 import { defaultCurrency } from "@/lib/types";
@@ -128,13 +129,8 @@ export default async function Today() {
             <span className="lbl muted">{u.todayByStatus}</span>
             <div className="row" style={{ gap: 8 }}>
               {(["rascunho", "enviada", "vista", "aceita"] as const).map((st) => (
-                <Link
-                  key={st}
-                  href={`/propostas?status=${st}`}
-                  className="pill num"
-                  style={{ background: "var(--muted)", color: (h.counts[st] ?? 0) > 0 ? "var(--foreground)" : "var(--muted-foreground)", textDecoration: "none", padding: "6px 12px", fontSize: 13, gap: 6 }}
-                >
-                  <b>{h.counts[st] ?? 0}</b> {statusLabel(s.locale, st)}
+                <Link key={st} href={`/propostas?status=${st}`} className="status-link">
+                  <StatusPill status={st} locale={s.locale} count={h.counts[st] ?? 0} />
                 </Link>
               ))}
             </div>

@@ -70,8 +70,8 @@ export default async function PublicProposal({ params }: { params: Promise<{ tok
 
   const status =
     view.acceptance ? <div className="banner ok" role="status">{t.stAccepted(view.acceptance.name, dateFmt(L, view.acceptance.at, true))}</div>
-    : view.superseded ? <div className="banner" role="status">{t.stSuperseded}</div>
-    : v.status === "recusada" ? <div className="banner" role="status">{t.stDeclined}</div>
+    : view.superseded ? <div className="banner info" role="status">{t.stSuperseded}</div>
+    : v.status === "recusada" ? <div className="banner no" role="status">{t.stDeclined}</div>
     : v.status === "expirada" ? <div className="banner" role="status">{t.stExpired}</div>
     : null;
 

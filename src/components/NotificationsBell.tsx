@@ -57,7 +57,7 @@ export function NotificationsBell({ locale, initialUnread }: { locale: Locale; i
           <span>{u.notifTitle}</span>
         </span>
         {unread > 0 && (
-          <span className="num" style={{ background: "var(--primary)", color: "var(--primary-foreground)", fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999 }}>
+          <span className="num" style={{ background: "var(--primary)", color: "var(--primary-foreground)", fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: "var(--r-sm)" }}>
             {unread > 99 ? "99+" : unread}
           </span>
         )}

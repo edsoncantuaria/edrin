@@ -12,7 +12,7 @@ import type { Profile } from "@/lib/service/library";
 import type { Locale } from "@/lib/types";
 
 function setThemeCookie(v: string) {
-  document.cookie = `brio_theme=${v}; path=/; max-age=31536000; samesite=lax`;
+  document.cookie = `edrin_theme=${v}; path=/; max-age=31536000; samesite=lax`;
 }
 
 export function AccountForms({ locale, name, issuerEmail, email, theme, profile, mailOk, totp }: { locale: Locale; name: string; issuerEmail: string; email: string; theme: "auto" | "light" | "dark"; profile: Profile; mailOk: boolean; totp: { enabled: boolean; recoveryLeft: number } }) {

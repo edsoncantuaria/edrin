@@ -1,6 +1,6 @@
 // Service worker mínimo: guarda só ativos estáticos (fontes, ícones) e uma página offline.
 // Nunca guarda HTML de proposta, API nem nada autenticado.
-const CACHE = "brio-static-v1";
+const CACHE = "edrin-static-v1";
 const STATIC = ["/offline", "/icon-192.png", "/icon.svg", "/fonts/hanken-grotesk-latin-400-normal.woff2", "/fonts/hanken-grotesk-latin-800-normal.woff2"];
 
 self.addEventListener("install", (e) => {

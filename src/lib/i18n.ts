@@ -2,7 +2,7 @@ import type { Locale } from "./types";
 import type { Status } from "./status";
 
 const pt = {
-  appName: "Brio",
+  appName: "Edrin",
   tagline: "Proposta bem feita, do envio ao aceite.",
   // navegação
   navToday: "Hoje", navProposals: "Propostas", navClients: "Clientes", navCatalog: "Catálogo", navTemplates: "Modelos", navResults: "Resultados", navAccount: "Conta e dados", navMore: "Mais", navMoreLabel: "Mais opções",
@@ -67,8 +67,8 @@ const pt = {
 type Messages = typeof pt;
 
 const en: Messages = {
-  appName: "Brio",
-  tagline: "Proposals done with brio, from send to signed off.",
+  appName: "Edrin",
+  tagline: "Proposals done right, from send to signed off.",
   navToday: "Today", navProposals: "Proposals", navClients: "Clients", navCatalog: "Catalog", navTemplates: "Templates", navResults: "Results", navAccount: "Account and data", navMore: "More", navMoreLabel: "More options",
   groupDay: "My day", groupReuse: "Reuse",
   skip: "Skip to content",

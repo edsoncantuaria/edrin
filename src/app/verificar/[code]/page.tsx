@@ -20,7 +20,7 @@ export default async function Verify({ params }: { params: Promise<{ code: strin
   const r = verifyByCode(getDb(), decodeURIComponent(code));
   return (
     <main id="main" className="public" lang={L}>
-      <span className="row" style={{ gap: 8 }}><Mark size={28} /><b>brio</b></span>
+      <span className="row" style={{ gap: 8 }}><Mark size={28} /><b>Edrin</b></span>
       <h1>{x.ver_title}</h1>
       {!r.found ? (
         <div className="banner" role="status">{x.ver_notFound}</div>

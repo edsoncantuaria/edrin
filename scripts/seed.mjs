@@ -1,13 +1,13 @@
 // Dados de demonstração (todos fictícios) criados pela própria API, para prints, demo e testes manuais.
 // Uso: BRIO_DB=./data/demo.db npm run dev   e em outro terminal:   npm run seed
-// Conta de demonstração: demo@brio.test / demo-brio-2026 (só existe onde você rodar o seed).
+// Conta de demonstração: demo@edrin.test / demo-edrin-2026 (só existe onde você rodar o seed).
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const DB = process.env.BRIO_DB ?? "./data/brio.db";
-const EMAIL = "demo@brio.test";
-const PASSWORD = "demo-brio-2026";
+const EMAIL = "demo@edrin.test";
+const PASSWORD = "demo-edrin-2026";
 // O código de assinatura do cliente vai por e-mail; sem SMTP ele cai neste arquivo (BRIO_OUTBOX, o mesmo do servidor).
 const OUTBOX = process.env.BRIO_OUTBOX ?? "./data/outbox.log";
 let cookie = "";

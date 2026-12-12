@@ -27,7 +27,7 @@ export function getExternalPdf(db: Db, ws: string, proposalId: string): { filena
 }
 
 /**
- * Anexa o PDF assinado fora do Brio (gov.br ou certificado ICP-Brasil) à versão enviada.
+ * Anexa o PDF assinado fora do Edrin (gov.br ou certificado ICP-Brasil) à versão enviada.
  * Recusa se não for PDF, se não tiver assinatura, se a assinatura estiver quebrada ou se for de outro documento
  * (o hash desta versão precisa estar impresso nele).
  */

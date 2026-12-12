@@ -227,11 +227,11 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
         </section>
       )}
 
-      {!draft && <div className="banner">{t.locked}</div>}
+      {!draft && <div className="banner info">{t.locked}</div>}
       {!draft && !template && v.docHash && <ExternalSign proposalId={proposal.id} locale={locale} current={external} />}
       {v.status === "aceita" && acceptance && <div className="banner ok"><b>{t.acceptedBy(acceptance.name)}</b> · {dateFmt(locale, acceptance.signedAt, true)} · <a href={`/verificar/${acceptance.code}`}>{x.ver_title}</a></div>}
       {v.status === "aceita" && !template && charges.length > 0 && <ChargesPanel charges={charges} locale={locale} providerReady={providerReady} />}
-      {v.status === "recusada" && <div className="banner">{t.declinedBecause}: {v.declineReason || "—"}</div>}
+      {v.status === "recusada" && <div className="banner no">{t.declinedBecause}: {v.declineReason || "—"}</div>}
 
       <div className="editor">
         <div className="editor-col">

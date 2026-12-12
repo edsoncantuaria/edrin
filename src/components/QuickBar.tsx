@@ -81,7 +81,7 @@ export function QuickBar({ locale }: { locale: Locale }) {
   function toggleTheme() {
     const next = dark ? "light" : "dark";
     document.documentElement.dataset.theme = next;
-    document.cookie = `brio_theme=${next}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
+    document.cookie = `edrin_theme=${next}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
     setDark(!dark);
   }
 

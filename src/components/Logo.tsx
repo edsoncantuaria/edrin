@@ -1,11 +1,15 @@
-/** Símbolo do Brio: b geométrico sobre a linha de assinatura. Espelha design/logo/mark.svg. */
-export function Mark({ size = 30 }: { size?: number }) {
+/** Símbolo do Edrin: "E" de três linhas de texto sobre o filete vermelho de revisão. Espelha design/logo/mark.svg (tone "ink") e mark-paper.svg (tone "paper", para fundo escuro). */
+export function Mark({ size = 30, tone = "ink" }: { size?: number; tone?: "ink" | "paper" }) {
+  const paper = tone === "paper";
+  const tile = paper ? "#ECE6D6" : "#14110D";
+  const letter = paper ? "#14110D" : "#ECE6D6";
+  const rule = paper ? "#C8281E" : "#F0584A";
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <rect x="4" y="4" width="56" height="56" rx="16" fill="#F2C230" />
-      <path d="M25 13v33" fill="none" stroke="#1E1A10" strokeWidth="7" strokeLinecap="round" />
-      <circle cx="35.5" cy="36" r="10" fill="none" stroke="#1E1A10" strokeWidth="7" />
-      <path d="M15 52h34" fill="none" stroke="#1E1A10" strokeWidth="3.5" strokeLinecap="round" />
+      <rect x="4" y="4" width="56" height="56" rx="8" fill={tile} />
+      <path d="M19 16h26M19 29h18M19 42h26" fill="none" stroke={letter} strokeWidth="6" />
+      <path d="M22 13v32" fill="none" stroke={letter} strokeWidth="6" />
+      <path d="M19 53.5h26" fill="none" stroke={rule} strokeWidth="3.5" />
     </svg>
   );
 }

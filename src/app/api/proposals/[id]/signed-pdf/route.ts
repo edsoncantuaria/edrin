@@ -4,7 +4,7 @@ import { limits } from "@/lib/ratelimit";
 import { attachSignedPdf, getExternalPdf, MAX_SIGNED_PDF, removeSignedPdf } from "@/lib/service/external";
 import { badRequest } from "@/lib/service/errors";
 
-// PDF assinado fora do Brio (gov.br / ICP-Brasil). O corpo é o próprio PDF; o nome vai em X-Filename.
+// PDF assinado fora do Edrin (gov.br / ICP-Brasil). O corpo é o próprio PDF; o nome vai em X-Filename.
 export const POST = route(async (req, { session, params }) => {
   const len = Number(req.headers.get("content-length") ?? "0");
   if (len > MAX_SIGNED_PDF) throw badRequest("signed_pdf_invalid");

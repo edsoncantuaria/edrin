@@ -26,7 +26,7 @@ export async function sendMail(m: Mail): Promise<void> {
     const nodemailer = await import("nodemailer");
     const transport = nodemailer.createTransport(process.env.BRIO_SMTP_URL as string);
     try {
-      await transport.sendMail({ from: process.env.BRIO_MAIL_FROM ?? "Brio <no-reply@localhost>", to: m.to, subject: m.subject, text: m.text });
+      await transport.sendMail({ from: process.env.BRIO_MAIL_FROM ?? "Edrin <no-reply@localhost>", to: m.to, subject: m.subject, text: m.text });
     } catch (e) {
       console.error("falha no envio de e-mail", e);
       throw new AppError(502, "mail_failed", "Não foi possível enviar o e-mail agora.");

@@ -12,7 +12,9 @@ import { AppError, badRequest } from "./errors";
 import { createCatalogItem, createClient, catalogSchema, clientSchema } from "./library";
 import { listProposals } from "./proposals";
 
-export const FORMAT = "brio-export";
+export const FORMAT = "edrin-export";
+/** Exports gerados quando o produto se chamava Brio continuam importáveis. */
+const LEGACY_FORMAT = "brio-export";
 
 type Rec = Record<string, unknown>;
 const all = (db: Db, sql: string, ...p: (string | number)[]) => db.prepare(sql).all(...p) as Rec[];
@@ -39,10 +41,10 @@ export function exportAll(db: Db, ws: string) {
   };
 }
 
-/** Importa um export do Brio. Aditivo: gera ids novos e renumera as propostas. Links antigos não voltam. */
+/** Importa um export do Edrin. Aditivo: gera ids novos e renumera as propostas. Links antigos não voltam. */
 export function importAll(db: Db, ws: string, payload: unknown): { clients: number; catalog: number; templates: number; proposals: number } {
   const p = payload as ReturnType<typeof exportAll> | null;
-  if (!p || p.format !== FORMAT || p.formatVersion !== 1 || !Array.isArray(p.clients) || !Array.isArray(p.proposals)) throw badRequest("import_invalid", "Arquivo não é um export do Brio.");
+  if (!p || (p.format !== FORMAT && p.format !== LEGACY_FORMAT) || p.formatVersion !== 1 || !Array.isArray(p.clients) || !Array.isArray(p.proposals)) throw badRequest("import_invalid", "Arquivo não é um export do Edrin.");
   return tx(db, () => {
     const clientMap = new Map<string, string>();
     const at = nowIso();
@@ -163,7 +165,7 @@ export function proposalsCsv(db: Db, ws: string): string {
 
 /** Banco SQLite só com os dados deste workspace (sem senha, sessões nem links). */
 export function backupFile(db: Db, ws: string): Buffer {
-  const dir = mkdtempSync(join(tmpdir(), "brio-bkp-"));
+  const dir = mkdtempSync(join(tmpdir(), "edrin-bkp-"));
   const target = join(dir, "backup.db");
   try {
     db.exec(`VACUUM INTO '${target.replace(/'/g, "''")}'`);

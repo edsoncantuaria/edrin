@@ -12,7 +12,7 @@ export default async function VerifyHome({ searchParams }: { searchParams: Promi
   return (
     <main id="main" className="center">
       <div className="narrow stack" style={{ gap: 16 }}>
-        <span className="row" style={{ gap: 8 }}><Mark size={28} /><b>brio</b></span>
+        <span className="row" style={{ gap: 8 }}><Mark size={28} /><b>Edrin</b></span>
         <h1>{x.ver_title}</h1>
         <p className="muted">{x.ver_intro}</p>
         <form className="stack" method="get" action="/verificar">

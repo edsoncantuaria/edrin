@@ -1,9 +1,9 @@
 {
-  "name": "brio",
+  "name": "edrin",
   "version": "0.3.1",
   "private": true,
   "type": "module",
-  "description": "Brio: commercial proposals in PDF with a client link, versions and history.",
+  "description": "Edrin: commercial proposals in PDF with a client link, versions and history.",
   "license": "MIT",
   "engines": {
     "node": ">=22.13"

@@ -57,9 +57,10 @@ export function ProposalDocument(p: DocProps) {
     brand: { fontSize: 11, fontWeight: 700 },
     badge: { width: 22, height: 22, borderRadius: 6, backgroundColor: c.accent },
     kind: { fontSize: 10, opacity: 0.7 },
+    revision: { width: 40, height: 3, backgroundColor: c.accent, marginBottom: 14 },
     title: { fontSize: 40, fontWeight: 800, lineHeight: 1.05, letterSpacing: -1 },
     forLine: { fontSize: 15, marginTop: 14, opacity: 0.8 },
-    facts: { flexDirection: "row", borderTopWidth: 1, borderTopColor: p.data.palette === "tinta" ? "#3A3426" : c.line, paddingTop: 16 },
+    facts: { flexDirection: "row", borderTopWidth: 1, borderTopColor: p.data.palette === "tinta" ? "#3A342A" : c.line, paddingTop: 16 },
     fact: { flexGrow: 1, flexBasis: 0 },
     factLabel: { fontSize: 9, opacity: 0.65, marginBottom: 2 },
     factValue: { fontSize: 16, fontWeight: 700 },
@@ -238,6 +239,7 @@ export function ProposalDocument(p: DocProps) {
           <Text style={s.kind}>{t.pdf_proposal} · {p.number}</Text>
         </View>
         <View>
+          <View style={s.revision} />
           <Text style={s.title}>{p.data.title}</Text>
           <Text style={s.forLine}>{t.pdf_for} {p.clientName}{p.clientCompany ? ` · ${p.clientCompany}` : ""}</Text>
           <Text style={[s.forLine, { fontSize: 10, marginTop: 6 }]}>{issuerLegal}{issuerDoc ? ` · ${formatTaxId(issuerDoc)}` : ""}</Text>

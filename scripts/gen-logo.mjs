@@ -13,9 +13,10 @@ const pub = resolve(root, "public");
 mkdirSync(out, { recursive: true });
 
 const tokens = JSON.parse(readFileSync(resolve(root, "design/tokens.json"), "utf8"));
-const YELLOW = tokens.color.light.primary;
-const INK = tokens.color.light.foreground;
-const PAPER = tokens.color.light.background;
+const INK = tokens.color.light.field; // campo de tinta
+const PAPER = tokens.color.light.paper;
+const RED = tokens.color.light.primary; // vermelho de revisão (fundo claro)
+const RED_ON_INK = tokens.color.light["field-accent"]; // o mesmo vermelho, legível sobre a tinta
 
 const font = fontkit.openSync(resolve(root, "public/fonts/hanken-grotesk-latin-800-normal.woff"));
 
@@ -44,30 +45,33 @@ function textPath(text, size, tracking = -0.025) {
   return { d, width: x - tracking * size };
 }
 
-const bShape = (ink, line = true) =>
-  `<path d="M25 13v33" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>` +
-  `<circle cx="35.5" cy="36" r="10" fill="none" stroke="${ink}" stroke-width="7"/>` +
-  (line ? `<path d="M15 52h34" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>` : "");
+// Símbolo: "E" feito de três linhas de texto (a do meio mais curta) sobre o filete vermelho de revisão.
+const eShape = (fg, red) =>
+  `<path d="M19 16h26M19 29h18M19 42h26" fill="none" stroke="${fg}" stroke-width="6" stroke-linecap="butt"/>` +
+  `<path d="M22 13v32" fill="none" stroke="${fg}" stroke-width="6"/>` +
+  `<path d="M19 53.5h26" fill="none" stroke="${red}" stroke-width="3.5" stroke-linecap="butt"/>`;
+const tile = (x, size, fill) => `<rect x="${x}" y="${x}" width="${size}" height="${size}" rx="8" fill="${fill}"/>`;
 
 const svg = (w, h, inner, label) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${inner}</svg>\n`;
 
-const mark = svg(64, 64, `<rect x="4" y="4" width="56" height="56" rx="16" fill="${YELLOW}"/>${bShape(INK)}`, "Brio");
-const markMono = svg(64, 64, bShape("currentColor"), "Brio");
-const markMonoOutline = svg(64, 64, `<rect x="4" y="4" width="56" height="56" rx="16" fill="none" stroke="currentColor" stroke-width="3"/>${bShape("currentColor")}`, "Brio");
-// favicon: sem a linha (3,5 de espessura borra em 16 px, hipótese conferida em tests/e2e/logo)
-const favicon = svg(64, 64, `<rect x="2" y="2" width="60" height="60" rx="16" fill="${YELLOW}"/><path d="M26 12v40" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><circle cx="36" cy="38" r="11.5" fill="none" stroke="${INK}" stroke-width="9"/>`, "Brio");
+const mark = svg(64, 64, tile(4, 56, INK) + eShape(PAPER, RED_ON_INK), "Edrin");
+const markPaper = svg(64, 64, tile(4, 56, PAPER) + eShape(INK, RED), "Edrin");
+const markMono = svg(64, 64, eShape("currentColor", "currentColor"), "Edrin");
+const markMonoOutline = svg(64, 64, `<rect x="4" y="4" width="56" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="3"/>${eShape("currentColor", "currentColor")}`, "Edrin");
+// favicon: traços mais grossos e sem o filete, que borra em 16 px
+const favicon = svg(64, 64, tile(2, 60, INK) + `<path d="M14 14h34M14 32h24M14 50h34M17 9v46" fill="none" stroke="${PAPER}" stroke-width="9"/>`, "Edrin");
 
 // versão com nome: símbolo 64 + wordmark
 const SIZE = 40;
-const wm = textPath("brio", SIZE);
+const wm = textPath("Edrin", SIZE);
 const gap = 12;
 const W = Math.ceil(64 + gap + wm.width + 4);
 const wordmark = (fill) => `<g transform="translate(${64 + gap} 45)"><path d="${wm.d}" fill="${fill}"/></g>`;
-const logo = svg(W, 64, `<rect x="4" y="4" width="56" height="56" rx="16" fill="${YELLOW}"/>${bShape(INK)}${wordmark(INK)}`, "Brio");
-const logoDark = svg(W, 64, `<rect x="4" y="4" width="56" height="56" rx="16" fill="${YELLOW}"/>${bShape(INK)}${wordmark(PAPER)}`, "Brio");
-const logoMono = svg(W, 64, `${bShape("currentColor")}<rect x="4" y="4" width="56" height="56" rx="16" fill="none" stroke="currentColor" stroke-width="3"/>${wordmark("currentColor")}`, "Brio");
+const logo = svg(W, 64, tile(4, 56, INK) + eShape(PAPER, RED_ON_INK) + wordmark(INK), "Edrin");
+const logoDark = svg(W, 64, tile(4, 56, PAPER) + eShape(INK, RED) + wordmark(PAPER), "Edrin");
+const logoMono = svg(W, 64, `<rect x="4" y="4" width="56" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="3"/>${eShape("currentColor", "currentColor")}${wordmark("currentColor")}`, "Edrin");
 
-const files = { "mark.svg": mark, "mark-mono.svg": markMono, "mark-outline.svg": markMonoOutline, "favicon.svg": favicon, "logo.svg": logo, "logo-dark.svg": logoDark, "logo-mono.svg": logoMono };
+const files = { "mark.svg": mark, "mark-paper.svg": markPaper, "mark-mono.svg": markMono, "mark-outline.svg": markMonoOutline, "favicon.svg": favicon, "logo.svg": logo, "logo-dark.svg": logoDark, "logo-mono.svg": logoMono };
 for (const [n, c] of Object.entries(files)) writeFileSync(resolve(out, n), c);
 copyFileSync(resolve(out, "favicon.svg"), resolve(pub, "icon.svg"));
 copyFileSync(resolve(out, "mark.svg"), resolve(pub, "mark.svg"));
@@ -76,7 +80,7 @@ copyFileSync(resolve(out, "logo.svg"), resolve(pub, "logo.svg"));
 // PNGs via navegador
 const browser = await chromium.launch({ channel: "chrome" });
 const page = await browser.newPage({ deviceScaleFactor: 1 });
-const tmp = mkdtempSync(resolve(tmpdir(), "brio-logo-"));
+const tmp = mkdtempSync(resolve(tmpdir(), "edrin-logo-"));
 const shot = async (html, w, h, file) => {
   await page.setViewportSize({ width: w, height: h });
   // goto num arquivo (não setContent): file:// de fonte só carrega a partir de uma página file://
@@ -92,7 +96,7 @@ await shot(inline(favicon, 16, 16), 16, 16, resolve(out, "favicon-16.png"));
 await shot(inline(mark, 192, 192), 192, 192, resolve(pub, "icon-192.png"));
 await shot(inline(mark, 512, 512), 512, 512, resolve(pub, "icon-512.png"));
 // apple-touch: sem transparência (iOS preenche de preto), quadrado cheio
-const full = (px) => `<div style="width:${px}px;height:${px}px;background:${YELLOW};display:grid;place-items:center"><svg width="${Math.round(px * 0.62)}" height="${Math.round(px * 0.62)}" viewBox="14 8 40 48">${bShape(INK)}</svg></div>`;
+const full = (px) => `<div style="width:${px}px;height:${px}px;background:${INK};display:grid;place-items:center"><svg width="${Math.round(px * 0.62)}" height="${Math.round(px * 0.62)}" viewBox="14 10 36 48">${eShape(PAPER, RED_ON_INK)}</svg></div>`;
 await shot(full(180), 180, 180, resolve(pub, "apple-touch-icon.png"));
 await shot(full(512), 512, 512, resolve(pub, "icon-maskable-512.png")); // zona segura: símbolo ocupa ~62%
 for (const f of ["icon-192.png", "icon-512.png", "icon-maskable-512.png", "favicon-32.png", "apple-touch-icon.png"]) copyFileSync(resolve(pub, f), resolve(out, f));
@@ -101,10 +105,10 @@ for (const f of ["icon-192.png", "icon-512.png", "icon-maskable-512.png", "favic
 const fontUrl = pathToFileURL(resolve(pub, "fonts/hanken-grotesk-latin-800-normal.woff2")).href;
 const font4 = pathToFileURL(resolve(pub, "fonts/hanken-grotesk-latin-400-normal.woff2")).href;
 const og = `<style>@font-face{font-family:H;font-weight:800;src:url(${fontUrl})}@font-face{font-family:H;font-weight:400;src:url(${font4})}</style>
-<div style="width:1280px;height:640px;background:${PAPER};font-family:H;color:${INK};display:flex;flex-direction:column;justify-content:space-between;padding:72px 80px;box-sizing:border-box">
-  <div>${inline(logo, Math.round(W * 2), 128)}</div>
-  <div><div style="font-weight:800;font-size:84px;letter-spacing:-0.035em;line-height:1.02;max-width:900px">Proposta bem feita, do envio ao aceite.</div>
-  <div style="font-size:30px;color:#6B6450;margin-top:22px">Link para o cliente, versões, histórico e PDF em PT e EN.</div></div></div>`;
+<div style="width:1280px;height:640px;background:${INK};font-family:H;color:${PAPER};display:flex;flex-direction:column;justify-content:space-between;padding:72px 80px;box-sizing:border-box;border-top:10px solid ${RED_ON_INK}">
+  <div>${inline(logoDark, Math.round(W * 2), 128)}</div>
+  <div><div style="font-weight:800;font-size:84px;letter-spacing:-0.045em;line-height:0.98;max-width:980px">Proposta bem feita, do envio ao aceite.</div>
+  <div style="font-size:30px;color:#B5AD98;margin-top:22px">Link para o cliente, versões, histórico e PDF em PT e EN.</div></div></div>`;
 await shot(og, 1280, 640, resolve(pub, "og.png"));
 copyFileSync(resolve(pub, "og.png"), resolve(out, "og.png"));
 await browser.close();

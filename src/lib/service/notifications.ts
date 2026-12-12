@@ -48,7 +48,7 @@ export function notifyOwner(
   if (to && canMail) {
     void sendMail({
       to,
-      subject: input.emailSubject ?? `Brio · ${input.title}`,
+      subject: input.emailSubject ?? `Edrin · ${input.title}`,
       text: input.emailText ?? `${input.title}${body ? `\n\n${body}` : ""}\n`,
     }).catch(() => {});
   }
@@ -101,7 +101,7 @@ export async function sendProposalByEmail(
   const data = JSON.parse(v.data) as StoredData;
   const clientEmail = (data.snapshot?.client.email || p.client?.email || "").trim();
   const clientName = (data.snapshot?.client.name || p.client?.name || "").trim();
-  const issuerName = (data.snapshot?.issuer.name || "").trim() || "Brio";
+  const issuerName = (data.snapshot?.issuer.name || "").trim() || "Edrin";
   if (!clientEmail) throw badRequest("client_email_required");
 
   assertCanDeliver();

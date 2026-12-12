@@ -7,6 +7,7 @@ import { createSession, destroySession, resolveSession, SESSION_DAYS, type Sessi
 import { AppError } from "@/lib/service/errors";
 import { hit } from "@/lib/ratelimit";
 
+/** Nome mantido do tempo do Brio: renomear derrubaria as sessões abertas. */
 export const COOKIE = "brio_session";
 
 export async function getSession(): Promise<SessionUser | null> {

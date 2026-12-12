@@ -70,8 +70,8 @@ async function seedEnglish() {
     return data;
   }
 
-  const EMAIL = "demo-en@brio.test";
-  const PASS = "demo-brio-2026";
+  const EMAIL = "demo-en@edrin.test";
+  const PASS = "demo-edrin-2026";
   await api("/api/auth/signup", "POST", { name: "Northstar Studio", email: EMAIL, password: PASS });
   await api("/api/settings", "PUT", {
     name: "Northstar Studio",
@@ -280,7 +280,7 @@ try {
 
   const browser = await chromium.launch({ channel: "chrome" });
   try {
-    await captureLocale(browser, { email: "demo@brio.test", pass: "demo-brio-2026", draftId: ptDraft, pubToken: ptTok, outDir: resolve(ROOT, "public/landing") });
+    await captureLocale(browser, { email: "demo@edrin.test", pass: "demo-edrin-2026", draftId: ptDraft, pubToken: ptTok, outDir: resolve(ROOT, "public/landing") });
     console.log("PT-BR captures + webp OK");
     await captureLocale(browser, { ...enInfo, outDir: resolve(ROOT, "public/landing/en") });
     console.log("EN/USD captures + webp OK");

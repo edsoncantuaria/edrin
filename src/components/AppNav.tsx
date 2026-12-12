@@ -23,7 +23,7 @@ export function AppNav({ locale, workspace, logo, unread = 0 }: { locale: Locale
   return (
     <>
       <aside className="side" aria-label={workspace}>
-        <Link href="/hoje" className="brand"><Mark />{t.appName.toLowerCase()}</Link>
+        <Link href="/hoje" className="brand"><Mark tone="paper" />{t.appName}</Link>
         {(logo || workspace) && (
           <div className="store" title={workspace}>
             {logo ? <img src={logo} alt="" /> : null}

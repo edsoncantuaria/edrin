@@ -73,7 +73,7 @@ export function PdfPreview({ doc, locale, onBlob }: { doc: DocProps; locale: Loc
           {!live ? u.pdfPreviewFast : state === "loading" ? t.previewLoading : state === "error" ? t.previewError : t.pagesCount(pages)}
         </div>
         {!live && (
-          <button type="button" className="btn btn-sm btn-primary" data-testid="load-pdf-preview" onClick={() => { setState("loading"); setLive(true); }}>
+          <button type="button" className="btn btn-sm" data-testid="load-pdf-preview" onClick={() => { setState("loading"); setLive(true); }}>
             <FileText aria-hidden="true" />{u.pdfPreviewLoad}
           </button>
         )}
@@ -87,8 +87,8 @@ export function PdfPreview({ doc, locale, onBlob }: { doc: DocProps; locale: Loc
             maxWidth: 560,
             padding: 24,
             gap: 16,
-            background: isInk ? "var(--foreground)" : "var(--card)",
-            color: isInk ? "var(--background)" : "var(--foreground)",
+            background: isInk ? "var(--field)" : "var(--card)",
+            color: isInk ? "var(--field-foreground)" : "var(--foreground)",
             border: "1px solid var(--border)",
           }}
         >
@@ -103,7 +103,7 @@ export function PdfPreview({ doc, locale, onBlob }: { doc: DocProps; locale: Loc
           <div className="row" style={{ justifyContent: "space-between", padding: "12px 14px", borderRadius: "var(--r-md)", background: isInk ? "rgba(255,255,255,0.08)" : "var(--muted)" }}>
             <div className="stack" style={{ gap: 2 }}>
               <span style={{ fontSize: 11, opacity: 0.75 }}>{t.totalLabel}</span>
-              <b className="num" style={{ fontSize: 22, color: isInk ? "var(--primary)" : "inherit" }}>{formatMoney(calc.totalCents, doc.data.lang, cur)}</b>
+              <b className="num" style={{ fontSize: 22, color: isInk ? "var(--field-accent)" : "inherit" }}>{formatMoney(calc.totalCents, doc.data.lang, cur)}</b>
             </div>
             {doc.expiresAt && (
               <div className="stack" style={{ gap: 2, textAlign: "right" }}>

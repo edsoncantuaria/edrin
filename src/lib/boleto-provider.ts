@@ -34,7 +34,7 @@ export interface BoletoProvider {
   cancelBoleto?(externalId: string): Promise<void>;
 }
 
-/** Mapeia o status de cobrança do Asaas para o status do Brio. */
+/** Mapeia o status de cobrança do Asaas para o status do Edrin. */
 export function mapAsaasStatus(status: string): ChargeStatus {
   switch (status.toUpperCase()) {
     case "RECEIVED":
@@ -153,7 +153,7 @@ export class FakeBoletoProvider implements BoletoProvider {
       amountCents: input.amountCents,
       seed: String(this.seq).padStart(25, "0"),
     });
-    const boletoUrl = `https://sandbox.brio.test/boleto/${externalId}`;
+    const boletoUrl = `https://sandbox.edrin.test/boleto/${externalId}`;
     this.store.set(externalId, { status: "aberto", paidAt: null, digitableLine, boletoUrl });
     return { provider: this.name, externalId, status: "aberto", digitableLine, boletoUrl, dueDate: input.dueDate };
   }

@@ -9,5 +9,5 @@ export const GET = route((req, { session }) => {
   const days = PERIODS.has(raw) ? raw : 90;
   const cur = new URL(req.url).searchParams.get("moeda") === "USD" ? "USD" : "BRL";
   const csv = reportCsv(report(getDb(), session!.workspaceId, days, cur));
-  return new Response(`﻿${csv}`, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="relatorio-brio-${days || "tudo"}-${cur}.csv"` } });
+  return new Response(`﻿${csv}`, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="relatorio-edrin-${days || "tudo"}-${cur}.csv"` } });
 }, { auth: true });

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Copy, Download, ExternalLink, FileUp, RefreshCw } from "lucide-react";
+import { AlertTriangle, Ban, Check, Clock, Copy, Download, ExternalLink, FileUp, RefreshCw, type LucideIcon } from "lucide-react";
 import { api, ApiError } from "@/lib/client";
 import { errMessage } from "@/lib/i18n";
 import { tu } from "@/lib/i18n-ui";
@@ -9,12 +9,8 @@ import { formatMoney } from "@/lib/money";
 import type { ChargeView } from "@/lib/service/charges";
 import type { Locale } from "@/lib/types";
 
-const statusTone: Record<ChargeView["status"], { bg: string; fg: string }> = {
-  aberto: { bg: "color-mix(in srgb, var(--info) 12%, transparent)", fg: "var(--info)" },
-  pago: { bg: "color-mix(in srgb, var(--success) 12%, transparent)", fg: "var(--success)" },
-  vencido: { bg: "color-mix(in srgb, var(--destructive) 12%, transparent)", fg: "var(--destructive)" },
-  cancelado: { bg: "var(--muted)", fg: "var(--muted-foreground)" },
-};
+/** Cobrança no mesmo sistema da proposta: aberto em revisão, pago em tinta, vencido em vermelho cheio, cancelado hachurado e riscado. */
+const statusIcon: Record<ChargeView["status"], LucideIcon> = { aberto: Clock, pago: Check, vencido: AlertTriangle, cancelado: Ban };
 
 export function ChargesPanel({
   charges: initial,
@@ -137,7 +133,7 @@ export function ChargesPanel({
       <div className="grid3" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12 }}>
         <div className="card stack" style={{ gap: 4, padding: 14 }}>
           <span className="lbl muted">{u.chargesReceived}</span>
-          <b className="num" style={{ fontSize: 20, color: "var(--success)" }}>{formatMoney(received, locale, currency)}</b>
+          <b className="num" style={{ fontSize: 20 }}>{formatMoney(received, locale, currency)}</b>
         </div>
         <div className="card stack" style={{ gap: 4, padding: 14 }}>
           <span className="lbl muted">{u.chargesOpen}</span>
@@ -149,7 +145,7 @@ export function ChargesPanel({
         </div>
       </div>
 
-      <div className="banner" style={{ fontSize: 13 }}>
+      <div className="banner info" style={{ fontSize: 13 }}>
         <p style={{ margin: 0 }}>{u.chargesManualNote}</p>
         <p className="hint" style={{ margin: "6px 0 0" }}>{providerReady ? u.chargesProviderReady : u.chargesProviderOff}</p>
       </div>
@@ -161,7 +157,7 @@ export function ChargesPanel({
 
       <ul className="stack" style={{ listStyle: "none", margin: 0, padding: 0, gap: 12 }}>
         {list.map((c) => {
-          const tone = statusTone[c.status];
+          const StIcon = statusIcon[c.status];
           const isEditing = editing === c.id;
           const isPaying = payingId === c.id;
           const busy = busyId === c.id;
@@ -169,7 +165,7 @@ export function ChargesPanel({
             <li key={c.id} className="card stack" style={{ gap: 10, padding: 16 }}>
               <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
                 <span className="row" style={{ gap: 10, alignItems: "center" }}>
-                  <span className="pill" style={{ background: tone.bg, color: tone.fg, fontWeight: 700, fontSize: 12 }}>{stLabel(c.status)}</span>
+                  <span className={`pill pill-c-${c.status}`}><StIcon aria-hidden="true" /><span>{stLabel(c.status)}</span></span>
                   <b>{u.chargeInstallment(c.installmentNo, c.installmentTotal)}</b>
                   <span className="num" style={{ fontWeight: 700 }}>{formatMoney(c.amountCents, locale, c.currency)}</span>
                 </span>
@@ -195,7 +191,7 @@ export function ChargesPanel({
                   <>
                     <button
                       type="button"
-                      className="btn btn-sm btn-primary"
+                      className="btn btn-sm"
                       disabled={busy}
                       onClick={() => { setPayingId(isPaying ? null : c.id); setEditing(null); }}
                     >

@@ -34,7 +34,7 @@ export function AuthShell({ locale, children }: { locale: Locale; children: Reac
   return (
     <main id="main" className="auth">
       <div className="auth-form">
-        <Link href="/" className="brand" style={{ margin: 0 }}><Mark />{tr(locale).appName.toLowerCase()}</Link>
+        <Link href="/" className="brand" style={{ margin: 0 }}><Mark />{tr(locale).appName}</Link>
         <div className="auth-card">{children}</div>
       </div>
       <aside className="auth-side" aria-label={c.kicker}>
