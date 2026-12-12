@@ -7,7 +7,7 @@ import { emptyData, type ProposalData } from "@/lib/types";
 
 export const mkDb = (): Db => openDb(":memory:");
 
-export function mkAccount(db: Db, email = "a@brio.test") {
+export function mkAccount(db: Db, email = "a@edrin.test") {
   const { workspaceId, userId } = signup(db, { name: "Estúdio Teste", email, password: "senha-forte-1", locale: "pt-BR" });
   // perfil mínimo para poder assinar e enviar (CPF válido de teste)
   updateSettings(db, workspaceId, { name: "Estúdio Teste", issuerEmail: "", locale: "pt-BR", legalName: "Estúdio Teste Ltda", document: "529.982.247-25" });

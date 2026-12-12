@@ -38,7 +38,7 @@ describe("listas paginadas", () => {
     expect(L.listCatalogPage(db, ws, { q: "item 1" }).total).toBe(11 + 0);
   });
   it("isolamento: página de outro workspace vem vazia", () => {
-    const db = mkDb(); const a = mkAccount(db, "a@brio.test"); const b = mkAccount(db, "b@brio.test");
+    const db = mkDb(); const a = mkAccount(db, "a@edrin.test"); const b = mkAccount(db, "b@edrin.test");
     mkProposal(db, a.ws);
     expect(P.listProposalsPage(db, b.ws, {}).total).toBe(0);
     expect(L.listClientsPage(db, b.ws, {}).total).toBe(0);
@@ -47,7 +47,7 @@ describe("listas paginadas", () => {
 
 describe("modelos", () => {
   it("cria em branco, edita (nome e conteúdo) e não edita o de outro workspace", () => {
-    const db = mkDb(); const a = mkAccount(db, "a@brio.test"); const b = mkAccount(db, "b@brio.test");
+    const db = mkDb(); const a = mkAccount(db, "a@edrin.test"); const b = mkAccount(db, "b@edrin.test");
     const t = L.createTemplate(db, a.ws, "Meu modelo", sampleData({ title: "Meu modelo" }));
     const up = L.updateTemplate(db, a.ws, t.id, "Renomeado", sampleData({ title: "Novo", scope: "Escopo novo" }));
     expect(up.name).toBe("Renomeado");

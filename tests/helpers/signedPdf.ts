@@ -27,7 +27,7 @@ export function unsignedPdf(text: string): Buffer { return basePdf(text); }
 export type SignOpts = { name?: string; tamperAfter?: boolean; text?: string };
 
 export function signedPdf(text: string, opts: SignOpts = {}): Buffer {
-  const dir = mkdtempSync(join(tmpdir(), "brio-sig-"));
+  const dir = mkdtempSync(join(tmpdir(), "edrin-sig-"));
   try {
     const key = join(dir, "k.pem"), crt = join(dir, "c.pem");
     execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", key, "-out", crt, "-days", "30", "-subj", `/CN=${opts.name ?? "FULANA DE TESTE:12345678909"}/O=AC Teste`], { stdio: "ignore" });

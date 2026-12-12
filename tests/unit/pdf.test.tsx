@@ -57,14 +57,14 @@ describe("PDF da proposta", () => {
   const sig = (role: "issuer" | "client", name: string, code: string) => ({ role, code, name, document: role === "issuer" ? "52998224725" : "11144477735", documentMasked: "", email: "ma***@x.test", method: role === "issuer" ? "conta_e_senha" : "codigo_por_email", signedAt: "2026-12-05T15:00:00.000Z", ip: "203.0.113.9", docHash: "a".repeat(64) });
 
   it("inglês, paleta tinta e registro de assinaturas", async () => {
-    const props = mk(2, { lang: "en", palette: "tinta" }, { signatures: [sig("issuer", "Estúdio Teste Ltda", "AAAA-BBBB-CCCC"), sig("client", "Maria Souza", "DDDD-EEEE-FFFF")], verifyBase: "https://brio.test" });
+    const props = mk(2, { lang: "en", palette: "tinta" }, { signatures: [sig("issuer", "Estúdio Teste Ltda", "AAAA-BBBB-CCCC"), sig("client", "Maria Souza", "DDDD-EEEE-FFFF")], verifyBase: "https://edrin.test" });
     const r = await pages(await renderToBuffer(<ProposalDocument {...props} />));
     const all = r.texts.join(" ");
     expect(all).toContain("Commercial proposal");
     expect(all).toContain("Signature record");
     expect(all).toContain("Maria Souza");
     expect(all).toContain("DDDD-EEEE-FFFF");
-    expect(all).toContain("https://brio.test/verificar/DDDD-EEEE-FFFF");
+    expect(all).toContain("https://edrin.test/verificar/DDDD-EEEE-FFFF");
     expect(all).toContain("a".repeat(64));
     expect(all).toContain("$");
   });

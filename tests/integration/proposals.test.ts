@@ -218,7 +218,7 @@ describe("validade", () => {
 
 describe("isolamento entre workspaces", () => {
   it("outro workspace recebe 404 em tudo", () => {
-    const db = mkDb(); const a = mkAccount(db, "a@brio.test"); const b = mkAccount(db, "b@brio.test");
+    const db = mkDb(); const a = mkAccount(db, "a@edrin.test"); const b = mkAccount(db, "b@edrin.test");
     const p = mkProposal(db, a.ws);
     for (const fn of [
       () => P.getProposal(db, b.ws, p.id), () => sendAs(db, b.ws, p.id), () => P.listEvents(db, b.ws, p.id),
@@ -227,7 +227,7 @@ describe("isolamento entre workspaces", () => {
     expect(P.listProposals(db, b.ws)).toHaveLength(0);
   });
   it("não usa cliente de outro workspace", () => {
-    const db = mkDb(); const a = mkAccount(db, "a@brio.test"); const b = mkAccount(db, "b@brio.test");
+    const db = mkDb(); const a = mkAccount(db, "a@edrin.test"); const b = mkAccount(db, "b@edrin.test");
     const p = mkProposal(db, a.ws);
     const clientId = p.client!.id;
     expect(code(() => P.createProposal(db, b.ws, { clientId, data: sampleData(), locale: "pt-BR" }))).toBe("client_invalid");

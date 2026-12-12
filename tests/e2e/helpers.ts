@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { crc32, deflateSync } from "node:zlib";
 
 let n = 0;
-export const uniqueEmail = (tag = "u") => `${tag}-${Date.now().toString(36)}-${++n}@brio.test`;
+export const uniqueEmail = (tag = "u") => `${tag}-${Date.now().toString(36)}-${++n}@edrin.test`;
 export const PASSWORD = "senha-forte-e2e-1";
 
 export async function signup(page: Page, email = uniqueEmail(), name = "Estúdio E2E", profile = true) {

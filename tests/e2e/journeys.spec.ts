@@ -119,7 +119,7 @@ test("5. dados: exportar, importar em outra conta, CSV e apagar a conta", async 
   const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Exportar tudo (JSON)" }).click()]);
   const path = await dl.path();
   const dump = JSON.parse(readFileSync(path, "utf8"));
-  expect(dump.format).toBe("brio-export");
+  expect(dump.format).toBe("edrin-export");
   expect(dump.proposals).toHaveLength(1);
   expect(JSON.stringify(dump)).not.toContain("scrypt$");
 

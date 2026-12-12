@@ -48,7 +48,7 @@ describe("anexos PDF, contagem de aberturas, WhatsApp e lembrete automático", (
     const { ws } = mkAccount(db);
     updateSettings(db, ws, {
       name: "Estúdio Teste",
-      issuerEmail: "eu@brio.test",
+      issuerEmail: "eu@edrin.test",
       locale: "pt-BR",
       legalName: "Estúdio Teste Ltda",
       document: "11.222.333/0001-81",
@@ -70,13 +70,13 @@ describe("anexos PDF, contagem de aberturas, WhatsApp e lembrete automático", (
     expect(afterViews.viewCount).toBe(3);
 
     // No dia 0 ainda não dispara
-    expect(await runAutoReminders(db, "https://brio.test")).toBe(0);
+    expect(await runAutoReminders(db, "https://edrin.test")).toBe(0);
 
     // 4 dias depois: dispara 1 vez e marca auto_reminded_at (não repete)
     setClock(() => new Date("2026-12-07T13:00:00.000Z"));
     outbox.length = 0;
-    expect(await runAutoReminders(db, "https://brio.test")).toBe(1);
+    expect(await runAutoReminders(db, "https://edrin.test")).toBe(1);
     expect(outbox.some((m) => m.to === "c@cliente.test" && m.text.includes(`/p/${tok}`))).toBe(true);
-    expect(await runAutoReminders(db, "https://brio.test")).toBe(0);
+    expect(await runAutoReminders(db, "https://edrin.test")).toBe(0);
   });
 });

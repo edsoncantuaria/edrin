@@ -13,7 +13,7 @@ const userOf = (db: ReturnType<typeof mkDb>, ws: string) => (db.prepare("SELECT 
 const auth = (userId: string, otp?: string) => ({ userId, password: PASSWORD, otp, ip: "198.51.100.7", userAgent: "vitest" });
 
 function enable(db: ReturnType<typeof mkDb>, uid: string) {
-  const { secret } = startTotpSetup(db, uid, "Brio");
+  const { secret } = startTotpSetup(db, uid, "Edrin");
   const recovery = enableTotp(db, uid, codeAt(secret, Date.now()));
   return { secret, recovery };
 }
@@ -21,14 +21,14 @@ function enable(db: ReturnType<typeof mkDb>, uid: string) {
 describe("autenticador (TOTP) para assinar", () => {
   it("ativar exige o primeiro código certo e entrega 8 códigos de recuperação", () => {
     const db = mkDb(); const { ws } = mkAccount(db); const uid = userOf(db, ws);
-    const { secret } = startTotpSetup(db, uid, "Brio");
+    const { secret } = startTotpSetup(db, uid, "Edrin");
     expect(totpEnabled(db, uid)).toBe(false);
     expect(code(() => enableTotp(db, uid, "000000"))).toBe("otp_invalid");
     const rec = enableTotp(db, uid, codeAt(secret, Date.now()));
     expect(rec).toHaveLength(8);
     expect(rec[0]).toMatch(/^[0-9A-F]{5}-[0-9A-F]{5}$/);
     expect(totpStatus(db, uid)).toEqual({ enabled: true, recoveryLeft: 8 });
-    expect(code(() => startTotpSetup(db, uid, "Brio"))).toBe("totp_already_enabled");
+    expect(code(() => startTotpSetup(db, uid, "Edrin"))).toBe("totp_already_enabled");
   });
 
   it("o segredo não fica em texto puro no banco, nem os códigos de recuperação", () => {

@@ -16,19 +16,19 @@ const code = (fn: () => unknown) => {
 
 describe("conta e sessão", () => {
   it("cadastra, entra, resolve sessão e sai", () => {
-    const db = mkDb(); mkAccount(db, "x@brio.test");
-    expect(code(() => A.login(db, "x@brio.test", "errada"))).toBe("invalid_credentials");
+    const db = mkDb(); mkAccount(db, "x@edrin.test");
+    expect(code(() => A.login(db, "x@edrin.test", "errada"))).toBe("invalid_credentials");
     expect(code(() => A.login(db, "nao@existe.test", "senha-forte-1"))).toBe("invalid_credentials");
-    const { userId } = A.login(db, " X@brio.test ", "senha-forte-1");
+    const { userId } = A.login(db, " X@edrin.test ", "senha-forte-1");
     const tok = A.createSession(db, userId);
-    expect(A.resolveSession(db, tok)?.email).toBe("x@brio.test");
+    expect(A.resolveSession(db, tok)?.email).toBe("x@edrin.test");
     A.destroySession(db, tok);
     expect(A.resolveSession(db, tok)).toBeNull();
   });
   it("e-mail repetido e senha curta falham", () => {
-    const db = mkDb(); mkAccount(db, "x@brio.test");
-    expect(code(() => A.signup(db, { name: "n", email: "X@brio.test", password: "senha-forte-1" }))).toBe("email_taken");
-    expect(code(() => A.signup(db, { name: "n", email: "y@brio.test", password: "curta" }))).toBe("signup_invalid");
+    const db = mkDb(); mkAccount(db, "x@edrin.test");
+    expect(code(() => A.signup(db, { name: "n", email: "X@edrin.test", password: "senha-forte-1" }))).toBe("email_taken");
+    expect(code(() => A.signup(db, { name: "n", email: "y@edrin.test", password: "curta" }))).toBe("signup_invalid");
   });
   it("sessão expira", () => {
     const db = mkDb(); const { userId } = mkAccount(db);
@@ -45,16 +45,16 @@ describe("conta e sessão", () => {
     expect(h).not.toContain("senha-forte-1");
   });
   it("redefinir senha: link único, derruba sessões, não revela se o e-mail existe", async () => {
-    const db = mkDb(); const { userId } = mkAccount(db, "r@brio.test");
+    const db = mkDb(); const { userId } = mkAccount(db, "r@edrin.test");
     const tok = A.createSession(db, userId);
     outbox.length = 0;
-    await A.requestReset(db, "inexistente@brio.test", "http://x");
+    await A.requestReset(db, "inexistente@edrin.test", "http://x");
     expect(outbox).toHaveLength(0);
-    await A.requestReset(db, "r@brio.test", "http://x");
+    await A.requestReset(db, "r@edrin.test", "http://x");
     const reset = /redefinir\/([\w-]+)/.exec(outbox[0].text)![1];
     A.resetPassword(db, reset, "nova-senha-2");
     expect(A.resolveSession(db, tok)).toBeNull();
-    expect(A.login(db, "r@brio.test", "nova-senha-2").userId).toBe(userId);
+    expect(A.login(db, "r@edrin.test", "nova-senha-2").userId).toBe(userId);
     expect(code(() => A.resetPassword(db, reset, "outra-senha-3"))).toBe("reset_invalid");
   });
   it("cadastro já cria modelo e catálogo de exemplo", () => {
@@ -66,7 +66,7 @@ describe("conta e sessão", () => {
 
 describe("dados: exportar, importar, backup, apagar", () => {
   it("export -> import em outra conta preserva propostas e comentários, leva a evidência das assinaturas e nenhum token", async () => {
-    const db = mkDb(); const a = mkAccount(db, "a@brio.test"); const b = mkAccount(db, "b@brio.test");
+    const db = mkDb(); const a = mkAccount(db, "a@edrin.test"); const b = mkAccount(db, "b@edrin.test");
     const sent = sendAs(db, a.ws, mkProposal(db, a.ws).id);
     const token = sent.latest.token as string;
     P.commentPublic(db, token, { author: "Maria", body: "oi" });
@@ -84,7 +84,7 @@ describe("dados: exportar, importar, backup, apagar", () => {
     expect(P.listComments(db, b.ws, list[0].id)[0].body).toBe("oi");
     expect(P.getProposal(db, b.ws, list[0].id).latest.token).toBeNull();
   });
-  it("import rejeita arquivo que não é do Brio", () => {
+  it("import rejeita arquivo que não é do Edrin", () => {
     const db = mkDb(); const { ws } = mkAccount(db);
     expect(code(() => D.importAll(db, ws, { foo: 1 }))).toBe("import_invalid");
   });
@@ -101,7 +101,7 @@ describe("dados: exportar, importar, backup, apagar", () => {
     expect(D.csvCell('a,"b"')).toBe('"a,""b"""');
   });
   it("backup só leva os dados do próprio workspace", async () => {
-    const db = mkDb(); const a = mkAccount(db, "a@brio.test"); const b = mkAccount(db, "b@brio.test");
+    const db = mkDb(); const a = mkAccount(db, "a@edrin.test"); const b = mkAccount(db, "b@edrin.test");
     mkProposal(db, a.ws); mkProposal(db, b.ws);
     const buf = D.backupFile(db, a.ws);
     const { DatabaseSync } = await import("node:sqlite");
@@ -115,10 +115,10 @@ describe("dados: exportar, importar, backup, apagar", () => {
     copy.close();
   });
   it("apagar conta exige o e-mail e remove tudo", () => {
-    const db = mkDb(); const a = mkAccount(db, "a@brio.test"); const b = mkAccount(db, "b@brio.test");
+    const db = mkDb(); const a = mkAccount(db, "a@edrin.test"); const b = mkAccount(db, "b@edrin.test");
     mkProposal(db, a.ws); mkProposal(db, b.ws);
     expect(code(() => D.deleteAccount(db, a.userId, "errado@x.test"))).toBe("confirm_mismatch");
-    D.deleteAccount(db, a.userId, "A@brio.test");
+    D.deleteAccount(db, a.userId, "A@edrin.test");
     const n = (t: string) => (db.prepare(`SELECT count(*) n FROM ${t}`).get() as { n: number }).n;
     expect(n("workspaces")).toBe(1);
     expect(n("users")).toBe(1);

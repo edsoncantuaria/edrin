@@ -37,8 +37,8 @@ describe("TOTP (RFC 6238)", () => {
     expect(verifyTotp(RFC, "1234567", 0)).toBeNull();
   });
   it("monta o link otpauth que os aplicativos leem", () => {
-    const u = otpauthUri("a@b.test", "Brio", "ABCDEF");
-    expect(u).toBe("otpauth://totp/Brio%3Aa%40b.test?secret=ABCDEF&issuer=Brio&algorithm=SHA1&digits=6&period=30");
+    const u = otpauthUri("a@b.test", "Edrin", "ABCDEF");
+    expect(u).toBe("otpauth://totp/Edrin%3Aa%40b.test?secret=ABCDEF&issuer=Edrin&algorithm=SHA1&digits=6&period=30");
   });
   it("cifra o segredo em repouso e falha com a chave errada ou dado adulterado", () => {
     const s = newTotpSecret();

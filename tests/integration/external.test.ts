@@ -7,7 +7,7 @@ import { signedPdf, unsignedPdf } from "../helpers/signedPdf";
 
 const code = async (fn: () => Promise<unknown> | unknown) => { try { await fn(); } catch (e) { return e instanceof AppError ? e.code : `other:${(e as Error).message}`; } return "no-error"; };
 
-describe("PDF assinado fora do Brio (gov.br / ICP-Brasil)", () => {
+describe("PDF assinado fora do Edrin (gov.br / ICP-Brasil)", () => {
   it("aceita o PDF assinado do documento enviado e guarda o resultado", async () => {
     const db = mkDb(); const { ws } = mkAccount(db);
     const p = sendAs(db, ws, mkProposal(db, ws).id);

@@ -36,8 +36,8 @@ describe("notificações e envio por e-mail", () => {
 
   it("notifica recusa e isola notificações por workspace", () => {
     const db = mkDb();
-    const a = mkAccount(db, "a@brio.test");
-    const b = mkAccount(db, "b@brio.test");
+    const a = mkAccount(db, "a@edrin.test");
+    const b = mkAccount(db, "b@edrin.test");
     const p = mkProposal(db, a.ws);
     const sent = sendAs(db, a.ws, p.id);
 
@@ -53,11 +53,11 @@ describe("notificações e envio por e-mail", () => {
     const p = mkProposal(db, ws);
     const sent = sendAs(db, ws, p.id);
 
-    const r1 = await sendProposalByEmail(db, ws, p.id, { base: "https://brio.test", kind: "proposal" });
+    const r1 = await sendProposalByEmail(db, ws, p.id, { base: "https://edrin.test", kind: "proposal" });
     expect(r1.to).toBe("c@cliente.test");
     expect(outbox.some((m) => m.to === "c@cliente.test" && m.text.includes(`/p/${sent.latest.token}`))).toBe(true);
 
-    const r2 = await sendProposalByEmail(db, ws, p.id, { base: "https://brio.test", kind: "reminder", message: "Oi Marina, conseguiu ver?" });
+    const r2 = await sendProposalByEmail(db, ws, p.id, { base: "https://edrin.test", kind: "reminder", message: "Oi Marina, conseguiu ver?" });
     expect(r2.kind).toBe("reminder");
     expect(outbox.some((m) => m.text.includes("Oi Marina, conseguiu ver?") && m.text.includes(`/p/${sent.latest.token}`))).toBe(true);
 
