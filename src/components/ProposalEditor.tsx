@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Copy, Download, Mail, MessageCircle, Plus, Send, Trash2 } from "lucide-react";
+import { Copy, Download, Mail, MessageCircle, MoreHorizontal, Plus, Send, Trash2 } from "lucide-react";
 import { IntInput, MoneyInput, PctInput, QtyInput, Select } from "./Inputs";
 import { buildPdf, PdfPreview } from "./PdfPreview";
 import { Acc } from "./Acc";
@@ -55,6 +55,14 @@ type Props = {
 
 const strip = (d: ProposalView["latest"]["data"]): ProposalData => { const { snapshot: _s, ...rest } = d; void _s; return rest; };
 
+/** Seção do editor onde mora cada campo com problema: o checklist vira o navegador das seções. */
+function sectionOf(field: string): string {
+  if (field.startsWith("items")) return "s-it";
+  if (field.startsWith("phases")) return "s-ph";
+  if (field.startsWith("clauses")) return "s-cls";
+  return "s-cl";
+}
+
 export function ProposalEditor({ proposal, events, comments, clients, catalog, locale, issuer, profile, base, signatures, template, totp = false, external = null, charges = [], attachments = [], providerReady = false, versionDiff = null }: Props) {
   const t = tr(locale);
   const x = tx(locale);
@@ -79,6 +87,15 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
   const [pw, setPw] = useState("");
   const [otp, setOtp] = useState("");
   const [showProblems, setShowProblems] = useState(false);
+  // Uma seção aberta por vez: a da etapa atual (primeiro erro) ou Cliente.
+  const [openId, setOpenId] = useState<string>(() => {
+    if (template) return "s-cl";
+    if (v.status !== "rascunho") return v.token ? "s-link" : "s-ver";
+    const ps = proposalProblems(strip(v.data), { clientId: proposal.client?.id ?? "", clientEmail: clients.find((c) => c.id === proposal.client?.id)?.email ?? "", profile, locale });
+    const firstErr = ps.find((q) => q.level === "error" && q.field !== "profile");
+    return firstErr ? sectionOf(firstErr.field) : "s-cl";
+  });
+  const [envioMenu, setEnvioMenu] = useState(false);
   const problemsRef = useRef<HTMLElement>(null);
   const [tplTitle, setTplTitle] = useState(template?.name ?? "");
   const first = useRef(true);
@@ -105,6 +122,15 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
     return () => clearTimeout(id);
   }, [data, clientId, draft, proposal.id, template, tplTitle]);
 
+  useEffect(() => {
+    if (!envioMenu) return;
+    const close = () => setEnvioMenu(false);
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setEnvioMenu(false); };
+    window.addEventListener("click", close);
+    window.addEventListener("keydown", onKey);
+    return () => { window.removeEventListener("click", close); window.removeEventListener("keydown", onKey); };
+  }, [envioMenu]);
+
   const calc = useMemo(() => calculateData(data), [data]);
   const client = clientList.find((c) => c.id === clientId);
   const problems = useMemo(() => (template ? [] : proposalProblems(data, { clientId, clientEmail: clientList.find((c) => c.id === clientId)?.email ?? "", profile, locale })), [data, clientId, clientList, profile, locale, template]);
@@ -127,13 +153,22 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
     finally { setBusy(false); }
   }
 
+  function handleAccToggle(id: string, open: boolean) {
+    setOpenId((prev) => (open ? id : prev === id ? "" : prev));
+  }
+  function openSection(id: string) {
+    setEnvioMenu(false);
+    setOpenId(id);
+    setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "smooth" }), 0);
+  }
   function focusField(field: string) {
-    const el = document.querySelector<HTMLElement>(`[data-field="${field}"]`) ?? (field === "items" ? document.getElementById("s-it") : null);
-    if (!el) return;
-    el.closest("details")?.setAttribute("open", "");
-    if (el instanceof HTMLDetailsElement) el.open = true;
-    el.scrollIntoView({ block: "center", behavior: "smooth" });
-    if (!(el instanceof HTMLDetailsElement)) el.focus({ preventScroll: true });
+    setOpenId(sectionOf(field));
+    setTimeout(() => {
+      const el = document.querySelector<HTMLElement>(`[data-field="${field}"]`) ?? document.getElementById(sectionOf(field));
+      if (!el) return;
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+      if (!(el instanceof HTMLDetailsElement)) el.focus({ preventScroll: true });
+    }, 0);
   }
   function askSend() {
     setMsg("");
@@ -190,7 +225,29 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
           </span>
         </div>
         <div className="row">
-          <button className="btn" onClick={download}><Download aria-hidden="true" />{t.downloadPdf}</button>
+          {!draft && !template && (
+            <div className="menu-wrap">
+              <button
+                type="button"
+                className="btn"
+                aria-label={tu(locale).rowActions}
+                aria-haspopup="menu"
+                aria-expanded={envioMenu}
+                onClick={(e) => { e.stopPropagation(); setEnvioMenu((v2) => !v2); }}
+                style={{ padding: "0 10px" }}
+              >
+                <MoreHorizontal aria-hidden="true" />
+              </button>
+              {envioMenu && (
+                <div className="menu-pop" role="menu">
+                  {link && <button type="button" className="menu-item" role="menuitem" onClick={() => openSection("s-link")}>{t.link}</button>}
+                  {(v.status === "vista" || v.status === "enviada") && <button type="button" className="menu-item" role="menuitem" onClick={() => openSection("s-fu")}>{t.followUp}</button>}
+                  <button type="button" className="menu-item" role="menuitem" onClick={() => openSection("s-ver")}>{t.versions}</button>
+                </div>
+              )}
+            </div>
+          )}
+          <button className={draft && !template ? "btn" : "btn btn-primary"} onClick={download}><Download aria-hidden="true" />{t.downloadPdf}</button>
           {draft && !template && <button className="btn btn-primary" onClick={askSend} disabled={busy || save === "saving"}><Send aria-hidden="true" />{t.send}</button>}
         </div>
       </div>
@@ -239,8 +296,7 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
           {!draft && (
             <>
               {link && (
-                <section className="card stack" aria-labelledby="lk">
-                  <h2 id="lk">{t.link}</h2>
+                <Acc id="s-link" title={t.link} open={openId === "s-link"} onToggle={handleAccToggle}>
                   <div className="linkbox"><code data-testid="public-link">{link}</code><button className="btn btn-sm" onClick={copyLink}><Copy aria-hidden="true" />{copied ? t.linkCopied : t.copyLink}</button></div>
                   <div className="row">
                     {(v.status === "enviada" || v.status === "vista") && (
@@ -264,17 +320,15 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
                     )}
                     <button className="btn btn-sm btn-danger" disabled={busy} onClick={() => act(() => api(`/api/proposals/${proposal.id}/revoke`, "POST"))}>{t.revokeLink}</button>
                   </div>
-                </section>
+                </Acc>
               )}
               {(v.status === "vista" || v.status === "enviada") && (
-                <section className="card stack" aria-labelledby="fu">
-                  <h2 id="fu">{t.followUp}</h2>
-                  <textarea className="in" defaultValue={follow} aria-labelledby="fu" />
+                <Acc id="s-fu" title={t.followUp} open={openId === "s-fu"} onToggle={handleAccToggle}>
+                  <textarea className="in" defaultValue={follow} aria-label={t.followUp} />
                   <p className="hint">{t.followUpHelp}</p>
-                </section>
+                </Acc>
               )}
-              <section className="card stack" aria-labelledby="act">
-                <h2 id="act">{t.versions}</h2>
+              <Acc id="s-ver" title={t.versions} hint={String(proposal.versions.length)} open={openId === "s-ver"} onToggle={handleAccToggle}>
                 <div className="row">
                   {(v.status === "enviada" || v.status === "vista" || v.status === "recusada" || v.status === "expirada") && <button className="btn" disabled={busy} onClick={() => act(() => api(`/api/proposals/${proposal.id}/version`, "POST"))}>{t.newVersion}</button>}
                   {(v.status === "expirada" || v.status === "enviada" || v.status === "vista") && <button className="btn" disabled={busy} onClick={() => { setMsg(""); setSigning("extend"); }}>{t.extendValidity}</button>}
@@ -298,13 +352,13 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
                     )}
                   </div>
                 )}
-              </section>
+              </Acc>
             </>
           )}
 
           {draft && (
             <>
-              <Acc id="s-cl" title={t.clientSection} open>
+              <Acc id="s-cl" title={t.clientSection} open={openId === "s-cl"} onToggle={handleAccToggle}>
                 {template ? (
                   <div className="f"><label htmlFor="tplname">{tu(locale).templateName}</label><input id="tplname" className="in" value={tplTitle} maxLength={120} onChange={(e) => setTplTitle(e.target.value)} /><span className="hint">{tu(locale).templateHint}</span></div>
                 ) : (<>
@@ -328,7 +382,7 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
                 <div className="f"><label htmlFor="scope">{t.scope}</label><textarea id="scope" className="in" value={data.scope} maxLength={8000} onChange={(e) => set("scope", e.target.value)} /></div>
               </Acc>
 
-              <Acc id="s-ctx" title={x.secContext} hint={data.context.trim() ? "✓" : ""}>
+              <Acc id="s-ctx" title={x.secContext} hint={data.context.trim() ? "✓" : ""} open={openId === "s-ctx"} onToggle={handleAccToggle}>
                 <div className="grid2">
                 <div className="f"><label htmlFor="ctx">{x.ctxContext}</label><textarea id="ctx" className="in" value={data.context} maxLength={4000} onChange={(e) => set("context", e.target.value)} /><span className="hint">{x.ctxContextHelp}</span></div>
                 <div className="f"><label htmlFor="obj">{x.ctxObjectives}</label><textarea id="obj" className="in" value={data.objectives} maxLength={4000} onChange={(e) => set("objectives", e.target.value)} /></div>
@@ -336,7 +390,7 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
                 <div className="f"><label htmlFor="apr">{x.secApproach}</label><textarea id="apr" className="in" value={data.approach} maxLength={4000} onChange={(e) => set("approach", e.target.value)} /><span className="hint">{x.approachHelp}</span></div>
               </Acc>
 
-              <Acc id="s-del" title={x.secDeliverables} hint={data.deliverables.trim() ? "✓" : ""}>
+              <Acc id="s-del" title={x.secDeliverables} hint={data.deliverables.trim() ? "✓" : ""} open={openId === "s-del"} onToggle={handleAccToggle}>
                 <div className="grid2">
                 <div className="f"><label htmlFor="dlv">{x.deliverablesLabel}</label><textarea id="dlv" className="in" value={data.deliverables} maxLength={4000} onChange={(e) => set("deliverables", e.target.value)} /></div>
                 <div className="f"><label htmlFor="oos">{x.outOfScopeLabel}</label><textarea id="oos" className="in" value={data.outOfScope} maxLength={4000} onChange={(e) => set("outOfScope", e.target.value)} /></div>
@@ -344,7 +398,7 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
                 <div className="f"><label htmlFor="asm">{x.assumptionsLabel}</label><textarea id="asm" className="in" value={data.assumptions} maxLength={4000} onChange={(e) => set("assumptions", e.target.value)} /></div>
               </Acc>
 
-              <Acc id="s-ph" title={x.secPhases} hint={data.phases.length ? String(data.phases.length) : ""}>
+              <Acc id="s-ph" title={x.secPhases} hint={data.phases.length ? String(data.phases.length) : ""} open={openId === "s-ph"} onToggle={handleAccToggle}>
                 {data.phases.map((ph, i) => (
                   <div className="itemrow" key={i}>
                     <div className="row" style={{ flexWrap: "nowrap" }}>
@@ -358,7 +412,7 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
                 <div className="row"><button className="btn" onClick={() => set("phases", [...data.phases, { name: "", duration: "", description: "" }])}><Plus aria-hidden="true" />{x.addPhase}</button></div>
               </Acc>
 
-              <Acc id="s-it" title={t.valuesSection} hint={`${data.items.length}`} open>
+              <Acc id="s-it" title={t.valuesSection} hint={`${data.items.length}`} open={openId === "s-it"} onToggle={handleAccToggle}>
                 {data.items.map((it, i) => (
                   <div className="itemrow" key={i} data-testid="item-row">
                     <div className="row" style={{ flexWrap: "nowrap" }}>
@@ -409,7 +463,7 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
                 </div>
               </Acc>
 
-              <Acc id="s-cond" title={t.conditionsSection} open>
+              <Acc id="s-cond" title={t.conditionsSection} open={openId === "s-cond"} onToggle={handleAccToggle}>
                 <div className="grid2">
                   <div className="f"><label htmlFor="inst">{t.installments}</label><IntInput id="inst" ariaLabel={t.installments} min={1} max={48} value={data.installments} onChange={(n) => set("installments", n)} /></div>
                   <div className="f"><label htmlFor="valid">{t.validityDays}</label><IntInput id="valid" ariaLabel={t.validityDays} min={1} max={365} value={data.validityDays} onChange={(n) => set("validityDays", n)} /></div>
@@ -422,7 +476,7 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
                 <div className="f"><label htmlFor="terms">{t.terms}</label><textarea id="terms" className="in" value={data.terms} maxLength={8000} onChange={(e) => set("terms", e.target.value)} /></div>
               </Acc>
 
-              <Acc id="s-cls" title={x.secClauses} hint={data.clauses.length ? String(data.clauses.length) : ""}>
+              <Acc id="s-cls" title={x.secClauses} hint={data.clauses.length ? String(data.clauses.length) : ""} open={openId === "s-cls"} onToggle={handleAccToggle}>
                 <p className="hint">{x.clauseReview}</p>
                 {data.clauses.map((cl, i) => (
                   <div className="itemrow" key={i}>
@@ -442,12 +496,12 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
                 </div>
               </Acc>
 
-              <Acc id="s-nx" title={x.secNext} hint={data.nextSteps.trim() ? "✓" : ""}>
+              <Acc id="s-nx" title={x.secNext} hint={data.nextSteps.trim() ? "✓" : ""} open={openId === "s-nx"} onToggle={handleAccToggle}>
                 <div className="f"><label htmlFor="nxt">{x.nextStepsLabel}</label><textarea id="nxt" className="in" value={data.nextSteps} maxLength={3000} onChange={(e) => set("nextSteps", e.target.value)} /></div>
                 <label className="row" style={{ gap: 8, flexWrap: "nowrap" }}><input type="checkbox" checked={data.showAbout} onChange={(e) => set("showAbout", e.target.checked)} />{x.showAbout}</label>
               </Acc>
 
-              <Acc id="s-pdf" title={t.pdfSection} hint={`${data.lang === "en" ? "EN" : "PT"} · ${data.currency} · ${data.palette === "tinta" ? t.paletteDark : t.paletteMain}`}>
+              <Acc id="s-pdf" title={t.pdfSection} hint={`${data.lang === "en" ? "EN" : "PT"} · ${data.currency} · ${data.palette === "tinta" ? t.paletteDark : t.paletteMain}`} open={openId === "s-pdf"} onToggle={handleAccToggle}>
                 <div className="row">
                   <div className="stack" style={{ gap: 6 }}><span className="lbl">{t.language}</span>
                     <div className="seg" role="group" aria-label={t.language}>
