@@ -13,10 +13,10 @@ const pub = resolve(root, "public");
 mkdirSync(out, { recursive: true });
 
 const tokens = JSON.parse(readFileSync(resolve(root, "design/tokens.json"), "utf8"));
-const INK = tokens.color.light.field; // campo de tinta
-const PAPER = tokens.color.light.paper;
-const RED = tokens.color.light.primary; // vermelho de revisão (fundo claro)
-const RED_ON_INK = tokens.color.light["field-accent"]; // o mesmo vermelho, legível sobre a tinta
+const INK = tokens.color.light.foreground;
+const PAPER = "#FFFFFF";
+const RED = tokens.color.light["primary-text"];
+const RED_ON_INK = "#C0453B";
 
 const font = fontkit.openSync(resolve(root, "public/fonts/hanken-grotesk-latin-800-normal.woff"));
 

@@ -112,7 +112,7 @@ export default async function Today() {
           <div className="card card-xl stack" style={{ gap: 6 }}>
             <span className="lbl muted">{t.last90}</span>
             {r.sent > 0 ? (
-              <Link href="/resultados" className="big num" style={{ fontSize: 26, textDecoration: "none", color: "inherit" }}>
+              <Link href="/resultados" className="big num" style={{ fontSize: 20, textDecoration: "none", color: "inherit" }}>
                 {t.ofSent(r.accepted, r.sent)}
               </Link>
             ) : <span className="muted">{t.thenWhat}</span>}

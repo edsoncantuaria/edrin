@@ -16,7 +16,7 @@ export async function generateMetadata() {
 const PERIODS = [30, 90, 365, 0] as const;
 
 function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
-  return <div className="card stack" style={{ gap: 2 }}><span className="lbl">{label}</span><span className="big num" style={{ fontSize: 26 }}>{value}</span>{hint && <span className="hint">{hint}</span>}</div>;
+  return <div className="card stack" style={{ gap: 2 }}><span className="lbl">{label}</span><span className="big num" style={{ fontSize: 20 }}>{value}</span>{hint && <span className="hint">{hint}</span>}</div>;
 }
 
 export default async function Results({ searchParams }: { searchParams: Promise<{ period?: string; moeda?: string }> }) {
