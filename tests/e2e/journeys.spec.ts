@@ -204,12 +204,12 @@ test("8. editor: total, parcelas e PDF coerentes e em inglês", async ({ page })
   await expect(page.getByTestId("totals")).toContainText("3 × R$ 1.860,00");
   await waitSaved(page);
   await openPdfSection(page);
-  await page.getByRole("button", { name: "EN", exact: true }).click();
+  await page.getByRole("button", { name: /EN — English/ }).click();
   await waitPreview(page);
   await waitSaved(page);
   await page.reload();
   await openPdfSection(page);
-  await expect(page.getByRole("button", { name: "EN", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: /EN — English/ })).toHaveAttribute("aria-pressed", "true");
   // inglês leva o dólar; a moeda continua escolhível e o valor não é convertido
   await expect(page.getByTestId("total")).toHaveText(/^\$5,580\.00$/);
   await expect(page.getByRole("button", { name: "US$ USD" })).toHaveAttribute("aria-pressed", "true");
