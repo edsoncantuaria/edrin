@@ -8,6 +8,7 @@ import { tx } from "@/lib/i18n-extra";
 import { tu } from "@/lib/i18n-ui";
 import { Acc } from "./Acc";
 import { Select } from "./Inputs";
+import { Flag } from "./Flag";
 import { TotpSetup } from "./TotpSetup";
 import type { Profile } from "@/lib/service/library";
 import type { Locale } from "@/lib/types";
@@ -118,7 +119,7 @@ export function AccountForms({ locale, name, issuerEmail, email, theme, profile,
             <div className="f"><label htmlFor="name">{t.issuerName}</label><input id="name" name="name" className="in" defaultValue={name} required maxLength={120} /></div>
             <div className="f"><label htmlFor="ie">{t.issuerEmail}</label><input id="ie" name="issuerEmail" type="email" className="in" defaultValue={issuerEmail} /></div>
             <div className="f"><label htmlFor="loc">{t.interfaceLanguage}</label>
-              <Select id="loc" name="locale" ariaLabel={t.interfaceLanguage} defaultValue={locale} options={[{ value: "pt-BR", label: "Português (Brasil)" }, { value: "en", label: "English" }]} /></div>
+              <Select id="loc" name="locale" ariaLabel={t.interfaceLanguage} defaultValue={locale} options={[{ value: "pt-BR", label: "Português (Brasil)", icon: <Flag locale="pt-BR" /> }, { value: "en", label: "English (US)", icon: <Flag locale="en" /> }]} /></div>
             <div className="f"><label htmlFor="arm">{u.autoRemindLabel}</label>
               <Select id="arm" name="autoRemindDays" ariaLabel={u.autoRemindLabel} defaultValue={String(profile.autoRemindDays ?? 0)} options={[{ value: "0", label: u.autoRemindOff }, { value: "3", label: u.autoRemindDays(3) }, { value: "5", label: u.autoRemindDays(5) }, { value: "7", label: u.autoRemindDays(7) }]} />
               <span className="hint">{u.autoRemindHint}</span>

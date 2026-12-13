@@ -463,3 +463,16 @@ h1 { font-size: 17px; letter-spacing: -0.01em; } h2 { font-size: 14px; } h3 { fo
 @media (max-width: 900px) { .auth-form > .brand { background: #FFFFFF; color: #1A1D21; border-bottom: 1px solid #E3E6EA; } }
 
 .pill-recusada span, .pill-c-cancelado span { text-decoration: none; }
+
+/* Bandeira de idioma (flag-icons 4x3 embutido): 20x15, raio 3px, borda fina neutra. */
+.flag { width: 20px; height: 15px; border-radius: 3px; border: 1px solid rgb(26 29 33 / .22); object-fit: cover; display: block; flex: none; }
+.lang-wrap { position: relative; display: inline-flex; }
+.lang-btn { gap: 6px; padding: 0 8px; }
+.lang-btn .lang-chev { width: 14px; height: 14px; color: var(--muted-foreground); }
+.lang-pop { position: absolute; right: 0; top: calc(100% + 4px); z-index: 60; min-width: 196px; padding: 4px; background: #FFFFFF; border: 1px solid #E3E6EA; border-radius: 6px; box-shadow: 0 4px 16px rgb(26 29 33 / .12); display: grid; gap: 2px; }
+.lang-opt { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 6px 10px; border-radius: 4px; color: #1A1D21; font-size: 13px; text-decoration: none; white-space: nowrap; }
+.lang-opt:hover, .lang-opt:focus-visible { background: #F7F8FA; }
+.lang-opt.on { background: #EEF0F3; font-weight: 600; }
+.lang-opt .lang-check { width: 15px; height: 15px; margin-left: auto; color: var(--primary-text); }
+.sel-btn .sel-main, .sel-opt .sel-main { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.seg button { display: inline-flex; align-items: center; gap: 7px; }

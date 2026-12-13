@@ -47,7 +47,7 @@ export function PctInput({ bp, onChange, label, id }: { bp: number; onChange: (b
 import { useEffect, useRef } from "react";
 import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ImagePlus, Minus, Plus, X } from "lucide-react";
 
-export type SelectOption = { value: string; label: string };
+export type SelectOption = { value: string; label: string; icon?: React.ReactNode };
 
 /** Seletor próprio (listbox acessível): substitui o <select> nativo em todo o app. */
 export function Select({ id, name, value, defaultValue, onChange, options, ariaLabel, invalid, field, style, placeholder }: {
@@ -84,7 +84,7 @@ export function Select({ id, name, value, defaultValue, onChange, options, ariaL
           else if (open && e.key === "Home") { e.preventDefault(); setActive(0); }
           else if (open && e.key === "End") { e.preventDefault(); setActive(options.length - 1); }
         }}>
-        <span className={selected ? undefined : "sel-placeholder"}>{selected?.label ?? placeholder ?? ""}</span>
+        <span className={`sel-main${selected ? "" : " sel-placeholder"}`}>{selected?.icon}{selected?.label ?? placeholder ?? ""}</span>
         <ChevronDown aria-hidden="true" className="sel-chev" />
       </button>
       {open && (
@@ -92,7 +92,7 @@ export function Select({ id, name, value, defaultValue, onChange, options, ariaL
           {options.map((o, i) => (
             <button type="button" key={o.value} role="option" aria-selected={o.value === current} data-active={i === active}
               className={`sel-opt${i === active ? " active" : ""}`} onMouseEnter={() => setActive(i)} onClick={() => pick(o.value)}>
-              <span>{o.label}</span>{o.value === current && <Check aria-hidden="true" />}
+              <span className="sel-main">{o.icon}{o.label}</span>{o.value === current && <Check aria-hidden="true" />}
             </button>
           ))}
         </div>
