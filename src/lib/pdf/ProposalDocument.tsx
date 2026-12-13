@@ -54,20 +54,20 @@ export function ProposalDocument(p: DocProps) {
     page: { backgroundColor: c.page, color: c.ink, fontFamily: "Hanken Grotesk", fontSize: 10, paddingTop: 54, paddingBottom: 64, paddingHorizontal: 54 },
     cover: { backgroundColor: c.cover, color: c.coverInk, fontFamily: "Hanken Grotesk", padding: 54, justifyContent: "space-between" },
     brandRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-    brand: { fontSize: 11, fontWeight: 700 },
+    brand: { fontSize: 11, fontWeight: 600 },
     badge: { width: 22, height: 22, borderRadius: 6, backgroundColor: c.accent },
     kind: { fontSize: 10, opacity: 0.7 },
     revision: { width: 40, height: 3, backgroundColor: c.accent, marginBottom: 14 },
-    title: { fontSize: 40, fontWeight: 800, lineHeight: 1.05, letterSpacing: -1 },
+    title: { fontSize: 28, fontWeight: 600, lineHeight: 1.05, letterSpacing: -1 },
     forLine: { fontSize: 15, marginTop: 14, opacity: 0.8 },
     facts: { flexDirection: "row", borderTopWidth: 1, borderTopColor: p.data.palette === "tinta" ? "#3A342A" : c.line, paddingTop: 16 },
     fact: { flexGrow: 1, flexBasis: 0 },
     factLabel: { fontSize: 9, opacity: 0.65, marginBottom: 2 },
-    factValue: { fontSize: 16, fontWeight: 700 },
-    factAccent: { fontSize: 16, fontWeight: 800, color: p.data.palette === "tinta" ? c.accent : c.ink },
-    h2: { fontSize: 15, fontWeight: 800, letterSpacing: -0.3, marginTop: 22, marginBottom: 8 },
+    factValue: { fontSize: 16, fontWeight: 600 },
+    factAccent: { fontSize: 16, fontWeight: 600, color: p.data.palette === "tinta" ? c.accent : c.ink },
+    h2: { fontSize: 15, fontWeight: 600, letterSpacing: -0.3, marginTop: 22, marginBottom: 8 },
     body: { fontSize: 10.5, lineHeight: 1.45 },
-    thead: { flexDirection: "row", borderBottomWidth: 1, borderBottomColor: c.ink, paddingBottom: 5, fontSize: 9, fontWeight: 700, color: c.muted },
+    thead: { flexDirection: "row", borderBottomWidth: 1, borderBottomColor: c.ink, paddingBottom: 5, fontSize: 9, fontWeight: 600, color: c.muted },
     row: { flexDirection: "row", paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: c.line },
     colName: { flexGrow: 1, flexBasis: 0, paddingRight: 8 },
     colQty: { width: 44, textAlign: "right" },
@@ -76,7 +76,7 @@ export function ProposalDocument(p: DocProps) {
     desc: { fontSize: 9, color: c.muted, marginTop: 1, lineHeight: 1.35 },
     totals: { marginTop: 12, alignSelf: "flex-end", width: 230 },
     tline: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 2 },
-    tbig: { flexDirection: "row", justifyContent: "space-between", marginTop: 6, paddingTop: 8, borderTopWidth: 1, borderTopColor: c.ink, fontSize: 14, fontWeight: 800 },
+    tbig: { flexDirection: "row", justifyContent: "space-between", marginTop: 6, paddingTop: 8, borderTopWidth: 1, borderTopColor: c.ink, fontSize: 14, fontWeight: 600 },
     foot: { position: "absolute", left: 54, right: 54, bottom: 30, flexDirection: "row", justifyContent: "space-between", fontSize: 8.5, color: c.muted, borderTopWidth: 1, borderTopColor: c.line, paddingTop: 8 },
     box: { borderWidth: 1, borderColor: c.line, borderRadius: 8, padding: 12, marginTop: 6 },
     mono: { fontSize: 8, color: c.muted },
@@ -142,7 +142,7 @@ export function ProposalDocument(p: DocProps) {
     return (
       <View key={role} style={[s.box, { flexGrow: 1, flexBasis: 0 }]} wrap={false}>
         <Text style={[s.mono, { marginBottom: 3 }]}>{title}</Text>
-        <Text style={{ fontWeight: 700 }}>{name}</Text>
+        <Text style={{ fontWeight: 600 }}>{name}</Text>
         {doc ? <Text style={s.mono}>{doc}</Text> : null}
         {g ? (
           <View style={{ marginTop: 6 }}>
@@ -160,7 +160,7 @@ export function ProposalDocument(p: DocProps) {
   const anySig = p.signatures?.[0];
 
   const blocks = [
-    (p.data.context.trim() || p.data.objectives.trim()) ? section("ctx", x.pdf_context, <View>{paragraphs(p.data.context)}{p.data.objectives.trim() ? <View style={{ marginTop: 4 }}><Text style={[s.body, { fontWeight: 700, marginBottom: 3 }]}>{x.pdf_objectives}</Text>{bullets(p.data.objectives)}</View> : null}</View>) : null,
+    (p.data.context.trim() || p.data.objectives.trim()) ? section("ctx", x.pdf_context, <View>{paragraphs(p.data.context)}{p.data.objectives.trim() ? <View style={{ marginTop: 4 }}><Text style={[s.body, { fontWeight: 600, marginBottom: 3 }]}>{x.pdf_objectives}</Text>{bullets(p.data.objectives)}</View> : null}</View>) : null,
     p.data.approach.trim() ? section("app", x.pdf_approach, <View>{paragraphs(p.data.approach)}</View>) : null,
     p.data.scope.trim() ? section("scope", t.pdf_scope, <View>{paragraphs(p.data.scope)}</View>) : null,
     p.data.deliverables.trim() ? section("del", x.pdf_deliverables, <View>{bullets(p.data.deliverables)}</View>) : null,
@@ -185,7 +185,7 @@ export function ProposalDocument(p: DocProps) {
         </View>
         {groups.map((g) => (
           <View key={g}>
-            {g ? <Text style={[s.body, { fontWeight: 700, marginTop: 8, marginBottom: 2 }]} minPresenceAhead={50}>{g}</Text> : null}
+            {g ? <Text style={[s.body, { fontWeight: 600, marginTop: 8, marginBottom: 2 }]} minPresenceAhead={50}>{g}</Text> : null}
             {firm.filter((r) => r.it.group === g).map((r) => itemRow(r.it, r.i))}
           </View>
         ))}
@@ -208,7 +208,7 @@ export function ProposalDocument(p: DocProps) {
         {p.data.installments > 1 || calc.entryCents > 0 ? calc.installments.map((v, i) => (
           <View key={i} style={s.tline}><Text>{i + 1}/{calc.installments.length}</Text><Text>{money(v)}</Text></View>
         )) : null}
-        {(p.data.paymentNote.trim() || issuerPay) ? <View style={{ marginTop: 6 }}><Text style={[s.body, { fontWeight: 700, marginBottom: 2 }]}>{x.pdf_methods}</Text>{paragraphs(p.data.paymentNote.trim() || issuerPay)}</View> : null}
+        {(p.data.paymentNote.trim() || issuerPay) ? <View style={{ marginTop: 6 }}><Text style={[s.body, { fontWeight: 600, marginBottom: 2 }]}>{x.pdf_methods}</Text>{paragraphs(p.data.paymentNote.trim() || issuerPay)}</View> : null}
       </View>
     )) : null,
     ...p.data.clauses.map((cl, i) => section(`cl${i}`, cl.title, <View>{paragraphs(cl.body)}</View>)),
