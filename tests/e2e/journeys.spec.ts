@@ -102,7 +102,7 @@ test("4. reaproveitar: duplicar, salvar como modelo, usar o modelo e o catálogo
   await expect(page.locator("#client")).not.toContainText("Sem cliente"); // cliente recorrente já preenchido
 
   await page.goto("/catalogo");
-  await page.getByRole("button", { name: "Novo item" }).click();
+  await page.locator(".page-head").getByRole("button", { name: "Adicionar item" }).click();
   await page.locator("#n-new").fill("Hora de consultoria");
   await page.locator("#p-new").fill("250,00");
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
@@ -225,7 +225,7 @@ test("8. editor: total, parcelas e PDF coerentes e em inglês", async ({ page })
 test("9. modelos: criar em branco, editar o conteúdo e usar numa proposta nova", async ({ page }) => {
   await signup(page);
   await page.goto("/modelos");
-  await page.getByRole("button", { name: "Novo modelo" }).click();
+  await page.locator(".page-head").getByRole("button", { name: "Criar modelo" }).click();
   await page.getByLabel("Nome do modelo").fill("Landing page rápida");
   await page.getByLabel("Começar de").click();
   await page.getByRole("option", { name: "Em branco" }).click();
@@ -314,7 +314,7 @@ test("13. autenticador: ativar, enviar exige o código, recuperação e desativa
   await expect(page.getByTestId("recovery-codes")).toBeVisible();
   const codes = (await page.getByTestId("recovery-codes").locator("span").allTextContents()).map((c) => c.trim());
   expect(codes).toHaveLength(8);
-  await page.getByRole("button", { name: "Já guardei" }).click();
+  await page.getByRole("button", { name: "Códigos guardados" }).click();
   await expect(page.getByText("Autenticador ativo")).toBeVisible();
 
   await newProposalFromTemplate(page);
