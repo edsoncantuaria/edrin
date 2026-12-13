@@ -32,6 +32,8 @@
 
 O Edrin é um sistema de propostas, não um formulário que imprime PDF. Você escreve a proposta a partir de um modelo, escolhe o cliente, puxa itens do catálogo, e total, desconto, imposto e parcelas se calculam sozinhos. A prévia ao lado do formulário é o PDF de verdade (português ou inglês, duas paletas).
 
+Ainda sem conta? Abra `/demo` ("Gerar PDF sem conta" na landing): preencha emissor, cliente, escopo, itens, validade, parcelas (metade na entrada, se quiser) e condições, veja a prévia A4 real e baixe o PDF em português ou inglês, paleta papel ou tinta, com seu logo na capa. Nada sai do navegador; as últimas propostas da sessão ficam listadas na página, e o próprio PDF avisa que é demonstração, não contrato assinado.
+
 Você envia um link. O cliente lê, comenta, aceita ou recusa sem criar conta. A versão enviada trava; editar abre a versão 2 e o link antigo avisa. A tela Hoje mostra quanto espera resposta e o que pede atenção, cada item com uma mensagem sugerida para copiar.
 
 Stack: Next.js 16 (App Router, TypeScript), SQLite via `node:sqlite`, `@react-pdf/renderer` no navegador. A IA é opcional e vem desligada.
@@ -45,6 +47,10 @@ Stack: Next.js 16 (App Router, TypeScript), SQLite via `node:sqlite`, `@react-pd
 | Link do cliente, sem criar conta | Tela Hoje |
 | --- | --- |
 | ![Link da proposta que o cliente abre sem conta](./docs/screenshots/link.jpg) | ![Tela Hoje do Edrin com valores esperando resposta](./docs/screenshots/hoje.jpg) |
+
+| Demonstração pública em /demo: formulário e prévia A4 real, sem conta | Da landing ao PDF baixado, em quatro quadros |
+| --- | --- |
+| ![Gerador público de demonstração com o exemplo fictício Ateliê Horizonte e a prévia A4](./docs/screenshots/demo.jpg) | ![Animação da landing, do formulário da demonstração, da prévia A4 e da lista da sessão após baixar](./docs/preview.gif) |
 
 ## O que não é
 
@@ -68,7 +74,9 @@ npm ci
 npm run dev        # http://localhost:3000
 ```
 
-Crie a conta na landing, escolha o modelo "Projeto de site", selecione um cliente e clique em "Enviar proposta". Para uma demo populada, em outro terminal: `npm run seed` (conta `demo@edrin.test`, senha em `scripts/seed.mjs`).
+Para só gerar um PDF, abra http://localhost:3000/demo — sem conta, com exemplo fictício incluído. Para enviar propostas, crie a conta na landing, escolha o modelo "Projeto de site", selecione um cliente e clique em "Enviar proposta".
+
+Personalização: seu logo (tela Conta, ou direto no formulário da demonstração) aparece na capa do PDF e no link do cliente; o texto das condições e os modelos de cláusula são editados por proposta no editor e guardados nos modelos para reaproveitar. Para uma demo populada, em outro terminal: `npm run seed` (conta `demo@edrin.test`, senha em `scripts/seed.mjs`).
 
 ## Instalação
 

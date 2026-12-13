@@ -6,6 +6,9 @@ and the project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v
 
 ## [Unreleased]
 
+### Added
+- Public demo generator at `/demo`: anyone can fill in issuer, client, scope, items, validity, installments (half up front optional) and terms, see the real A4 preview and download the proposal PDF (PT/EN, paper/ink palettes, optional logo) without an account. Nothing leaves the browser; the last proposals of the session stay listed on the page and the PDF states it is a demo, not a signed contract. The landing links to it ("Generate a PDF, no account").
+
 ### Changed
 - Rebrand: **Brio is now Edrin**. New name in the UI, landing, metadata, manifest, logo, favicon and PWA icons, emails, notifications, READMEs and `package.json`.
 - New visual identity: dominant editorial ink field (landing, app shell, PDF cover) with paper reading surfaces and a restrained review red used for actions, rules and marks. Radii 4 to 8 px, flatter shadows, new "E" mark.

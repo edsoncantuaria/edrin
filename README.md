@@ -36,6 +36,8 @@
 
 Edrin is a proposal system, not a form that prints a PDF. You write a proposal from a template, pick the client, pull items from the catalog, and the total, discount, tax and installments are calculated for you. The preview beside the form is the real PDF (English or Portuguese, two palettes).
 
+No account yet? Open `/demo` ("Generate a PDF, no account" on the landing): fill in issuer, client, scope, items, validity, installments (half up front if you want) and terms, see the real A4 preview and download the PDF in Portuguese or English, paper or ink palette, with your logo on the cover. Nothing leaves the browser; the last proposals of the session stay listed on the page, and the PDF itself says it is a demo, not a signed contract.
+
 You send a link. The client reads, comments, accepts or declines without an account. The sent version locks; editing opens version 2 and the old link says so. A "Today" screen shows how much is waiting for an answer and what needs attention, each with a suggested message to copy.
 
 Stack: Next.js 16 (App Router, TypeScript), SQLite through `node:sqlite`, `@react-pdf/renderer` in the browser. AI is optional and off by default.
@@ -49,6 +51,10 @@ Stack: Next.js 16 (App Router, TypeScript), SQLite through `node:sqlite`, `@reac
 | Client link, no account needed | Today screen |
 | --- | --- |
 | ![Proposal link the client opens without an account](./docs/screenshots/link.jpg) | ![Edrin Today screen with amounts waiting for an answer](./docs/screenshots/hoje.jpg) |
+
+| Public demo at /demo: form and real A4 preview, no account | Landing to downloaded PDF, in four frames |
+| --- | --- |
+| ![Public demo generator with the fictional Ateliê Horizonte example and the A4 preview](./docs/screenshots/demo.jpg) | ![Animation of the landing, the demo form, the A4 preview and the session list after downloading](./docs/preview.gif) |
 
 ## What it is not
 
@@ -72,7 +78,9 @@ npm ci
 npm run dev        # http://localhost:3000
 ```
 
-Create an account on the landing page, pick the "Projeto de site" template, choose a client and press "Enviar proposta". For a populated demo, in a second terminal: `npm run seed` (optional sample data, account `demo@edrin.test`, password in `scripts/seed.mjs`).
+To just generate a PDF, open http://localhost:3000/demo — no account, fictional example included. To send proposals, create an account on the landing page, pick the "Projeto de site" template, choose a client and press "Enviar proposta".
+
+Customizing: your logo (Account screen, or right in the demo form) appears on the PDF cover and the client link; the terms text and clause templates are edited per proposal in the editor and saved in templates for reuse. For a populated demo, in a second terminal: `npm run seed` (optional sample data, account `demo@edrin.test`, password in `scripts/seed.mjs`).
 
 ## Install
 
