@@ -110,3 +110,24 @@ test("18. clean UX: acessibilidade (axe) sem violações nas telas alteradas", a
     expect(bad.map((v) => `${path}: ${v.id} (${v.nodes.length})`), `axe em ${path}`).toEqual([]);
   }
 });
+
+test("19. clean UX: editor com uma seção aberta por vez e menu de envio", async ({ page }) => {
+  await signup(page);
+  await newProposalFromTemplate(page);
+  await addClientInEditor(page, "Oficina Menu", "menu@oficina.test");
+  await waitSaved(page);
+
+  // Uma seção aberta por vez: abrir Valores fecha a anterior
+  await expect.poll(async () => page.locator("details.acc[open]").count()).toBe(1);
+  await page.locator("details#s-it > summary").click();
+  await expect(page.locator("details#s-it")).toHaveAttribute("open", "");
+  await expect.poll(async () => page.locator("details.acc[open]").count()).toBe(1);
+
+  // Depois de enviar, Link abre sozinho; o menu ... navega para Versões
+  await sendAndGetLink(page);
+  await expect(page.locator("details#s-link")).toHaveAttribute("open", "");
+  await page.locator(".page-head").getByRole("button", { name: "Mais ações" }).click();
+  await page.getByRole("menuitem", { name: "Versões" }).click();
+  await expect(page.locator("details#s-ver")).toHaveAttribute("open", "");
+  await expect.poll(async () => page.locator("details.acc[open]").count()).toBe(1);
+});

@@ -51,6 +51,7 @@ test("2. enviar e acompanhar: cliente abre, comenta; nova versão invalida o lin
   await expect(page.getByText("Dá para parcelar em 4 vezes?")).toBeVisible();
   await expect(page.getByText("Cliente abriu pela primeira vez")).toBeVisible();
 
+  await openVersions(page);
   await page.getByRole("button", { name: "Nova versão" }).click();
   await expect(page.locator("h1")).toBeVisible();
   await expect(page.getByText("versão 2")).toBeVisible();
@@ -96,6 +97,7 @@ test("4. reaproveitar: duplicar, salvar como modelo, usar o modelo e o catálogo
   await addClientInEditor(page, "Cliente Recorrente", "rec@cliente.test");
   await waitSaved(page);
   await sendAndGetLink(page);
+  await openVersions(page);
   await page.getByRole("button", { name: "Duplicar" }).click();
   await page.waitForURL((u) => u.pathname.startsWith("/propostas/") && !u.pathname.endsWith(id));
   await expect(page.locator("h1")).toContainText("cópia");
@@ -187,19 +189,29 @@ test("7. redefinir senha pelo link enviado ao e-mail (driver de log)", async ({ 
   await page.waitForURL("**/hoje");
 });
 
-async function openPdfSection(page: import("@playwright/test").Page) {
-  const sec = page.locator("#s-pdf");
+async function openSection(page: import("@playwright/test").Page, id: string) {
+  const sec = page.locator(`#${id}`);
   if (!(await sec.evaluate((e) => (e as HTMLDetailsElement).open))) await sec.locator("summary").click();
+}
+async function openPdfSection(page: import("@playwright/test").Page) {
+  await openSection(page, "s-pdf");
+}
+/** Link/Mensagem/Versões moram atras do menu ... do cabecalho. */
+async function openVersions(page: import("@playwright/test").Page) {
+  await page.locator(".page-head").getByRole("button", { name: "Mais ações" }).click();
+  await page.getByRole("menuitem", { name: "Versões" }).click();
 }
 
 test("8. editor: total, parcelas e PDF coerentes e em inglês", async ({ page }) => {
   await signup(page);
   await newProposalFromTemplate(page);
   await expect(page.getByTestId("total")).toHaveText(/R\$\s*6\.200,00/);
+  await openSection(page, "s-it");
   await page.locator("#dtype").click();
   await page.getByRole("option", { name: "Percentual" }).click();
   await page.locator("#dval").fill("10");
   await expect(page.getByTestId("total")).toHaveText(/R\$\s*5\.580,00/);
+  await openSection(page, "s-cond");
   await page.locator("#inst").fill("3");
   await expect(page.getByTestId("totals")).toContainText("3 × R$ 1.860,00");
   await waitSaved(page);
@@ -232,6 +244,7 @@ test("9. modelos: criar em branco, editar o conteúdo e usar numa proposta nova"
   await page.getByRole("button", { name: "Criar e editar" }).click();
   await page.waitForURL(/\/modelos\/[0-9a-f-]{36}$/);
   await page.locator("#scope").fill("Uma página com formulário de contato.");
+  await openSection(page, "s-it");
   await page.getByRole("button", { name: "Item em branco" }).click();
   await page.getByLabel("Item 1", { exact: true }).fill("Página única");
   await waitSaved(page);
@@ -280,6 +293,7 @@ test("11. propostas paginadas e relatório com dados", async ({ page, request, b
 test("12. campos faltando: o editor lista o que falta e leva ao campo; quantidade 0 não perde o rascunho", async ({ page }) => {
   await signup(page);
   await newProposalFromTemplate(page);
+  await openSection(page, "s-it");
   await page.getByLabel("Qtd. 1").fill("0");
   await page.getByLabel("Item 1", { exact: true }).fill("");
   await waitSaved(page); // rascunho incompleto salva do mesmo jeito
@@ -295,6 +309,7 @@ test("12. campos faltando: o editor lista o que falta e leva ao campo; quantidad
   await expect(page.getByLabel("Qtd. 1")).toHaveValue("0");
   // corrige tudo e a lista some
   await addClientInEditor(page, "Cliente Completo", "completo@cliente.test");
+  await openSection(page, "s-it");
   await page.getByLabel("Item 1", { exact: true }).fill("Design das telas");
   await page.getByLabel("Qtd. 1").fill("1");
   await waitSaved(page);
