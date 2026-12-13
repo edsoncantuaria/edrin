@@ -121,7 +121,7 @@ Interface and PDF in Portuguese (default) and English. The language comes from t
 
 **Is the signature legally valid?** It is an advanced electronic signature (Law 14.063/2020; MP 2.200-2/2001 art. 10 §2): the parties agree to the method in a clause printed in the PDF. It stores name, tax ID, email, IP, server time, document SHA-256 and an Ed25519 seal, checkable at `/verificar`. It is not ICP-Brasil and the time is the server clock. Use a certificate where required, and have a lawyer review.
 
-**Can I get my data out?** Yes: JSON export, CSV, database backup, and account deletion in the Account screen.
+**Is it possible to export the data?** Yes: JSON export, CSV, database backup, and account deletion in the Account screen.
 
 ## Troubleshooting
 

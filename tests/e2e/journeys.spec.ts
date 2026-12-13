@@ -10,7 +10,7 @@ test.skip(({ viewport }) => (viewport?.width ?? 0) < 1000, "jornadas rodam no de
 test("1. primeiro uso: da conta ao primeiro link enviado em menos de 2 minutos", async ({ page }) => {
   const t0 = Date.now();
   await page.goto("/");
-  await page.getByRole("link", { name: "Criar minha primeira proposta" }).first().click();
+  await page.getByRole("link", { name: "Criar primeira proposta" }).first().click();
   await signup(page);
   await expect(page.getByRole("heading", { name: "Sua primeira proposta em 2 minutos" })).toBeVisible();
   await page.getByRole("link", { name: "Criar proposta" }).click();
@@ -139,7 +139,7 @@ test("5. dados: exportar, importar em outra conta, CSV e apagar a conta", async 
 
   // apagar conta: só habilita com o e-mail certo
   await page.locator("summary", { hasText: "Apagar conta" }).click();
-  const del = page.getByRole("button", { name: "Apagar minha conta" });
+  const del = page.getByRole("button", { name: "Apagar conta" });
   await expect(del).toBeDisabled();
   await page.getByLabel("Digite seu e-mail para confirmar").fill(email);
   await del.click();
