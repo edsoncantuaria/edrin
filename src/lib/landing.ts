@@ -2,7 +2,7 @@ import type { Locale } from "./types";
 
 type Copy = {
   kicker: string; marks: { k: string; v: string }[];
-  title: string; lead: string; cta: string; ctaSecondary: string; note: string; open: string;
+  title: string; lead: string; cta: string; ctaSecondary: string; ctaDemo: string; note: string; open: string;
   how: string; steps: { h: string; p: string; img: string; alt: string; w: number; h2: number }[];
   forTitle: string; forP: string[];
   notTitle: string; notItems: string[];
@@ -20,7 +20,7 @@ export const landing: Record<Locale, Copy> = {
     ],
     title: "Proposta [[bem feita]], do envio ao aceite.",
     lead: "Você escreve. O Edrin calcula, gera o PDF, manda o link, avisa quando abriram e lembra de cobrar resposta.",
-    cta: "Criar primeira proposta", ctaSecondary: "Ver como funciona", note: "Sem cartão. Seus dados saem quando você quiser.", open: "Abrir o Edrin",
+    cta: "Criar primeira proposta", ctaSecondary: "Ver como funciona", ctaDemo: "Gerar PDF sem conta", note: "Sem cartão. Seus dados saem quando você quiser.", open: "Abrir o Edrin",
     how: "Como funciona",
     steps: [
       { h: "Escreve.", p: "Parta de um modelo, escolha o cliente, puxe itens do catálogo. Desconto, imposto e parcelas se calculam sozinhos, e o PDF ao lado é o mesmo que o cliente recebe, em português ou inglês.", img: "/landing/editor.jpg", alt: "Editor do Edrin: formulário de itens à esquerda e a prévia do PDF A4 à direita", w: 1028, h2: 700 },
@@ -51,7 +51,7 @@ export const landing: Record<Locale, Copy> = {
     ],
     title: "Proposals [[done right]], from send to signed off.",
     lead: "You write. Edrin does the math, builds the PDF, sends the link, tells you when it was opened and nudges you to follow up.",
-    cta: "Create first proposal", ctaSecondary: "See how it works", note: "No card. Your data leaves whenever you want.", open: "Open Edrin",
+    cta: "Create first proposal", ctaSecondary: "See how it works", ctaDemo: "Generate a PDF, no account", note: "No card. Your data leaves whenever you want.", open: "Open Edrin",
     how: "How it works",
     steps: [
       { h: "Write.", p: "Start from a template, pick the client, pull items from the catalog. Discount, tax and installments are calculated for you, and the PDF beside the form is the one your client gets, in English or Portuguese.", img: "/landing/en/editor.jpg", alt: "Edrin editor: item form on the left and the A4 PDF preview in English and USD on the right", w: 1028, h2: 700 },

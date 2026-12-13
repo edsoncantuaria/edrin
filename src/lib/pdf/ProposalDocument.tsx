@@ -28,6 +28,8 @@ export type DocProps = {
   clientDocument?: string;
   /** Prévia de rascunho: sem data de validade real. */
   draft?: boolean;
+  /** Demonstração pública: sem link nem assinatura; o PDF avisa que não é contrato assinado. */
+  demo?: boolean;
 };
 
 let registered = false;
@@ -215,8 +217,8 @@ export function ProposalDocument(p: DocProps) {
     p.data.terms.trim() ? section("terms", t.pdf_terms, <View>{paragraphs(p.data.terms)}</View>) : null,
     p.data.nextSteps.trim() ? section("next", x.pdf_nextSteps, <View>{bullets(p.data.nextSteps)}</View>) : null,
     p.data.showAbout && (issuerAbout.trim() || issuerContact.length > 0) ? section("about", `${x.pdf_about} ${issuerLegal}`, <View>{paragraphs(issuerAbout)}{issuerContact.length > 0 ? <Text style={s.desc}>{issuerContact.join(" · ")}</Text> : null}</View>) : null,
-    section("esign", x.pdf_esign, <Text style={[s.body, { fontSize: 9 }]}>{x.pdf_esignText}</Text>),
-    <View key="sigs" wrap={false}>
+    p.demo ? section("demo", x.pdf_demo, <Text style={[s.body, { fontSize: 9 }]}>{x.pdf_demoText}</Text>) : section("esign", x.pdf_esign, <Text style={[s.body, { fontSize: 9 }]}>{x.pdf_esignText}</Text>),
+    p.demo ? null : <View key="sigs" wrap={false}>
       <Text style={s.h2}>{x.pdf_signatures}</Text>
       <View style={{ flexDirection: "row", gap: 10 }}>{sigBlock("issuer")}{sigBlock("client")}</View>
       {anySig ? (
