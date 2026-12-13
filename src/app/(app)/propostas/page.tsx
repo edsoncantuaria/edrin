@@ -24,7 +24,7 @@ export default async function Proposals({ searchParams }: { searchParams: Promis
     <div className="stack" style={{ gap: 18 }}>
       <div className="page-head">
         <h1>{t.proposalsTitle}</h1>
-        <Link href="/propostas/nova" className="btn btn-primary"><Plus aria-hidden="true" />{t.newProposal}</Link>
+        <Link href="/propostas/nova" className="btn btn-primary"><Plus aria-hidden="true" />{t.createProposal}</Link>
       </div>
       <ProposalsList items={r.items} counts={r.counts} total={r.total} page={page} q={q} status={status} locale={s.locale} />
     </div>
