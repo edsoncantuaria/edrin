@@ -17,7 +17,7 @@ const pt = {
   status_rascunho: "Rascunho", status_enviada: "Enviada", status_vista: "Vista", status_aceita: "Aceita", status_recusada: "Recusada", status_expirada: "Expirada",
   // auth
   signIn: "Entrar", signUp: "Criar conta", signOut: "Sair", createAccount: "Criar primeira proposta", haveAccount: "Já tem conta?", noAccount: "Ainda não tem conta?",
-  yourName: "Seu nome ou estúdio", passwordHint: "Mínimo de 8 caracteres", forgot: "Recuperar senha", forgotTitle: "Redefinir senha", forgotSent: "Se esse e-mail tiver conta, enviamos um link. Ele vale por 1 hora.", sendLink: "Enviar link",
+  yourName: "Seu nome ou estúdio", passwordHint: "Mínimo de 8 caracteres", forgot: "Recuperar senha", forgotTitle: "Redefinir senha", forgotSent: "Se esse e-mail tiver conta, o link foi enviado. Ele vale por 1 hora.", sendLink: "Enviar link",
   resetTitle: "Nova senha", resetDone: "Senha trocada. Entre com a nova.", newPassword: "Nova senha", invalidLogin: "E-mail ou senha incorretos.", emailTaken: "Esse e-mail já tem conta.", signupInvalid: "Confira os campos: o e-mail precisa ser válido e a senha ter 8 caracteres ou mais.", rateLimited: "Muitas tentativas. Espere alguns minutos.",
   // hoje
   todayTitle: "Hoje", waiting: "Esperando resposta", waitingIn: (n: number) => (n === 1 ? "em 1 proposta" : `em ${n} propostas`), needsAttention: "Pede atenção hoje", nothingToday: "Nada pede atenção agora.",
@@ -78,7 +78,7 @@ const en: Messages = {
   yes: "Yes", no: "No", none: "None", all: "All", confirmDelete: "Delete for good? This cannot be undone.",
   status_rascunho: "Draft", status_enviada: "Sent", status_vista: "Viewed", status_aceita: "Accepted", status_recusada: "Declined", status_expirada: "Expired",
   signIn: "Sign in", signUp: "Create account", signOut: "Sign out", createAccount: "Create first proposal", haveAccount: "Already have an account?", noAccount: "No account yet?",
-  yourName: "Your name or studio", passwordHint: "At least 8 characters", forgot: "Recover password", forgotTitle: "Reset password", forgotSent: "If that email has an account, we sent a link. It is valid for 1 hour.", sendLink: "Send link",
+  yourName: "Your name or studio", passwordHint: "At least 8 characters", forgot: "Recover password", forgotTitle: "Reset password", forgotSent: "If that email has an account, the link was sent. It is valid for 1 hour.", sendLink: "Send link",
   resetTitle: "New password", resetDone: "Password changed. Sign in with the new one.", newPassword: "New password", invalidLogin: "Wrong email or password.", emailTaken: "That email already has an account.", signupInvalid: "Check the fields: the email must be valid and the password at least 8 characters.", rateLimited: "Too many attempts. Wait a few minutes.",
   todayTitle: "Today", waiting: "Waiting for a reply", waitingIn: (n: number) => (n === 1 ? "in 1 proposal" : `in ${n} proposals`), needsAttention: "Needs attention today", nothingToday: "Nothing needs attention right now.",
   attn_seen_no_reply: (d: number) => `viewed ${d} day${d === 1 ? "" : "s"} ago, no reply`, attn_expires_soon: (d: number) => (d <= 0 ? "expires today" : d === 1 ? "expires tomorrow" : `expires in ${d} days`), attn_stale_draft: (d: number) => `draft idle for ${d} days`,

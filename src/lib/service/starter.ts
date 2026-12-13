@@ -31,7 +31,7 @@ export function starterTemplateData(locale: Locale): ProposalData {
     scope: en ? "Design and development of a responsive website, with one revision round." : "Design e desenvolvimento de um site responsivo, com uma rodada de revisão.",
     items: items.slice(0, 2).map((i) => ({ name: i.name, description: i.description, unit: i.unit, group: "", optional: false, qtyH: 100, priceCents: i.priceCents })),
     context: en ? "Describe the client's situation and the problem this project solves." : "Descreva a situação do cliente e o problema que este projeto resolve.",
-    objectives: en ? "What the client wants to achieve\nHow success will be recognized" : "O que o cliente quer alcançar\nComo saberemos que deu certo",
+    objectives: en ? "What the client wants to achieve\nHow success will be recognized" : "O que o cliente quer alcançar\nComo medir o resultado",
     approach: en ? "Short cycles, with a demo at the end of each one and decisions recorded in writing." : "Ciclos curtos, com demonstração ao fim de cada um e decisões registradas por escrito.",
     deliverables: en ? "Responsive website\nPublication on the client's domain" : "Site responsivo\nPublicação no domínio do cliente",
     outOfScope: en ? "Copywriting and photography\nPaid traffic and social media" : "Produção de textos e fotos\nTráfego pago e redes sociais",
