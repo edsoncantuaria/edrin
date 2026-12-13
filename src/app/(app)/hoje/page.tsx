@@ -1,6 +1,6 @@
-import { StatusPill } from "@/components/StatusPill";
 import Link from "next/link";
-import { BarChart3, CheckCircle2, Circle, Package, Plus, Sparkles, Users } from "lucide-react";
+import { CheckCircle2, Circle, Plus, Sparkles } from "lucide-react";
+import { Acc } from "@/components/Acc";
 import { AttentionList, type AttentionRow } from "@/components/AttentionList";
 import { isTaxId } from "@/lib/br";
 import { getDb } from "@/lib/db";
@@ -11,7 +11,7 @@ import { tu } from "@/lib/i18n-ui";
 import { formatMoney } from "@/lib/money";
 import { defaultCurrency } from "@/lib/types";
 import { chargeAlerts, chargeSummary } from "@/lib/service/charges";
-import { results, today } from "@/lib/service/insights";
+import { today } from "@/lib/service/insights";
 import { getProfile, listClients } from "@/lib/service/library";
 import { listNotifications } from "@/lib/service/notifications";
 import { getProposal } from "@/lib/service/proposals";
@@ -26,11 +26,10 @@ export default async function Today() {
   const u = tu(s.locale);
   const db = getDb();
   const h = today(db, s.workspaceId);
-  const r = results(db, s.workspaceId);
   const alerts = chargeAlerts(db, s.workspaceId);
   const defCur = defaultCurrency(s.locale);
   const chSum = chargeSummary(db, s.workspaceId, defCur);
-  const recent = listNotifications(db, s.workspaceId, 6);
+  const recent = listNotifications(db, s.workspaceId, 8);
   const profile = getProfile(db, s.workspaceId);
   const clientsCount = listClients(db, s.workspaceId).length;
   const base = await serverBase();
@@ -53,6 +52,13 @@ export default async function Today() {
     };
   });
 
+  const urgentCharges = alerts.filter((a) => a.kind !== "paid_recently");
+  const pendingDecisionsCount = rows.length + urgentCharges.length;
+  const waitingHref = h.counts.enviada > 0 ? "/propostas?status=enviada" : h.counts.vista > 0 ? "/propostas?status=vista" : "/propostas";
+  const waitingValue = h.waiting.length === 0
+    ? formatMoney(0, s.locale, defCur)
+    : h.waiting.map((w) => formatMoney(w.cents, s.locale, w.currency)).join(" · ");
+
   const alertText = (a: (typeof alerts)[number]) =>
     a.kind === "due_tomorrow" ? u.chargeAlertDueTomorrow(a.installmentNo, a.installmentTotal)
     : a.kind === "due_today" ? u.chargeAlertDueToday(a.installmentNo, a.installmentTotal)
@@ -60,121 +66,142 @@ export default async function Today() {
     : a.days === 0 ? u.chargeAlertPaidToday(a.installmentNo, a.installmentTotal)
     : u.chargeAlertPaidYesterday(a.installmentNo, a.installmentTotal);
 
+  const onboardingStepsList = (
+    <>
+      <div className="bar" aria-hidden="true"><i style={{ width: `${(doneSteps / steps.length) * 100}%` }} /></div>
+      <ul className="grid2" style={{ listStyle: "none", margin: 0, padding: 0, gap: 10 }}>
+        {steps.map((st) => (
+          <li key={st.href}>
+            <Link
+              href={st.href}
+              className="row"
+              style={{
+                gap: 10, padding: "10px 12px", borderRadius: "var(--r-md)", border: "1px solid var(--border)",
+                textDecoration: "none", color: st.done ? "var(--muted-foreground)" : "inherit",
+                background: st.done ? "var(--muted)" : "var(--card)",
+              }}
+            >
+              {st.done ? <CheckCircle2 aria-hidden="true" style={{ color: "var(--success)", flexShrink: 0 }} /> : <Circle aria-hidden="true" style={{ color: "var(--primary-text)", flexShrink: 0 }} />}
+              <span style={{ textDecoration: st.done ? "line-through" : "none" }}>{st.label}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+
   return (
-    <div className="stack" style={{ gap: 20 }}>
+    <div className="stack" style={{ gap: 16 }}>
       <div className="page-head">
         <h1>{t.todayTitle}</h1>
-        <Link href="/propostas/nova" className="btn btn-primary"><Plus aria-hidden="true" />{t.newProposal}</Link>
+        <Link href="/propostas/nova" className="btn btn-primary"><Plus aria-hidden="true" />{t.createProposal}</Link>
       </div>
 
-      {showOnboarding && (
+      {h.total === 0 ? (
         <section className="card card-xl stack" aria-labelledby="onb-h" style={{ gap: 14 }}>
           <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
             <span className="row" style={{ gap: 10 }}>
               <span className="ibox"><Sparkles aria-hidden="true" /></span>
-              <h2 id="onb-h" style={{ margin: 0 }}>{h.total === 0 ? t.firstStepsTitle : u.onboardTitle}</h2>
+              <h2 id="onb-h" style={{ margin: 0 }}>{t.firstStepsTitle}</h2>
             </span>
-            <span className="row" style={{ gap: 10, alignItems: "center" }}>
-              <span className="hint num">{u.onboardProgress(doneSteps, steps.length)}</span>
-              {h.total === 0 && <Link href="/propostas/nova" className="btn btn-primary btn-sm">{t.createProposal}</Link>}
-            </span>
+            <span className="hint num">{u.onboardProgress(doneSteps, steps.length)}</span>
           </div>
-          <div className="bar" aria-hidden="true"><i style={{ width: `${(doneSteps / steps.length) * 100}%` }} /></div>
-          <ul className="grid2" style={{ listStyle: "none", margin: 0, padding: 0, gap: 10 }}>
-            {steps.map((st) => (
-              <li key={st.href}>
-                <Link
-                  href={st.href}
-                  className="row"
-                  style={{
-                    gap: 10, padding: "10px 12px", borderRadius: "var(--r-md)", border: "1px solid var(--border)",
-                    textDecoration: "none", color: st.done ? "var(--muted-foreground)" : "inherit",
-                    background: st.done ? "var(--muted)" : "var(--card)",
-                  }}
-                >
-                  {st.done ? <CheckCircle2 aria-hidden="true" style={{ color: "var(--success)", flexShrink: 0 }} /> : <Circle aria-hidden="true" style={{ color: "var(--primary-text)", flexShrink: 0 }} />}
-                  <span style={{ textDecoration: st.done ? "line-through" : "none", fontSize: 14 }}>{st.label}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {onboardingStepsList}
         </section>
-      )}
-
-      {h.total > 0 && (
-        <div className="grid3" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16 }}>
-          <div className="card card-xl stack" style={{ gap: 6 }}>
-            <span className="lbl muted">{t.waiting}</span>
-            {h.waiting.length === 0 ? <span className="big num">{formatMoney(0, s.locale, defCur)}</span> : h.waiting.map((w) => <span key={w.currency} className="big num">{formatMoney(w.cents, s.locale, w.currency)}</span>)}
-            <span className="muted">{t.waitingIn(h.waitingCount)}</span>
-          </div>
-
-          <div className="card card-xl stack" style={{ gap: 6 }}>
-            <span className="lbl muted">{t.last90}</span>
-            {r.sent > 0 ? (
-              <Link href="/resultados" className="big num" style={{ fontSize: 20, textDecoration: "none", color: "inherit" }}>
-                {t.ofSent(r.accepted, r.sent)}
-              </Link>
-            ) : <span className="muted">{t.thenWhat}</span>}
-            {chSum.paidCount + chSum.openCount + chSum.overdueCount > 0 ? (
-              <span className="hint num">
-                {u.chargesReceived}: {formatMoney(chSum.paidCents, s.locale, defCur)} · {u.chargesOpen}: {formatMoney(chSum.openCents + chSum.overdueCents, s.locale, defCur)}
+      ) : (
+        <>
+          <nav className="exc-strip" aria-label={u.todayExceptionsAria}>
+            <a href="#decisoes" className={`exc-cell${pendingDecisionsCount > 0 ? " is-alert" : ""}`}>
+              <span className="exc-cell-lbl">
+                {pendingDecisionsCount > 0 && <span className="exc-dot" aria-hidden="true" />}
+                {u.todayNeedsDecision}
               </span>
+              <span className="exc-cell-val num">{pendingDecisionsCount}</span>
+              <span className="exc-cell-sub">{u.todayDecisionsCount(pendingDecisionsCount)}</span>
+            </a>
+
+            <Link href={waitingHref} className="exc-cell">
+              <span className="exc-cell-lbl">{t.waiting}</span>
+              <span className="exc-cell-val num">{waitingValue}</span>
+              <span className="exc-cell-sub num">{t.waitingIn(h.waitingCount)}</span>
+            </Link>
+
+            <Link href="/propostas?status=vista" className={`exc-cell${h.counts.vista > 0 ? " is-alert" : ""}`}>
+              <span className="exc-cell-lbl">
+                {h.counts.vista > 0 && <span className="exc-dot" aria-hidden="true" />}
+                {u.todayViewedOpen}
+              </span>
+              <span className="exc-cell-val num">{h.counts.vista ?? 0}</span>
+              <span className="exc-cell-sub">{t.status_vista}</span>
+            </Link>
+
+            {chSum.overdueCount > 0 ? (
+              <a href="#decisoes" className="exc-cell is-alert">
+                <span className="exc-cell-lbl">
+                  <span className="exc-dot" aria-hidden="true" />
+                  {u.todayOverdueCharges}
+                </span>
+                <span className="exc-cell-val num">{formatMoney(chSum.overdueCents, s.locale, defCur)}</span>
+                <span className="exc-cell-sub num">{chSum.overdueCount}</span>
+              </a>
             ) : (
-              <Link href="/resultados" className="hint">{t.navResults}</Link>
+              <Link href="/propostas?status=rascunho" className="exc-cell">
+                <span className="exc-cell-lbl">{u.todayDrafts}</span>
+                <span className="exc-cell-val num">{h.counts.rascunho ?? 0}</span>
+                <span className="exc-cell-sub">{t.status_rascunho}</span>
+              </Link>
             )}
-          </div>
+          </nav>
 
-          <div className="card card-xl stack" style={{ gap: 10 }}>
-            <span className="lbl muted">{u.todayByStatus}</span>
-            <div className="row" style={{ gap: 8 }}>
-              {(["rascunho", "enviada", "vista", "aceita"] as const).map((st) => (
-                <Link key={st} href={`/propostas?status=${st}`} className="status-link">
-                  <StatusPill status={st} locale={s.locale} count={h.counts[st] ?? 0} />
-                </Link>
-              ))}
+          <section id="decisoes" className="decision-box" aria-labelledby="dec-h">
+            <div className="decision-head">
+              <h2 id="dec-h">{u.todayDecisions}</h2>
+              <span className="decision-count num">
+                {pendingDecisionsCount > 0 && <span className="exc-dot" aria-hidden="true" />}
+                {u.todayDecisionsCount(pendingDecisionsCount)}
+              </span>
             </div>
-          </div>
-        </div>
-      )}
 
-      <div className="grid2" style={{ gap: 20, alignItems: "start" }}>
-        <div className="stack" style={{ gap: 20 }}>
-          {h.total > 0 && (
-            <section className="card stack" aria-labelledby="attn-h" style={{ gap: 12 }}>
-              <h2 id="attn-h">{t.needsAttention}</h2>
-              {rows.length === 0 ? <p className="muted" style={{ margin: 0 }}>{t.nothingToday}</p> : <AttentionList rows={rows} locale={s.locale} />}
-            </section>
-          )}
-
-          <section className="card stack" aria-labelledby="ch-today-h" style={{ gap: 12 }}>
-            <h2 id="ch-today-h">{u.todayCharges}</h2>
-            {alerts.length === 0 ? (
-              <p className="muted" style={{ margin: 0 }}>{u.todayNoCharges}</p>
+            {rows.length === 0 && alerts.length === 0 ? (
+              <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+                <p className="muted" style={{ margin: 0 }}>{t.nothingToday}</p>
+                <Link href="/propostas" className="btn btn-sm">{u.viewProposals}</Link>
+              </div>
             ) : (
-              <ul className="timeline">
-                {alerts.map((a) => (
-                  <li key={a.chargeId}>
-                    <span>
-                      <Link href={`/propostas/${a.proposalId}`} style={{ fontWeight: 700, color: "inherit", textDecoration: "none" }}>
-                        #{a.proposalNumber} {a.client}
-                      </Link>
-                      {" — "}
-                      <span style={{ color: a.kind === "overdue" ? "var(--destructive)" : a.kind === "paid_recently" ? "var(--success)" : "inherit" }}>
-                        {alertText(a)}
-                      </span>
-                    </span>
-                    <b className="num">{formatMoney(a.amountCents, s.locale, a.currency)}</b>
-                  </li>
-                ))}
-              </ul>
+              <div className="stack" style={{ gap: 14 }}>
+                {rows.length > 0 && <AttentionList rows={rows} locale={s.locale} />}
+                {alerts.length > 0 && (
+                  <div className="stack" style={{ gap: 8 }}>
+                    <span className="lbl muted">{u.todayCharges}</span>
+                    <ul className="timeline">
+                      {alerts.map((a) => (
+                        <li key={a.chargeId}>
+                          <span>
+                            <Link href={`/propostas/${a.proposalId}`} style={{ fontWeight: 600, color: "inherit", textDecoration: "none" }}>
+                              #{a.proposalNumber} {a.client}
+                            </Link>
+                            {" — "}
+                            <span style={{ color: a.kind === "overdue" ? "var(--destructive)" : a.kind === "paid_recently" ? "var(--success)" : "inherit" }}>
+                              {alertText(a)}
+                            </span>
+                          </span>
+                          <b className="num">{formatMoney(a.amountCents, s.locale, a.currency)}</b>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
             )}
           </section>
-        </div>
 
-        <div className="stack" style={{ gap: 20 }}>
-          <section className="card stack" aria-labelledby="rec-h" style={{ gap: 12 }}>
-            <h2 id="rec-h">{u.todayRecent}</h2>
+          {showOnboarding && (
+            <Acc id="primeiros-passos" title={u.onboardTitle} hint={u.onboardProgress(doneSteps, steps.length)} open={false}>
+              {onboardingStepsList}
+            </Acc>
+          )}
+
+          <Acc id="atividade" title={u.todayRecent} hint={recent.length ? String(recent.length) : undefined} open={false}>
             {recent.length === 0 ? (
               <p className="muted" style={{ margin: 0 }}>{u.todayNoRecent}</p>
             ) : (
@@ -183,7 +210,7 @@ export default async function Today() {
                   <li key={n.id}>
                     <span>
                       {n.proposalId ? (
-                        <Link href={`/propostas/${n.proposalId}`} style={{ color: "inherit", textDecoration: "none", fontWeight: n.readAt ? 500 : 700 }}>{n.title}</Link>
+                        <Link href={`/propostas/${n.proposalId}`} style={{ color: "inherit", textDecoration: "none", fontWeight: n.readAt ? 500 : 600 }}>{n.title}</Link>
                       ) : n.title}
                     </span>
                     <span className="hint num">{dateFmt(s.locale, n.createdAt, true)}</span>
@@ -191,19 +218,9 @@ export default async function Today() {
                 ))}
               </ul>
             )}
-          </section>
-
-          <section className="card stack" aria-labelledby="short-h" style={{ gap: 12 }}>
-            <h2 id="short-h">{u.todayShortcuts}</h2>
-            <div className="row" style={{ gap: 8 }}>
-              <Link href="/propostas/nova" className="btn btn-sm"><Plus aria-hidden="true" />{t.newProposal}</Link>
-              <Link href="/clientes" className="btn btn-sm"><Users aria-hidden="true" />{t.navClients}</Link>
-              <Link href="/catalogo" className="btn btn-sm"><Package aria-hidden="true" />{t.navCatalog}</Link>
-              <Link href="/resultados" className="btn btn-sm"><BarChart3 aria-hidden="true" />{t.navResults}</Link>
-            </div>
-          </section>
-        </div>
-      </div>
+          </Acc>
+        </>
+      )}
     </div>
   );
 }
