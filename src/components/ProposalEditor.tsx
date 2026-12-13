@@ -6,6 +6,7 @@ import { Copy, Download, Mail, MessageCircle, Plus, Send, Trash2 } from "lucide-
 import { IntInput, MoneyInput, PctInput, QtyInput, Select } from "./Inputs";
 import { buildPdf, PdfPreview } from "./PdfPreview";
 import { Acc } from "./Acc";
+import { Flag } from "./Flag";
 import { StatusPill } from "./StatusPill";
 import { api, ApiError } from "@/lib/client";
 import { followUpMessage } from "@/lib/followup";
@@ -450,8 +451,8 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
                 <div className="row">
                   <div className="stack" style={{ gap: 6 }}><span className="lbl">{t.language}</span>
                     <div className="seg" role="group" aria-label={t.language}>
-                      <button aria-pressed={data.lang === "pt-BR"} onClick={() => setLang("pt-BR")}>PT</button>
-                      <button aria-pressed={data.lang === "en"} onClick={() => setLang("en")}>EN</button>
+                      <button aria-pressed={data.lang === "pt-BR"} aria-label="Português (Brasil)" title="Português (Brasil)" onClick={() => setLang("pt-BR")}><Flag locale="pt-BR" />BR</button>
+                      <button aria-pressed={data.lang === "en"} aria-label="English (US)" title="English (US)" onClick={() => setLang("en")}><Flag locale="en" />EN</button>
                     </div></div>
                   <div className="stack" style={{ gap: 6 }}><span className="lbl">{tu(locale).currencyLabel}</span>
                     <div className="seg" role="group" aria-label={tu(locale).currencyLabel}>

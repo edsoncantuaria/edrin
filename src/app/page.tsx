@@ -4,7 +4,7 @@ import { getLocale } from "@/lib/locale";
 import { landing } from "@/lib/landing";
 import { tr } from "@/lib/i18n";
 import { Mark } from "@/components/Logo";
-import { Flag } from "@/components/Flag";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 /** Troca [[trecho]] pela marca de revisão (filete vermelho). */
 function Marked({ text }: { text: string }) {
@@ -31,20 +31,6 @@ export default async function Landing() {
   const t = tr(locale);
   const logged = !!(await getSession());
   const go = logged ? "/hoje" : "/criar-conta";
-  const lang = (to: "pt-BR" | "en", label: string) => (
-    <a
-      href={`/api/lang?to=${to}`}
-      className="btn btn-sm btn-ghost"
-      hrefLang={to}
-      lang={to}
-      aria-label={label}
-      title={label}
-      aria-current={locale === to ? "true" : undefined}
-      style={{ padding: "0 8px", border: locale === to ? "1px solid var(--field-muted)" : "1px solid transparent" }}
-    >
-      <Flag locale={to} />
-    </a>
-  );
   return (
     <div className="land-root on-field">
       <div className="ed-in">
@@ -52,10 +38,7 @@ export default async function Landing() {
           <Link href="/" className="brand" style={{ margin: 0 }}><Mark tone="paper" />{t.appName}</Link>
           <nav aria-label="Seções"><a href="#como">{t.landingNavHow}</a><a href="#para">{t.landingNavFor}</a><a href="#perguntas">{t.landingNavFaq}</a></nav>
           <span className="row" style={{ gap: 6 }}>
-            <span className="row" role="group" aria-label={t.interfaceLanguage} style={{ gap: 4 }}>
-              {lang("pt-BR", "Português (Brasil)")}
-              {lang("en", "English (US)")}
-            </span>
+            <LanguageSwitcher locale={locale} label={t.interfaceLanguage} />
             {logged ? <Link className="btn btn-primary btn-sm" href="/hoje">{c.open}</Link> : <><Link className="btn btn-ghost btn-sm" href="/entrar">{t.signIn}</Link><Link className="btn btn-primary btn-sm lnav-cta" href="/criar-conta">{c.cta}</Link></>}
           </span>
         </header>
