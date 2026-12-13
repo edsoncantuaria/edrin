@@ -135,7 +135,13 @@ export default async function Today() {
               <span className="exc-cell-sub">{t.status_vista}</span>
             </Link>
 
-            {chSum.overdueCount > 0 ? (
+            <Link href="/propostas?status=rascunho" className="exc-cell">
+              <span className="exc-cell-lbl">{u.todayDrafts}</span>
+              <span className="exc-cell-val num">{h.counts.rascunho ?? 0}</span>
+              <span className="exc-cell-sub">{t.status_rascunho}</span>
+            </Link>
+
+            {chSum.overdueCount > 0 && (
               <a href="#decisoes" className="exc-cell is-alert">
                 <span className="exc-cell-lbl">
                   <span className="exc-dot" aria-hidden="true" />
@@ -144,12 +150,6 @@ export default async function Today() {
                 <span className="exc-cell-val num">{formatMoney(chSum.overdueCents, s.locale, defCur)}</span>
                 <span className="exc-cell-sub num">{chSum.overdueCount}</span>
               </a>
-            ) : (
-              <Link href="/propostas?status=rascunho" className="exc-cell">
-                <span className="exc-cell-lbl">{u.todayDrafts}</span>
-                <span className="exc-cell-val num">{h.counts.rascunho ?? 0}</span>
-                <span className="exc-cell-sub">{t.status_rascunho}</span>
-              </Link>
             )}
           </nav>
 

@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Copy, ExternalLink, FileText, MoreVertical, Plus, Search, Trash2, X } from "lucide-react";
+import { Copy, ExternalLink, FileText, MoreVertical, Plus, Trash2, X } from "lucide-react";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Select } from "./Inputs";
 import { Pager } from "./Pager";
@@ -24,6 +24,7 @@ export function ProposalsList({ items, counts, total, page, q, status, locale }:
   const [deleting, setDeleting] = useState<ListItem | null>(null);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<ToastState>(null);
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!menuId) return;
@@ -92,7 +93,20 @@ export function ProposalsList({ items, counts, total, page, q, status, locale }:
         {status && <input type="hidden" name="status" value={status} />}
         <div className="f grow">
           <label className="sr" htmlFor="q">{t.searchProposals}</label>
-          <input id="q" name="q" type="search" className="in" placeholder={t.searchProposals} defaultValue={q} maxLength={80} />
+          <input
+            id="q"
+            name="q"
+            type="search"
+            className="in"
+            placeholder={t.searchProposals}
+            defaultValue={q}
+            maxLength={80}
+            onChange={(e) => {
+              const nextQ = e.target.value.trim();
+              if (searchTimer.current) clearTimeout(searchTimer.current);
+              searchTimer.current = setTimeout(() => router.push(buildUrl(nextQ, status)), 400);
+            }}
+          />
         </div>
         <div className="filter-sel">
           <Select
@@ -103,7 +117,6 @@ export function ProposalsList({ items, counts, total, page, q, status, locale }:
             options={statusOptions}
           />
         </div>
-        <button className="btn"><Search aria-hidden="true" />{u.search}</button>
       </form>
 
       {(q || status) && (
