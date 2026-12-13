@@ -200,7 +200,7 @@ export function PhotoField({ value, onChange, locale, label }: {
       canvas.height = Math.max(1, Math.round(img.height * scale));
       canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
       onChange(canvas.toDataURL("image/jpeg", 0.85));
-    } catch { setErr(en ? "Could not read that image." : "Não consegui ler essa imagem."); }
+    } catch { setErr(en ? "Could not read that image." : "Não foi possível ler essa imagem."); }
     finally { URL.revokeObjectURL(url); }
   }
   return (

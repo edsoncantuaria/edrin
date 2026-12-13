@@ -29,7 +29,7 @@ export function LanguageSwitcher({ locale, label }: { locale: Locale; label: str
         className="btn btn-sm btn-ghost lang-btn"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`${label}: ${current.name}`}
+        aria-label={`${current.code} — ${label}: ${current.name}`}
         title={current.name}
         onClick={() => setOpen(!open)}
       >

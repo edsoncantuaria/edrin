@@ -2,15 +2,17 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Copy, ExternalLink, FileText, MoreVertical, Plus, Search, Trash2 } from "lucide-react";
+import { Copy, ExternalLink, FileText, MoreVertical, Plus, Search, Trash2, X } from "lucide-react";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { Select } from "./Inputs";
 import { Pager } from "./Pager";
 import { StatusPill } from "./StatusPill";
+import { Toast, type ToastState } from "./Toast";
 import { api, ApiError } from "@/lib/client";
 import { dateFmt, errMessage, statusLabel, tr } from "@/lib/i18n";
 import { tu } from "@/lib/i18n-ui";
 import { formatMoney } from "@/lib/money";
-import { STATUSES } from "@/lib/status";
+import { STATUSES, type Status } from "@/lib/status";
 import type { ListItem } from "@/lib/service/proposals";
 import type { Locale } from "@/lib/types";
 
@@ -21,7 +23,7 @@ export function ProposalsList({ items, counts, total, page, q, status, locale }:
   const [menuId, setMenuId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<ListItem | null>(null);
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
+  const [toast, setToast] = useState<ToastState>(null);
 
   useEffect(() => {
     if (!menuId) return;
@@ -33,15 +35,26 @@ export function ProposalsList({ items, counts, total, page, q, status, locale }:
   }, [menuId]);
 
   const all = Object.values(counts).reduce((a, b) => a + b, 0);
-  const tab = (s: string) => `/propostas${[q && `q=${encodeURIComponent(q)}`, s && `status=${s}`].filter(Boolean).length ? `?${[q && `q=${encodeURIComponent(q)}`, s && `status=${s}`].filter(Boolean).join("&")}` : ""}`;
+  const buildUrl = (nextQ: string, nextStatus: string) => {
+    const qs = [nextQ && `q=${encodeURIComponent(nextQ)}`, nextStatus && `status=${encodeURIComponent(nextStatus)}`].filter(Boolean).join("&");
+    return `/propostas${qs ? `?${qs}` : ""}`;
+  };
+
+  const statusOptions = [
+    { value: "", label: `${t.all} (${all})` },
+    ...STATUSES.filter((s) => counts[s] || s === status).map((s) => ({
+      value: s,
+      label: `${statusLabel(locale, s)} (${counts[s] ?? 0})`,
+    })),
+  ];
 
   async function duplicate(id: string) {
-    setBusy(true); setErr(""); setMenuId(null);
+    setBusy(true); setMenuId(null);
     try {
       const p = await api<{ id: string }>(`/api/proposals/${id}/duplicate`, "POST");
       router.push(`/propostas/${p.id}`);
     } catch (e) {
-      setErr(errMessage(locale, e instanceof ApiError ? e.code : "internal"));
+      setToast({ message: errMessage(locale, e instanceof ApiError ? e.code : "internal"), tone: "err" });
     } finally {
       setBusy(false);
     }
@@ -49,13 +62,14 @@ export function ProposalsList({ items, counts, total, page, q, status, locale }:
 
   async function confirmDelete() {
     if (!deleting) return;
-    setBusy(true); setErr("");
+    setBusy(true);
     try {
       await api(`/api/proposals/${deleting.id}`, "DELETE");
       setDeleting(null);
+      setToast({ message: u.proposalDeleted, actionLabel: t.createProposal, actionHref: "/propostas/nova" });
       router.refresh();
     } catch (e) {
-      setErr(errMessage(locale, e instanceof ApiError ? e.code : "internal"));
+      setToast({ message: errMessage(locale, e instanceof ApiError ? e.code : "internal"), tone: "err" });
       setDeleting(null);
     } finally {
       setBusy(false);
@@ -68,25 +82,48 @@ export function ProposalsList({ items, counts, total, page, q, status, locale }:
         <span className="ibox"><FileText aria-hidden="true" /></span>
         <h2>{t.noProposals}</h2>
         <p className="muted" style={{ maxWidth: 420 }}>{t.noProposalsBody}</p>
-        <Link href="/propostas/nova" className="btn btn-primary"><Plus aria-hidden="true" />{t.newProposal}</Link>
+        <Link href="/propostas/nova" className="btn btn-primary"><Plus aria-hidden="true" />{t.createProposal}</Link>
       </div>
     );
   }
   return (
     <div className="stack">
-      <div className="tabs" role="group" aria-label="Status">
-        <Link className="tab" aria-current={!status ? "true" : undefined} href={tab("")}>{t.all} {all}</Link>
-        {STATUSES.filter((s) => counts[s]).map((s) => (
-          <Link key={s} className="tab" aria-current={status === s ? "true" : undefined} href={tab(s)}>{statusLabel(locale, s)} {counts[s]}</Link>
-        ))}
-      </div>
       <form className="toolbar" action="/propostas" role="search">
         {status && <input type="hidden" name="status" value={status} />}
-        <div className="f grow"><label className="sr" htmlFor="q">{t.searchProposals}</label><input id="q" name="q" type="search" className="in" placeholder={t.searchProposals} defaultValue={q} maxLength={80} /></div>
+        <div className="f grow">
+          <label className="sr" htmlFor="q">{t.searchProposals}</label>
+          <input id="q" name="q" type="search" className="in" placeholder={t.searchProposals} defaultValue={q} maxLength={80} />
+        </div>
+        <div className="filter-sel">
+          <Select
+            id="status-filter"
+            ariaLabel={u.filterStatus}
+            value={status}
+            onChange={(nextStatus) => router.push(buildUrl(q, nextStatus))}
+            options={statusOptions}
+          />
+        </div>
         <button className="btn"><Search aria-hidden="true" />{u.search}</button>
-        {(q || status) && <Link className="btn btn-ghost" href="/propostas">{u.clear}</Link>}
       </form>
-      {err && <p className="err" role="alert">{err}</p>}
+
+      {(q || status) && (
+        <div className="chips" role="group" aria-label={u.filterStatus}>
+          {status && (
+            <Link className="chip" href={buildUrl(q, "")} aria-label={`${u.removeFilter}: ${statusLabel(locale, status as Status)}`}>
+              <span>{u.colStatus}: {statusLabel(locale, status as Status)}</span>
+              <X aria-hidden="true" />
+            </Link>
+          )}
+          {q && (
+            <Link className="chip" href={buildUrl("", status)} aria-label={`${u.removeFilter}: ${q}`}>
+              <span>{u.search}: {q}</span>
+              <X aria-hidden="true" />
+            </Link>
+          )}
+          <Link className="btn btn-sm btn-ghost" href="/propostas">{u.clear}</Link>
+        </div>
+      )}
+
       {items.length === 0 ? <p className="muted">{u.noMatch}</p> : (
         <div className="tbl-wrap" style={{ overflow: "visible" }}>
           <table className="tbl resp">
@@ -168,6 +205,7 @@ export function ProposalsList({ items, counts, total, page, q, status, locale }:
         onConfirm={confirmDelete}
         onCancel={() => setDeleting(null)}
       />
+      <Toast toast={toast} closeLabel={t.close} onClose={() => setToast(null)} />
     </div>
   );
 }

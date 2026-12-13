@@ -451,8 +451,8 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
                 <div className="row">
                   <div className="stack" style={{ gap: 6 }}><span className="lbl">{t.language}</span>
                     <div className="seg" role="group" aria-label={t.language}>
-                      <button aria-pressed={data.lang === "pt-BR"} aria-label="Português (Brasil)" title="Português (Brasil)" onClick={() => setLang("pt-BR")}><Flag locale="pt-BR" />BR</button>
-                      <button aria-pressed={data.lang === "en"} aria-label="English (US)" title="English (US)" onClick={() => setLang("en")}><Flag locale="en" />EN</button>
+                      <button aria-pressed={data.lang === "pt-BR"} aria-label="BR — Português (Brasil)" title="Português (Brasil)" onClick={() => setLang("pt-BR")}><Flag locale="pt-BR" />BR</button>
+                      <button aria-pressed={data.lang === "en"} aria-label="EN — English (US)" title="English (US)" onClick={() => setLang("en")}><Flag locale="en" />EN</button>
                     </div></div>
                   <div className="stack" style={{ gap: 6 }}><span className="lbl">{tu(locale).currencyLabel}</span>
                     <div className="seg" role="group" aria-label={tu(locale).currencyLabel}>

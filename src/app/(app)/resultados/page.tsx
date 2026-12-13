@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Download } from "lucide-react";
+import { BarChart3, Download, Plus } from "lucide-react";
 import { getDb } from "@/lib/db";
 import { requireSession } from "@/lib/http";
 import { tr } from "@/lib/i18n";
@@ -45,14 +45,23 @@ export default async function Results({ searchParams }: { searchParams: Promise<
           <a className="btn" href={`/api/report?period=${days}&moeda=${cur}`}><Download aria-hidden="true" />{u.repExport}</a>
         </div>
       </div>
-      <div className="tabs no-print" role="group" aria-label={u.repPeriod}>
-        {PERIODS.map((d) => <Link key={d} className="tab" aria-current={days === d ? "true" : undefined} href={`/resultados?period=${d}&moeda=${cur}`}>{label(d)}</Link>)}
-      </div>
-      <div className="tabs no-print" role="group" aria-label={u.currencyLabel}>
-        {(["BRL", "USD"] as const).map((c) => <Link key={c} className="tab" aria-current={cur === c ? "true" : undefined} href={`/resultados?period=${days}&moeda=${c}`}>{c === "BRL" ? "R$ BRL" : "US$ USD"}</Link>)}
+      <div className="row no-print" style={{ justifyContent: "space-between", gap: 10 }}>
+        <div className="tabs" role="group" aria-label={u.repPeriod}>
+          {PERIODS.map((d) => <Link key={d} className="tab" aria-current={days === d ? "true" : undefined} href={`/resultados?period=${d}&moeda=${cur}`}>{label(d)}</Link>)}
+        </div>
+        <div className="tabs" role="group" aria-label={u.currencyLabel}>
+          {(["BRL", "USD"] as const).map((c) => <Link key={c} className="tab" aria-current={cur === c ? "true" : undefined} href={`/resultados?period=${days}&moeda=${c}`}>{c === "BRL" ? "R$ BRL" : "US$ USD"}</Link>)}
+        </div>
       </div>
 
-      {r.sent === 0 ? <div className="card"><p className="muted">{u.repNoData}</p></div> : (
+      {r.sent === 0 ? (
+        <div className="empty">
+          <span className="ibox"><BarChart3 aria-hidden="true" /></span>
+          <h2>{u.repNoData}</h2>
+          <p className="muted" style={{ maxWidth: 420 }}>{t.thenWhat}</p>
+          <Link href="/propostas/nova" className="btn btn-primary"><Plus aria-hidden="true" />{t.createProposal}</Link>
+        </div>
+      ) : (
         <>
           <p className="hint">{u.repSample(r.sent)}{!r.enough ? ` · ${u.repTooEarly}` : ""}</p>
           <div className="grid4">
