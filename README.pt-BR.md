@@ -117,7 +117,7 @@ Interface e PDF em português (padrão) e inglês. O idioma vem da conta, depois
 
 **A assinatura tem validade jurídica?** É assinatura eletrônica avançada (Lei 14.063/2020; MP 2.200-2/2001, art. 10, § 2º): as partes concordam com o método numa cláusula impressa no PDF. Guarda nome, CPF/CNPJ, e-mail, IP, hora do servidor, SHA-256 do documento e selo Ed25519, conferíveis em `/verificar`. Não é ICP-Brasil e a hora é a do relógio do servidor. Onde exigirem certificado, use um; e peça revisão a um advogado.
 
-**Consigo tirar meus dados?** Sim: exportação em JSON, CSV, backup do banco e exclusão da conta na tela Conta e dados.
+**Dá para exportar os dados?** Sim: exportação em JSON, CSV, backup do banco e exclusão da conta na tela Conta e dados.
 
 ## Problemas comuns
 

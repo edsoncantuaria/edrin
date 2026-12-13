@@ -6,7 +6,7 @@ const pt = {
   tagline: "Proposta bem feita, do envio ao aceite.",
   // navegação
   navToday: "Hoje", navProposals: "Propostas", navClients: "Clientes", navCatalog: "Catálogo", navTemplates: "Modelos", navResults: "Resultados", navAccount: "Conta e dados", navMore: "Mais", navMoreLabel: "Mais opções",
-  groupDay: "Meu dia", groupReuse: "Reaproveitar",
+  groupDay: "Dia", groupReuse: "Reaproveitar",
   skip: "Pular para o conteúdo",
   // comuns
   save: "Salvar", cancel: "Cancelar", delete: "Excluir", edit: "Editar", add: "Adicionar", close: "Fechar", back: "Voltar", copy: "Copiar", copied: "Copiado", search: "Buscar", loading: "Carregando",
@@ -16,8 +16,8 @@ const pt = {
   // status
   status_rascunho: "Rascunho", status_enviada: "Enviada", status_vista: "Vista", status_aceita: "Aceita", status_recusada: "Recusada", status_expirada: "Expirada",
   // auth
-  signIn: "Entrar", signUp: "Criar conta", signOut: "Sair", createAccount: "Criar minha primeira proposta", haveAccount: "Já tem conta?", noAccount: "Ainda não tem conta?",
-  yourName: "Seu nome ou estúdio", passwordHint: "Mínimo de 8 caracteres", forgot: "Esqueci a senha", forgotTitle: "Redefinir senha", forgotSent: "Se esse e-mail tiver conta, enviamos um link. Ele vale por 1 hora.", sendLink: "Enviar link",
+  signIn: "Entrar", signUp: "Criar conta", signOut: "Sair", createAccount: "Criar primeira proposta", haveAccount: "Já tem conta?", noAccount: "Ainda não tem conta?",
+  yourName: "Seu nome ou estúdio", passwordHint: "Mínimo de 8 caracteres", forgot: "Recuperar senha", forgotTitle: "Redefinir senha", forgotSent: "Se esse e-mail tiver conta, enviamos um link. Ele vale por 1 hora.", sendLink: "Enviar link",
   resetTitle: "Nova senha", resetDone: "Senha trocada. Entre com a nova.", newPassword: "Nova senha", invalidLogin: "E-mail ou senha incorretos.", emailTaken: "Esse e-mail já tem conta.", signupInvalid: "Confira os campos: o e-mail precisa ser válido e a senha ter 8 caracteres ou mais.", rateLimited: "Muitas tentativas. Espere alguns minutos.",
   // hoje
   todayTitle: "Hoje", waiting: "Esperando resposta", waitingIn: (n: number) => (n === 1 ? "em 1 proposta" : `em ${n} propostas`), needsAttention: "Pede atenção hoje", nothingToday: "Nada pede atenção agora.",
@@ -49,7 +49,7 @@ const pt = {
   // conta
   accountTitle: "Conta e dados", profile: "Seus dados", issuerName: "Nome ou estúdio (aparece no PDF)", issuerEmail: "E-mail de contato (aparece no PDF)", interfaceLanguage: "Idioma da interface", theme: "Tema", themeAuto: "Automático", themeLight: "Claro", themeDark: "Escuro",
   dataTitle: "Seus dados", exportJson: "Exportar tudo (JSON)", exportCsv: "Exportar propostas (CSV)", importBackup: "Importar backup (JSON)", downloadDb: "Baixar banco (SQLite)", dataHelp: "O JSON traz clientes, catálogo, modelos e propostas com histórico, sem senha e sem links. Importar soma ao que já existe.",
-  dangerTitle: "Apagar conta", dangerBody: "Apaga a conta, clientes, catálogo, modelos, propostas e histórico. Não tem volta.", typeEmail: "Digite seu e-mail para confirmar", deleteAccount: "Apagar minha conta", confirmMismatch: "O e-mail digitado não confere.", settingsSaved: "Dados salvos",
+  dangerTitle: "Apagar conta", dangerBody: "Apaga a conta, clientes, catálogo, modelos, propostas e histórico. Não tem volta.", typeEmail: "Digite seu e-mail para confirmar", deleteAccount: "Apagar conta", confirmMismatch: "O e-mail digitado não confere.", settingsSaved: "Dados salvos",
   // público
   publicProposal: (n: number) => `Proposta nº ${n}`, publicFor: (c: string) => `Para ${c}`, from: "De", valid: "Válida até", scopeTitle: "Escopo", itemsTitle: "Itens", subtotalLabel: "Subtotal", totalLabel: "Total", termsTitle: "Condições", paymentTitle: "Pagamento", acceptTitle: "Aceitar esta proposta", acceptHelp: "Digite seu nome completo. Fica registrado com data, hora e a identificação do documento.", fullName: "Nome completo", accept: "Aceitar proposta", decline: "Recusar", declineReason: "Quer dizer o motivo? (opcional)", confirmDecline: "Confirmar recusa",
   commentTitle: "Comentar ou perguntar", yourComment: "Seu comentário", sendComment: "Enviar comentário", commentSent: "Comentário enviado.",
@@ -70,15 +70,15 @@ const en: Messages = {
   appName: "Edrin",
   tagline: "Proposals done right, from send to signed off.",
   navToday: "Today", navProposals: "Proposals", navClients: "Clients", navCatalog: "Catalog", navTemplates: "Templates", navResults: "Results", navAccount: "Account and data", navMore: "More", navMoreLabel: "More options",
-  groupDay: "My day", groupReuse: "Reuse",
+  groupDay: "Day", groupReuse: "Reuse",
   skip: "Skip to content",
   save: "Save", cancel: "Cancel", delete: "Delete", edit: "Edit", add: "Add", close: "Close", back: "Back", copy: "Copy", copied: "Copied", search: "Search", loading: "Loading",
   saved: "Saved", saving: "Saving…", saveError: "Could not save. Try again.", genericError: "Something went wrong. Try again.", offline: "You are offline.",
   name: "Name", email: "Email", password: "Password", phone: "Phone", company: "Company", notes: "Notes", description: "Description", unit: "Unit", price: "Price", quantity: "Qty",
   yes: "Yes", no: "No", none: "None", all: "All", confirmDelete: "Delete for good? This cannot be undone.",
   status_rascunho: "Draft", status_enviada: "Sent", status_vista: "Viewed", status_aceita: "Accepted", status_recusada: "Declined", status_expirada: "Expired",
-  signIn: "Sign in", signUp: "Create account", signOut: "Sign out", createAccount: "Create my first proposal", haveAccount: "Already have an account?", noAccount: "No account yet?",
-  yourName: "Your name or studio", passwordHint: "At least 8 characters", forgot: "Forgot password", forgotTitle: "Reset password", forgotSent: "If that email has an account, we sent a link. It is valid for 1 hour.", sendLink: "Send link",
+  signIn: "Sign in", signUp: "Create account", signOut: "Sign out", createAccount: "Create first proposal", haveAccount: "Already have an account?", noAccount: "No account yet?",
+  yourName: "Your name or studio", passwordHint: "At least 8 characters", forgot: "Recover password", forgotTitle: "Reset password", forgotSent: "If that email has an account, we sent a link. It is valid for 1 hour.", sendLink: "Send link",
   resetTitle: "New password", resetDone: "Password changed. Sign in with the new one.", newPassword: "New password", invalidLogin: "Wrong email or password.", emailTaken: "That email already has an account.", signupInvalid: "Check the fields: the email must be valid and the password at least 8 characters.", rateLimited: "Too many attempts. Wait a few minutes.",
   todayTitle: "Today", waiting: "Waiting for a reply", waitingIn: (n: number) => (n === 1 ? "in 1 proposal" : `in ${n} proposals`), needsAttention: "Needs attention today", nothingToday: "Nothing needs attention right now.",
   attn_seen_no_reply: (d: number) => `viewed ${d} day${d === 1 ? "" : "s"} ago, no reply`, attn_expires_soon: (d: number) => (d <= 0 ? "expires today" : d === 1 ? "expires tomorrow" : `expires in ${d} days`), attn_stale_draft: (d: number) => `draft idle for ${d} days`,
@@ -102,7 +102,7 @@ const en: Messages = {
   resultsTitle: "Results", last90: "Your last 90 days", ofSent: (a: number, b: number) => `${a} of ${b} proposals accepted`, tooEarly: "Too early for a rate: at least 5 sent in the period are needed.", sentCount: (n: number) => `${n} sent in the period`, avgAccepted: "Average accepted value", avgResponse: "Average time to reply", days: (n: number) => `${n.toFixed(1)} days`, basedOn: (n: number) => `based on ${n}`, noData: "No data in the period",
   accountTitle: "Account and data", profile: "Your details", issuerName: "Name or studio (shown on the PDF)", issuerEmail: "Contact email (shown on the PDF)", interfaceLanguage: "Interface language", theme: "Theme", themeAuto: "Automatic", themeLight: "Light", themeDark: "Dark",
   dataTitle: "Your data", exportJson: "Export everything (JSON)", exportCsv: "Export proposals (CSV)", importBackup: "Import backup (JSON)", downloadDb: "Download database (SQLite)", dataHelp: "The JSON has clients, catalog, templates and proposals with history, without password or links. Importing adds to what you have.",
-  dangerTitle: "Delete account", dangerBody: "Deletes the account, clients, catalog, templates, proposals and history. There is no undo.", typeEmail: "Type your email to confirm", deleteAccount: "Delete my account", confirmMismatch: "The email you typed does not match.", settingsSaved: "Details saved",
+  dangerTitle: "Delete account", dangerBody: "Deletes the account, clients, catalog, templates, proposals and history. There is no undo.", typeEmail: "Type your email to confirm", deleteAccount: "Delete account", confirmMismatch: "The email you typed does not match.", settingsSaved: "Details saved",
   publicProposal: (n: number) => `Proposal no. ${n}`, publicFor: (c: string) => `For ${c}`, from: "From", valid: "Valid until", scopeTitle: "Scope", itemsTitle: "Items", subtotalLabel: "Subtotal", totalLabel: "Total", termsTitle: "Terms", paymentTitle: "Payment", acceptTitle: "Accept this proposal", acceptHelp: "Type your full name. It is recorded with date, time and the document fingerprint.", fullName: "Full name", accept: "Accept proposal", decline: "Decline", declineReason: "Want to say why? (optional)", confirmDecline: "Confirm decline",
   commentTitle: "Comment or ask", yourComment: "Your comment", sendComment: "Send comment", commentSent: "Comment sent.",
   stAccepted: (n: string, d: string) => `Accepted by ${n} on ${d}.`, stDeclined: "This proposal was declined.", stExpired: "This proposal has expired. Ask the sender for a new date.", stSuperseded: "There is a newer version of this proposal. Ask the sender for the updated link.", notFoundTitle: "Link unavailable", notFoundBody: "This link does not exist, was revoked or has expired. Ask the sender for a new one.",

@@ -155,7 +155,7 @@ Menu por intenção:
 
 | Grupo | Itens |
 |---|---|
-| Meu dia | Hoje, Propostas, Clientes |
+| Dia | Hoje, Propostas, Clientes |
 | Reaproveitar | Catálogo, Modelos, Resultados |
 | Conta | Conta e dados |
 

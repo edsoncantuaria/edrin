@@ -20,7 +20,7 @@ export const landing: Record<Locale, Copy> = {
     ],
     title: "Proposta [[bem feita]], do envio ao aceite.",
     lead: "Você escreve. O Edrin calcula, gera o PDF, manda o link, avisa quando abriram e lembra de cobrar resposta.",
-    cta: "Criar minha primeira proposta", ctaSecondary: "Ver como funciona", note: "Sem cartão. Seus dados saem quando você quiser.", open: "Abrir o Edrin",
+    cta: "Criar primeira proposta", ctaSecondary: "Ver como funciona", note: "Sem cartão. Seus dados saem quando você quiser.", open: "Abrir o Edrin",
     how: "Como funciona",
     steps: [
       { h: "Escreve.", p: "Parta de um modelo, escolha o cliente, puxe itens do catálogo. Desconto, imposto e parcelas se calculam sozinhos, e o PDF ao lado é o mesmo que o cliente recebe, em português ou inglês.", img: "/landing/editor.jpg", alt: "Editor do Edrin: formulário de itens à esquerda e a prévia do PDF A4 à direita", w: 1028, h2: 700 },
@@ -36,7 +36,7 @@ export const landing: Record<Locale, Copy> = {
     faq: [
       { q: "O cliente precisa criar conta?", a: "Não. Ele abre o link, lê, comenta, aceita ou recusa. O link tem validade e você pode revogá-lo." },
       { q: "A assinatura tem validade jurídica?", a: "O cliente assina com nome, CPF ou CNPJ e um código enviado ao e-mail dele; o sistema guarda data, hora, IP e a impressão digital (hash) do documento, com selo verificável. É assinatura eletrônica avançada (Lei 14.063/2020) e vale entre as partes que concordam com esse método, como diz a cláusula da proposta. Não usa certificado ICP-Brasil: onde a lei ou o contrato exigir, use um. Revise as cláusulas com um advogado." },
-      { q: "Posso tirar meus dados daqui?", a: "Sim. Exporta tudo em JSON, as propostas em CSV, baixa o banco e apaga a conta quando quiser." },
+      { q: "Dá para tirar os dados daqui?", a: "Sim. Exporta tudo em JSON, as propostas em CSV, baixa o banco e apaga a conta quando quiser." },
       { q: "Funciona no celular?", a: "Sim, e instala como aplicativo. Conferir status e responder um cliente é pensado para o celular; escrever a proposta rende mais no notebook." },
       { q: "Tem plano pago?", a: "Esta versão é de uso próprio e de demonstração: não há cobrança nem planos." },
     ],
@@ -51,7 +51,7 @@ export const landing: Record<Locale, Copy> = {
     ],
     title: "Proposals [[done right]], from send to signed off.",
     lead: "You write. Edrin does the math, builds the PDF, sends the link, tells you when it was opened and nudges you to follow up.",
-    cta: "Create my first proposal", ctaSecondary: "See how it works", note: "No card. Your data leaves whenever you want.", open: "Open Edrin",
+    cta: "Create first proposal", ctaSecondary: "See how it works", note: "No card. Your data leaves whenever you want.", open: "Open Edrin",
     how: "How it works",
     steps: [
       { h: "Write.", p: "Start from a template, pick the client, pull items from the catalog. Discount, tax and installments are calculated for you, and the PDF beside the form is the one your client gets, in English or Portuguese.", img: "/landing/en/editor.jpg", alt: "Edrin editor: item form on the left and the A4 PDF preview in English and USD on the right", w: 1028, h2: 700 },
@@ -67,7 +67,7 @@ export const landing: Record<Locale, Copy> = {
     faq: [
       { q: "Does the client need an account?", a: "No. They open the link, read, comment, accept or decline. The link expires and you can revoke it." },
       { q: "Is the signature legally valid?", a: "The client signs with name, tax ID (CPF or CNPJ) and a code emailed to them; the system stores date, time, IP and the document fingerprint (hash) with a verifiable seal. It is an advanced electronic signature under Brazilian Law 14.063/2020 and holds between parties who agree to the method, as the proposal clause states. It does not use an ICP-Brasil certificate: use one where the law or contract requires it. Have a lawyer review the clauses." },
-      { q: "Can I take my data out?", a: "Yes. Export everything as JSON, proposals as CSV, download the database and delete the account whenever you like." },
+      { q: "Is it possible to export the data?", a: "Yes. Export everything as JSON, proposals as CSV, download the database and delete the account whenever you like." },
       { q: "Does it work on a phone?", a: "Yes, and it installs as an app. Checking status and answering a client is built for the phone; writing the proposal is easier on a laptop." },
       { q: "Is there a paid plan?", a: "This version is for personal use and demonstration: no billing and no plans." },
     ],

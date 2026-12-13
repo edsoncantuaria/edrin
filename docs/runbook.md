@@ -39,7 +39,7 @@ npm run seed
 
 1. Gere uma credencial SMTP (Resend SMTP, Brevo, Amazon SES, Postmark ou Gmail com senha de app de 16 caracteres).
 2. Configure `BRIO_SMTP_URL` e `BRIO_MAIL_FROM` no `.env` (permissão `chmod 600`).
-3. Teste criando uma proposta, enviando e clicando em **Enviar por e-mail** (ou usando **Esqueci a senha**). Em caso de erro de autenticação ou porta, o servidor registra `falha no envio de e-mail` no stderr do container e retorna HTTP 502 na interface.
+3. Teste criando uma proposta, enviando e clicando em **Enviar por e-mail** (ou usando **Recuperar senha**). Em caso de erro de autenticação ou porta, o servidor registra `falha no envio de e-mail` no stderr do container e retorna HTTP 502 na interface.
 
 ## 4. Configurar boletos automáticos (Asaas)
 
@@ -71,7 +71,7 @@ docker compose -f deploy/docker-compose.yml start edrin
 Com o servidor rodando em `http://localhost:3000`:
 
 1. `curl -sf http://localhost:3000/health` → deve responder `{"ok":true,...}`.
-2. Abra `http://localhost:3000`, crie uma conta em **Criar minha primeira proposta**.
+2. Abra `http://localhost:3000`, crie uma conta em **Criar primeira proposta**.
 3. Preencha razão social e CPF/CNPJ em **Conta**, cadastre um cliente em **Clientes** e crie uma proposta a partir do modelo **Projeto de site** com 2 parcelas.
 4. Envie a proposta, abra o link público em uma aba anônima, assine com o código registrado em `data/outbox.log` (ou recebido por SMTP).
 5. Volte para a proposta no Edrin: as 2 parcelas aparecem em **Cobranças por boleto** prontas para colar linha digitável/PDF ou emitir no Asaas, e o sino de notificações mostra os eventos do cliente.
