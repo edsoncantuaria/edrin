@@ -1,0 +1,23 @@
+{
+  "nome": "Edrin",
+  "slug": "edrin",
+  "descricao": "Propostas comerciais em PDF com link do cliente, versões, aceite registrado e cobrança das parcelas.",
+  "paleta": [
+    "#14110D campo tinta editorial dominante",
+    "#1E1A15 cartão escuro",
+    "#ECE6D6 papel creme",
+    "#F8F4E9 papel cartão",
+    "#38322A linha escura",
+    "#CFC7B1 linha papel",
+    "#C8281E vermelho de revisão ação",
+    "#A81F16 revisão texto",
+    "#F0584A revisão sobre tinta",
+    "#B5AD98 tinta secundária"
+  ],
+  "fontes": ["Hanken Grotesk"],
+  "forma": "folha editorial com marca de revisão e raio 4-8",
+  "navegacao": "mesa de revisão com proposta em folha central e margem de anotações, barra inferior no celular",
+  "anti_padrao": ["creme editorial dominante igual ao Kronel", "grade de cards iguais", "neutro enterprise com acento fino", "Inter como fonte principal", "trio clonado"],
+  "campo": "tinta preta editorial #14110D dominante com papel creme #ECE6D6 e vermelho de revisão #C8281E",
+  "layout": "Forma: folha editorial com marca de revisão e raio 4-8; Navegação: mesa de revisão com folha central e margem de anotações, barra inferior no celular; Anti-padrão: creme dominante igual ao Kronel, cards iguais, neutro enterprise, Inter; Campo: tinta #14110D com papel creme #ECE6D6 e vermelho de revisão #C8281E; propostas comerciais em Next.js com PDF, link do cliente, versões e aceite; animação-assinatura: o traço de revisão risca e assenta na margem, reduced-motion troca direto"
+}

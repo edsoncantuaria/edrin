@@ -1,28 +1,28 @@
 // GERADO por scripts/gen-tokens.mjs a partir de design/tokens.json. Não edite.
 export const palettes = {
   "papel": {
-    "page": "#FFFFFF",
-    "ink": "#1A1D21",
-    "muted": "#5F6B7A",
-    "line": "#E3E6EA",
-    "accent": "#A4231B",
-    "accentInk": "#FFFFFF",
-    "cover": "#FFFFFF",
-    "coverInk": "#1A1D21"
+    "page": "#F8F4E9",
+    "ink": "#14110D",
+    "muted": "#57503F",
+    "line": "#CFC7B1",
+    "accent": "#C8281E",
+    "accentInk": "#FFF8EE",
+    "cover": "#ECE6D6",
+    "coverInk": "#14110D"
   },
   "tinta": {
-    "page": "#FFFFFF",
-    "ink": "#1A1D21",
-    "muted": "#5F6B7A",
-    "line": "#E3E6EA",
-    "accent": "#A4231B",
-    "accentInk": "#FFFFFF",
-    "cover": "#FFFFFF",
-    "coverInk": "#1A1D21"
+    "page": "#F8F4E9",
+    "ink": "#14110D",
+    "muted": "#57503F",
+    "line": "#CFC7B1",
+    "accent": "#C8281E",
+    "accentInk": "#FFF8EE",
+    "cover": "#14110D",
+    "coverInk": "#ECE6D6"
   }
 } as const;
 export type PaletteName = keyof typeof palettes;
 export const brand = {
-  "primary": "#1F2328",
-  "ink": "#1A1D21"
+  "primary": "#C8281E",
+  "ink": "#14110D"
 } as const;
