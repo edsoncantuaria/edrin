@@ -45,7 +45,8 @@ export function PctInput({ bp, onChange, label, id }: { bp: number; onChange: (b
 }
 
 import { useEffect, useRef } from "react";
-import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ImagePlus, Minus, Plus, X } from "lucide-react";
+import { CalendarDays, Check, ChevronLeft, ChevronRight, ImagePlus, Minus, Plus, X } from "lucide-react";
+import { MorphIcon } from "morphicons/react";
 
 export type SelectOption = { value: string; label: string; icon?: React.ReactNode };
 
@@ -85,7 +86,7 @@ export function Select({ id, name, value, defaultValue, onChange, options, ariaL
           else if (open && e.key === "End") { e.preventDefault(); setActive(options.length - 1); }
         }}>
         <span className={`sel-main${selected ? "" : " sel-placeholder"}`}>{selected?.icon}{selected?.label ?? placeholder ?? ""}</span>
-        <ChevronDown aria-hidden="true" className="sel-chev" />
+        <MorphIcon icon={open ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} size={16} strokeWidth={2} reducedMotion="user" aria-hidden="true" className="sel-chev" />
       </button>
       {open && (
         <div ref={listRef} role="listbox" aria-label={ariaLabel} className="sel-pop">
