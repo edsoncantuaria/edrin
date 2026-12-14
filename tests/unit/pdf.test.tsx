@@ -93,4 +93,13 @@ describe("PDF da proposta", () => {
     const buf = await renderToBuffer(<ProposalDocument {...mk(1)} />);
     expect(buf.toString("latin1")).toMatch(/\/FontFile\d?\b|\/FontFile2|\/FontFile3/);
   });
+
+  it("demonstração pública: avisa que não é contrato assinado e não promete link de assinatura", async () => {
+    const r = await pages(await renderToBuffer(<ProposalDocument {...mk(1, {}, { demo: true })} />));
+    const all = r.texts.join(" ");
+    expect(all).toContain("Proposta de demonstração");
+    expect(all).toContain("Não é um contrato assinado");
+    expect(all).not.toContain("Registro de assinaturas");
+    expect(all).not.toContain("Aguardando assinatura pelo link");
+  });
 });

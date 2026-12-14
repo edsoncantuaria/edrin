@@ -52,7 +52,8 @@ export default async function Landing() {
             <p className="lead">{c.lead}</p>
             <div className="ed-actions">
               <Link className="btn btn-primary" href={go}>{logged ? c.open : c.cta}</Link>
-              <a className="btn" href="#como">{c.ctaSecondary}</a>
+              <Link className="btn" href="/demo">{c.ctaDemo}</Link>
+              <a className="btn btn-ghost" href="#como">{c.ctaSecondary}</a>
             </div>
             <p className="hint">{c.note}</p>
             <div className="ed-sheet-wrap">
@@ -108,7 +109,7 @@ export default async function Landing() {
           <section className="ed-final">
             <h2>{c.finalTitle}</h2>
             <p>{c.finalP}</p>
-            <div className="ed-actions"><Link className="btn btn-primary" href={go}>{logged ? c.open : c.cta}</Link></div>
+            <div className="ed-actions"><Link className="btn btn-primary" href={go}>{logged ? c.open : c.cta}</Link><Link className="btn" href="/demo">{c.ctaDemo}</Link></div>
           </section>
         </div>
       </main>
