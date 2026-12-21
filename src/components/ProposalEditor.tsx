@@ -2,8 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Copy, Download, Mail, MessageCircle, MoreHorizontal, Plus, Send, Trash2 } from "lucide-react";
-import { IntInput, MoneyInput, PctInput, QtyInput, Select } from "./Inputs";
+import { Copy, Download, Mail, MessageCircle, MoreHorizontal, PanelRightClose, PanelRightOpen, Plus, Send, Trash2 } from "lucide-react";
+import { Checkbox, IntInput, MoneyInput, PctInput, QtyInput, Select, Tooltip } from "./Inputs";
 import { buildPdf, PdfPreview } from "./PdfPreview";
 import { Acc } from "./Acc";
 import { Flag } from "./Flag";
@@ -96,6 +96,23 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
     return firstErr ? sectionOf(firstErr.field) : "s-cl";
   });
   const [envioMenu, setEnvioMenu] = useState(false);
+  const [inspectorOpen, setInspectorOpen] = useState(true);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      try {
+        const saved = window.localStorage.getItem("edrin_inspector_open");
+        if (saved === "0") setInspectorOpen(false);
+      } catch {}
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
+  const toggleInspector = () => {
+    setInspectorOpen((prev) => {
+      const next = !prev;
+      try { window.localStorage.setItem("edrin_inspector_open", next ? "1" : "0"); } catch {}
+      return next;
+    });
+  };
   const problemsRef = useRef<HTMLElement>(null);
   const [tplTitle, setTplTitle] = useState(template?.name ?? "");
   const first = useRef(true);
@@ -167,7 +184,7 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
       const el = document.querySelector<HTMLElement>(`[data-field="${field}"]`) ?? document.getElementById(sectionOf(field));
       if (!el) return;
       el.scrollIntoView({ block: "center", behavior: "smooth" });
-      if (!(el instanceof HTMLDetailsElement)) el.focus({ preventScroll: true });
+      el.focus({ preventScroll: true });
     }, 0);
   }
   function askSend() {
@@ -247,6 +264,12 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
               )}
             </div>
           )}
+          <Tooltip label={inspectorOpen ? (locale === "en" ? "Collapse sheet inspector" : "Recolher inspetor") : (locale === "en" ? "Open sheet inspector" : "Abrir inspetor")} align="right">
+            <button type="button" className="btn btn-sm" onClick={toggleInspector} aria-pressed={inspectorOpen} aria-label={inspectorOpen ? (locale === "en" ? "Collapse sheet inspector" : "Recolher inspetor") : (locale === "en" ? "Open sheet inspector" : "Abrir inspetor")}>
+              {inspectorOpen ? <PanelRightClose size={16} aria-hidden="true" /> : <PanelRightOpen size={16} aria-hidden="true" />}
+              <span className="inspector-btn-txt">{locale === "en" ? "Inspector" : "Inspetor"}</span>
+            </button>
+          </Tooltip>
           <button className={draft && !template ? "btn" : "btn btn-primary"} onClick={download}><Download aria-hidden="true" />{t.downloadPdf}</button>
           {draft && !template && <button className="btn btn-primary" onClick={askSend} disabled={busy || save === "saving"}><Send aria-hidden="true" />{t.send}</button>}
         </div>
@@ -288,10 +311,22 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
       {!draft && <div className="banner info">{t.locked}</div>}
       {!draft && !template && v.docHash && <ExternalSign proposalId={proposal.id} locale={locale} current={external} />}
       {v.status === "aceita" && acceptance && <div className="banner ok"><b>{t.acceptedBy(acceptance.name)}</b> · {dateFmt(locale, acceptance.signedAt, true)} · <a href={`/verificar/${acceptance.code}`}>{x.ver_title}</a></div>}
-      {v.status === "aceita" && !template && charges.length > 0 && <ChargesPanel charges={charges} locale={locale} providerReady={providerReady} />}
+      {v.status === "aceita" && !template && charges.length > 0 && (
+        <ChargesPanel
+          charges={charges}
+          locale={locale}
+          providerReady={providerReady}
+          meta={{
+            proposalNumber: proposal.number,
+            proposalTitle: data.title,
+            clientName: doc.clientName,
+            issuerName: doc.issuerName,
+          }}
+        />
+      )}
       {v.status === "recusada" && <div className="banner no">{t.declinedBecause}: {v.declineReason || "—"}</div>}
 
-      <div className="editor">
+      <div className={`editor${inspectorOpen ? " has-inspector" : " no-inspector"}`}>
         <div className="editor-col">
           {!draft && (
             <>
@@ -422,7 +457,7 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
                     <input aria-label={`${t.description} ${i + 1}`} className="in" placeholder={t.description} value={it.description ?? ""} maxLength={1000} onChange={(e) => setItem(i, { description: e.target.value })} />
                     <div className="row" style={{ flexWrap: "nowrap" }}>
                       <input aria-label={`${x.itemGroup} ${i + 1}`} className="in" style={{ flex: 1 }} placeholder={x.itemGroup} value={it.group ?? ""} maxLength={120} onChange={(e) => setItem(i, { group: e.target.value })} />
-                      <label className="row" style={{ gap: 6, flexWrap: "nowrap", whiteSpace: "nowrap" }}><input type="checkbox" checked={!!it.optional} onChange={(e) => setItem(i, { optional: e.target.checked })} />{x.itemOptional}</label>
+                      <Checkbox checked={!!it.optional} onChange={(c) => setItem(i, { optional: c })}>{x.itemOptional}</Checkbox>
                     </div>
                     <div className="line" style={{ gridTemplateColumns: "72px 1fr 1.3fr" }}>
                       <QtyInput qtyH={it.qtyH} field={`items.${i}.qty`} invalid={bad(`items.${i}.qty`)} label={`${t.quantity} ${i + 1}`} onChange={(q) => setItem(i, { qtyH: q })} />
@@ -498,15 +533,15 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
 
               <Acc id="s-nx" title={x.secNext} hint={data.nextSteps.trim() ? "✓" : ""} open={openId === "s-nx"} onToggle={handleAccToggle}>
                 <div className="f"><label htmlFor="nxt">{x.nextStepsLabel}</label><textarea id="nxt" className="in" value={data.nextSteps} maxLength={3000} onChange={(e) => set("nextSteps", e.target.value)} /></div>
-                <label className="row" style={{ gap: 8, flexWrap: "nowrap" }}><input type="checkbox" checked={data.showAbout} onChange={(e) => set("showAbout", e.target.checked)} />{x.showAbout}</label>
+                <Checkbox checked={data.showAbout} onChange={(c) => set("showAbout", c)}>{x.showAbout}</Checkbox>
               </Acc>
 
               <Acc id="s-pdf" title={t.pdfSection} hint={`${data.lang === "en" ? "EN" : "PT"} · ${data.currency} · ${data.palette === "tinta" ? t.paletteDark : t.paletteMain}`} open={openId === "s-pdf"} onToggle={handleAccToggle}>
                 <div className="row">
                   <div className="stack" style={{ gap: 6 }}><span className="lbl">{t.language}</span>
                     <div className="seg" role="group" aria-label={t.language}>
-                      <button aria-pressed={data.lang === "pt-BR"} aria-label="BR — Português (Brasil)" title="Português (Brasil)" onClick={() => setLang("pt-BR")}><Flag locale="pt-BR" />BR</button>
-                      <button aria-pressed={data.lang === "en"} aria-label="EN — English (US)" title="English (US)" onClick={() => setLang("en")}><Flag locale="en" />EN</button>
+                      <button aria-pressed={data.lang === "pt-BR"} aria-label="BR — Português (Brasil)" onClick={() => setLang("pt-BR")}><Flag locale="pt-BR" />BR</button>
+                      <button aria-pressed={data.lang === "en"} aria-label="EN — English (US)" onClick={() => setLang("en")}><Flag locale="en" />EN</button>
                     </div></div>
                   <div className="stack" style={{ gap: 6 }}><span className="lbl">{tu(locale).currencyLabel}</span>
                     <div className="seg" role="group" aria-label={tu(locale).currencyLabel}>
@@ -585,7 +620,56 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
           </section>}
         </div>
 
-        <PdfPreview doc={doc} locale={locale} onBlob={(b) => setBlob(b)} />
+        <div className="editor-sheet">
+          <PdfPreview doc={doc} locale={locale} onBlob={(b) => setBlob(b)} />
+        </div>
+
+        {inspectorOpen && (
+          <aside className="editor-inspector card stack" aria-label={locale === "en" ? "Closing inspector" : "Inspetor de fechamento"}>
+            <div className="inspector-head">
+              <b>{locale === "en" ? "Closing summary" : "Resumo da folha"}</b>
+              <span className="hint num">#{proposal.number} · v{v.version}</span>
+            </div>
+            <div className="inspector-total">
+              <span className="hint">{t.total}</span>
+              <b className="num" data-testid="inspector-total">{formatMoney(calc.totalCents, data.lang, data.currency)}</b>
+            </div>
+            <dl className="inspector-kv num">
+              <div><dt>{t.subtotal}</dt><dd>{formatMoney(calc.subtotalCents, data.lang, data.currency)}</dd></div>
+              {calc.discountCents > 0 && <div><dt>{t.discount}</dt><dd>− {formatMoney(calc.discountCents, data.lang, data.currency)}</dd></div>}
+              {calc.taxCents > 0 && <div><dt>{t.tax}</dt><dd>{formatMoney(calc.taxCents, data.lang, data.currency)}</dd></div>}
+              <div><dt>{t.installments}</dt><dd>{data.installments}×</dd></div>
+              <div><dt>{t.validityDays}</dt><dd>{data.validityDays}d</dd></div>
+            </dl>
+            {calc.installments.length > 0 && (
+              <div className="stack" style={{ gap: 6 }}>
+                <span className="lbl">{locale === "en" ? "Installment schedule" : "Parcelas previstas"}</span>
+                <ol className="inspector-inst num">
+                  {calc.installments.slice(0, 6).map((amt, idx) => (
+                    <li key={idx}>
+                      <span>{idx + 1}/{calc.installments.length}</span>
+                      <b>{formatMoney(amt, data.lang, data.currency)}</b>
+                    </li>
+                  ))}
+                  {calc.installments.length > 6 && (
+                    <li className="hint"><span>+{calc.installments.length - 6}</span><span>…</span></li>
+                  )}
+                </ol>
+              </div>
+            )}
+            {draft && (
+              <div className="stack" style={{ gap: 6, paddingTop: 8, borderTop: "1px solid var(--border)" }}>
+                <span className="lbl">{locale === "en" ? "Quick jump" : "Ir para seção"}</span>
+                <div className="inspector-jumps">
+                  <button type="button" className="chip" onClick={() => openSection("s-cl")}>{t.clientSection}</button>
+                  <button type="button" className="chip" onClick={() => openSection("s-it")}>{t.valuesSection}</button>
+                  <button type="button" className="chip" onClick={() => openSection("s-cond")}>{t.conditionsSection}</button>
+                  <button type="button" className="chip" onClick={() => openSection("s-pdf")}>{t.pdfSection}</button>
+                </div>
+              </div>
+            )}
+          </aside>
+        )}
       </div>
     </div>
   );

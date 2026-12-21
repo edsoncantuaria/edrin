@@ -117,7 +117,7 @@ test("5. dados: exportar, importar em outra conta, CSV e apagar a conta", async 
   await addClientInEditor(page, "Livraria Bússola", "rui@bussola.test");
   await waitSaved(page);
   await page.goto("/conta");
-  await page.locator("summary", { hasText: "Seus dados" }).click();
+  await page.locator("button.acc-head", { hasText: "Seus dados" }).click();
   const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Exportar tudo (JSON)" }).click()]);
   const path = await dl.path();
   const dump = JSON.parse(readFileSync(path, "utf8"));
@@ -129,7 +129,7 @@ test("5. dados: exportar, importar em outra conta, CSV e apagar a conta", async 
   const p2 = await ctx2.newPage();
   await signup(p2);
   await p2.goto("/conta");
-  await p2.locator("summary", { hasText: "Seus dados" }).click();
+  await p2.locator("button.acc-head", { hasText: "Seus dados" }).click();
   await p2.locator('input[type=file][aria-label="Importar backup (JSON)"]').setInputFiles(path);
   await expect(p2.getByText(/1 propostas/)).toBeVisible();
   await p2.goto("/propostas");
@@ -140,8 +140,8 @@ test("5. dados: exportar, importar em outra conta, CSV e apagar a conta", async 
   await ctx2.close();
 
   // apagar conta: só habilita com o e-mail certo
-  await page.locator("summary", { hasText: "Apagar conta" }).click();
-  const del = page.getByRole("button", { name: "Apagar conta" });
+  await page.locator("button.acc-head", { hasText: "Apagar conta" }).click();
+  const del = page.locator("#danger-body").getByRole("button", { name: "Apagar conta" });
   await expect(del).toBeDisabled();
   await page.getByLabel("Digite seu e-mail para confirmar").fill(email);
   await del.click();
@@ -191,7 +191,7 @@ test("7. redefinir senha pelo link enviado ao e-mail (driver de log)", async ({ 
 
 async function openSection(page: import("@playwright/test").Page, id: string) {
   const sec = page.locator(`#${id}`);
-  if (!(await sec.evaluate((e) => (e as HTMLDetailsElement).open))) await sec.locator("summary").click();
+  if ((await sec.getAttribute("data-open")) !== "true") await sec.locator("button.acc-head").click();
 }
 async function openPdfSection(page: import("@playwright/test").Page) {
   await openSection(page, "s-pdf");
@@ -205,14 +205,15 @@ async function openVersions(page: import("@playwright/test").Page) {
 test("8. editor: total, parcelas e PDF coerentes e em inglês", async ({ page }) => {
   await signup(page);
   await newProposalFromTemplate(page);
-  await expect(page.getByTestId("total")).toHaveText(/R\$\s*6\.200,00/);
   await openSection(page, "s-it");
+  await expect(page.getByTestId("total")).toHaveText(/R\$\s*6\.200,00/);
   await page.locator("#dtype").click();
   await page.getByRole("option", { name: "Percentual" }).click();
   await page.locator("#dval").fill("10");
   await expect(page.getByTestId("total")).toHaveText(/R\$\s*5\.580,00/);
   await openSection(page, "s-cond");
   await page.locator("#inst").fill("3");
+  await openSection(page, "s-it");
   await expect(page.getByTestId("totals")).toContainText("3 × R$ 1.860,00");
   await waitSaved(page);
   await openPdfSection(page);
@@ -223,10 +224,10 @@ test("8. editor: total, parcelas e PDF coerentes e em inglês", async ({ page })
   await openPdfSection(page);
   await expect(page.getByRole("button", { name: /EN — English/ })).toHaveAttribute("aria-pressed", "true");
   // inglês leva o dólar; a moeda continua escolhível e o valor não é convertido
-  await expect(page.getByTestId("total")).toHaveText(/^\$5,580\.00$/);
+  await expect(page.getByTestId("inspector-total")).toHaveText(/^\$5,580\.00$/);
   await expect(page.getByRole("button", { name: "US$ USD" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "R$ BRL" }).click();
-  await expect(page.getByTestId("total")).toHaveText(/R\$\s*5,580\.00/);
+  await expect(page.getByTestId("inspector-total")).toHaveText(/R\$\s*5,580\.00/);
   await page.getByRole("button", { name: "US$ USD" }).click();
   await waitSaved(page);
   const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Baixar PDF" }).click()]);
@@ -262,10 +263,10 @@ test("10. logo da loja: envia PNG, aparece no menu e some ao remover", async ({ 
   const png = tinyPng();
   await page.locator('input[type=file][aria-label="Escolher imagem"]').setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: png });
   await expect(page.getByText("Logo salvo.")).toBeVisible();
-  await expect(page.locator(".store img")).toBeVisible();
+  await expect(page.locator(".topbar-logo")).toBeVisible();
   await page.getByRole("button", { name: "Remover logo" }).click();
   await expect(page.getByText("Logo removido.")).toBeVisible();
-  await expect(page.locator(".store img")).toHaveCount(0);
+  await expect(page.locator(".topbar-logo")).toHaveCount(0);
 });
 
 test("11. propostas paginadas e relatório com dados", async ({ page, request, baseURL }) => {
@@ -306,6 +307,7 @@ test("12. campos faltando: o editor lista o que falta e leva ao campo; quantidad
   await box.getByRole("button", { name: "Ir ao campo" }).first().click();
   await expect(page.locator("#client")).toBeFocused();
   await page.reload();
+  await openSection(page, "s-it");
   await expect(page.getByLabel("Qtd. 1")).toHaveValue("0");
   // corrige tudo e a lista some
   await addClientInEditor(page, "Cliente Completo", "completo@cliente.test");
@@ -320,7 +322,7 @@ test("12. campos faltando: o editor lista o que falta e leva ao campo; quantidad
 test("13. autenticador: ativar, enviar exige o código, recuperação e desativar", async ({ page }) => {
   await signup(page);
   await page.goto("/conta");
-  await page.locator("summary", { hasText: "Segurança" }).click();
+  await page.locator("button.acc-head", { hasText: "Segurança" }).click();
   await page.getByRole("button", { name: "Ativar autenticador" }).click();
   const secret = (await page.getByTestId("totp-secret").textContent())!.trim();
   const at = (ms: number) => hotp(base32Decode(secret), stepAt(ms));
@@ -348,7 +350,7 @@ test("13. autenticador: ativar, enviar exige o código, recuperação e desativa
 
   // recuperação: código de uso único para desativar
   await page.goto("/conta");
-  await page.locator("summary", { hasText: "Segurança" }).click();
+  await page.locator("button.acc-head", { hasText: "Segurança" }).click();
   await page.getByRole("button", { name: "Desativar autenticador" }).first().click();
   await page.getByLabel("Sua senha").fill(PASSWORD);
   await page.getByLabel("Código do autenticador").fill(codes[0]);
@@ -363,6 +365,7 @@ test("14. PDF assinado no gov.br/ICP-Brasil: anexa, confere o assinante e recusa
   await sendAndGetLink(page);
   const id = new URL(page.url()).pathname.split("/").pop()!;
   const hash = ((await (await page.request.get(`/api/proposals/${id}`)).json()) as { proposal: { latest: { docHash: string } } }).proposal.latest.docHash;
+  await openSection(page, "ext-sign");
   const file = page.locator("#ext-file");
 
   await file.setInputFiles({ name: "outra.pdf", mimeType: "application/pdf", buffer: signedPdf("f".repeat(64)) });

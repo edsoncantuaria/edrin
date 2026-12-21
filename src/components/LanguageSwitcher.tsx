@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Check } from "lucide-react";
-import { MorphIcon } from "morphicons/react";
+import { Check, ChevronDown } from "lucide-react";
 import { Flag } from "./Flag";
 import type { Locale } from "@/lib/types";
 
@@ -10,7 +9,7 @@ const OPTIONS: { locale: Locale; code: string; name: string }[] = [
   { locale: "en", code: "EN", name: "English (US)" },
 ];
 
-/** Seletor de idioma da landing: botão compacto (bandeira atual + código) e menu próprio. */
+/** Seletor de idioma: botão compacto (bandeira flag-icons + código) e menu próprio. */
 export function LanguageSwitcher({ locale, label }: { locale: Locale; label: string }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLSpanElement>(null);
@@ -31,12 +30,11 @@ export function LanguageSwitcher({ locale, label }: { locale: Locale; label: str
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`${current.code} — ${label}: ${current.name}`}
-        title={current.name}
         onClick={() => setOpen(!open)}
       >
         <Flag locale={current.locale} />
         <span>{current.code}</span>
-        <MorphIcon icon={open ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} size={14} strokeWidth={2} reducedMotion="user" aria-hidden="true" className="lang-chev" />
+        <ChevronDown size={14} strokeWidth={2} aria-hidden="true" className={`lang-chev${open ? " open" : ""}`} />
       </button>
       {open && (
         <span role="menu" aria-label={label} className="lang-pop">

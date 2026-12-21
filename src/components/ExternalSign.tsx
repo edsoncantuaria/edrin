@@ -1,7 +1,8 @@
 "use client";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Download, ExternalLink, ShieldCheck, Trash2, Upload } from "lucide-react";
+import { Download, ExternalLink, ShieldCheck, Trash2, Upload } from "lucide-react";
+import { Acc } from "./Acc";
 import { api, ApiError } from "@/lib/client";
 import { dateFmt, errMessage } from "@/lib/i18n";
 import { tu } from "@/lib/i18n-ui";
@@ -30,9 +31,7 @@ export function ExternalSign({ proposalId, locale, current }: { proposalId: stri
   }
 
   return (
-    <details className="acc ext" open={!!current}>
-      <summary><h2 id="ext-h">{u.extTitle}</h2><span className="acc-hint">{u.extOptional}</span><ChevronDown className="chev" aria-hidden="true" /></summary>
-      <div className="acc-body">
+    <Acc id="ext-sign" title={u.extTitle} hint={u.extOptional} open={!!current} className="ext">
       <p className="muted">{u.extIntro}</p>
       <ol className="steps">
         <li>{u.extStep1}</li>
@@ -64,7 +63,6 @@ export function ExternalSign({ proposalId, locale, current }: { proposalId: stri
       </div>
       <p className="hint">{u.extStale}</p>
       <div aria-live="polite">{err && <p className="err" role="alert">{err}</p>}</div>
-      </div>
-    </details>
+    </Acc>
   );
 }

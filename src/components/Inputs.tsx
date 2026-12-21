@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ImagePlus, Minus, Plus, X } from "lucide-react";
 import { formatQty, parseMoney, parseQty } from "@/lib/money";
 import type { Locale } from "@/lib/types";
 
@@ -7,7 +8,7 @@ const fmtCents = (c: number, locale: Locale) => (c / 100).toLocaleString(locale 
 
 /** Campo de dinheiro: digita livre, normaliza ao sair. O estado do pai é sempre em centavos. */
 export function MoneyInput({ cents, onChange, locale, id, label, field, invalid }: { cents: number; onChange: (c: number) => void; locale: Locale; id?: string; label?: string; field?: string; invalid?: boolean }) {
-  const [draft, setDraft] = useState<string | null>(null); // só existe enquanto o campo está em foco
+  const [draft, setDraft] = useState<string | null>(null);
   const text = draft ?? fmtCents(cents, locale);
   const setText = setDraft;
   return (
@@ -44,9 +45,40 @@ export function PctInput({ bp, onChange, label, id }: { bp: number; onChange: (b
   );
 }
 
-import { useEffect, useRef } from "react";
-import { CalendarDays, Check, ChevronLeft, ChevronRight, ImagePlus, Minus, Plus, X } from "lucide-react";
-import { MorphIcon } from "morphicons/react";
+/** Checkbox próprio (sem caixa nativa visível, foco visível, acessível por teclado). */
+export function Checkbox({ id, checked, onChange, children, disabled, alignTop }: {
+  id?: string; checked: boolean; onChange: (checked: boolean) => void; children?: React.ReactNode; disabled?: boolean; alignTop?: boolean;
+}) {
+  const autoId = useId();
+  const inputId = id ?? autoId;
+  return (
+    <label htmlFor={inputId} className={`chk${alignTop ? " chk-top" : ""}${disabled ? " chk-dis" : ""}`}>
+      <input
+        id={inputId}
+        type="checkbox"
+        className="chk-native"
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      <span className={`chk-box${checked ? " on" : ""}`} aria-hidden="true">
+        {checked && <Check size={13} strokeWidth={2.5} />}
+      </span>
+      {children ? <span className="chk-lbl">{children}</span> : null}
+    </label>
+  );
+}
+
+/** Tooltip próprio (substitui o atributo title= nativo). */
+export function Tooltip({ label, children, align = "center" }: { label: string; children: React.ReactNode; align?: "center" | "right" | "left" }) {
+  const id = useId();
+  return (
+    <span className={`tip-wrap tip-${align}`}>
+      {children}
+      <span id={id} role="tooltip" className="tip-bubble">{label}</span>
+    </span>
+  );
+}
 
 export type SelectOption = { value: string; label: string; icon?: React.ReactNode };
 
@@ -68,7 +100,7 @@ export function Select({ id, name, value, defaultValue, onChange, options, ariaL
     const onDoc = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
     document.addEventListener("mousedown", onDoc);
     return () => document.removeEventListener("mousedown", onDoc);
-  }, [open ]);
+  }, [open]);
   useEffect(() => { if (open) listRef.current?.querySelector<HTMLElement>("[data-active='true']")?.scrollIntoView({ block: "nearest" }); }, [open, active]);
   const pick = (v: string) => { setInner(v); onChange?.(v); setOpen(false); wrap.current?.querySelector<HTMLButtonElement>("button")?.focus(); };
   const openList = () => { setActive(Math.max(0, options.findIndex((o) => o.value === current))); setOpen(true); };
@@ -86,7 +118,7 @@ export function Select({ id, name, value, defaultValue, onChange, options, ariaL
           else if (open && e.key === "End") { e.preventDefault(); setActive(options.length - 1); }
         }}>
         <span className={`sel-main${selected ? "" : " sel-placeholder"}`}>{selected?.icon}{selected?.label ?? placeholder ?? ""}</span>
-        <MorphIcon icon={open ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} size={16} strokeWidth={2} reducedMotion="user" aria-hidden="true" className="sel-chev" />
+        <ChevronDown aria-hidden="true" className={`sel-chev${open ? " open" : ""}`} />
       </button>
       {open && (
         <div ref={listRef} role="listbox" aria-label={ariaLabel} className="sel-pop">
@@ -123,7 +155,7 @@ export function DateField({ id, value, onChange, locale, required, ariaLabel }: 
     const onDoc = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
     document.addEventListener("mousedown", onDoc);
     return () => document.removeEventListener("mousedown", onDoc);
-  }, [open ]);
+  }, [open]);
   const first = new Date(view.y, view.m, 1).getDay();
   const days = new Date(view.y, view.m + 1, 0).getDate();
   const label = parsed ? (en ? `${parsed[1]}/${parsed[2]}/${parsed[0]}` : `${String(parsed[2]).padStart(2, "0")}/${String(parsed[1]).padStart(2, "0")}/${parsed[0]}`) : (en ? "Pick a date" : "Escolher data");

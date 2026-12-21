@@ -1,15 +1,16 @@
-/** Símbolo do Edrin: "E" de três linhas de texto sobre o filete vermelho de revisão. Espelha design/logo/mark.svg (tone "ink") e mark-paper.svg (tone "paper", para fundo escuro). */
-export function Mark({ size = 30, tone = "ink" }: { size?: number; tone?: "ink" | "paper" }) {
-  const paper = tone === "paper";
-  const tile = "#1A1D21";
-  const letter = "#FFFFFF";
-  const rule = "#C0453B";
+import { FileSignature } from "lucide-react";
+
+/** Selo de marca do Edrin: ícone FileSignature (lucide-react) em quadrado ardósia/cobalto, raio 6px. */
+export function Mark({ size = 28, tone = "ink" }: { size?: number; tone?: "ink" | "paper" }) {
+  const onField = tone === "paper";
+  const iconSize = Math.max(14, Math.round(size * 0.6));
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <rect x="4" y="4" width="56" height="56" rx="6" fill={tile} />
-      <path d="M19 16h26M19 29h18M19 42h26" fill="none" stroke={letter} strokeWidth="6" />
-      <path d="M22 13v32" fill="none" stroke={letter} strokeWidth="6" />
-      <path d="M19 53.5h26" fill="none" stroke={rule} strokeWidth="3.5" />
-    </svg>
+    <span
+      className={`brand-mark${onField ? " on-dark" : ""}`}
+      style={{ width: size, height: size }}
+      aria-hidden="true"
+    >
+      <FileSignature size={iconSize} strokeWidth={2} />
+    </span>
   );
 }

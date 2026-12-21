@@ -6,7 +6,6 @@ import type { Locale } from "@/lib/types";
  */
 export function Flag({ locale }: { locale: Locale }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- SVG local de 20x15, sem otimizador
     <img
       src={locale === "pt-BR" ? "/flags/br.svg" : "/flags/us.svg"}
       alt=""

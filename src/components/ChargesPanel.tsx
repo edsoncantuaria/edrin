@@ -1,13 +1,15 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Ban, Check, Clock, Copy, Download, ExternalLink, FileUp, RefreshCw, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Ban, Check, Clock, Copy, Download, ExternalLink, FileUp, Printer, Receipt, RefreshCw, type LucideIcon } from "lucide-react";
 import { api, ApiError } from "@/lib/client";
-import { errMessage } from "@/lib/i18n";
+import { errMessage, tr } from "@/lib/i18n";
 import { tu } from "@/lib/i18n-ui";
 import { formatMoney } from "@/lib/money";
 import type { ChargeView } from "@/lib/service/charges";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { DateField } from "./Inputs";
+import { Modal } from "./Modal";
 import type { Locale } from "@/lib/types";
 
 /** Cobrança no mesmo sistema da proposta: aberto em revisão, pago em tinta, vencido em vermelho cheio, cancelado hachurado e riscado. */
@@ -17,12 +19,16 @@ export function ChargesPanel({
   charges: initial,
   locale,
   providerReady,
+  meta,
 }: {
   charges: ChargeView[];
   locale: Locale;
   providerReady: boolean;
+  meta?: { proposalNumber: number; proposalTitle: string; clientName: string; issuerName: string };
 }) {
+  const t = tr(locale);
   const u = tu(locale);
+  const en = locale === "en";
   const router = useRouter();
   const [list, setList] = useState(initial);
   const [editing, setEditing] = useState<string | null>(null);
@@ -32,6 +38,8 @@ export function ChargesPanel({
   const [payingId, setPayingId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [canceling, setCanceling] = useState<ChargeView | null>(null);
+  const [receipt, setReceipt] = useState<ChargeView | null>(null);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
@@ -228,8 +236,13 @@ export function ChargesPanel({
                         <RefreshCw aria-hidden="true" />{u.chargeCheckNow}
                       </button>
                     )}
-                    <button type="button" className="btn btn-sm btn-ghost" disabled={busy} onClick={() => setStatus(c, "cancelado")}>{u.chargeCancel}</button>
+                    <button type="button" className="btn btn-sm btn-ghost" disabled={busy} onClick={() => setCanceling(c)}>{u.chargeCancel}</button>
                   </>
+                )}
+                {c.status === "pago" && (
+                  <button type="button" className="btn btn-sm" onClick={() => setReceipt(c)}>
+                    <Receipt aria-hidden="true" />{en ? "Receipt" : "Recibo"}
+                  </button>
                 )}
                 {(c.status === "pago" || c.status === "cancelado") && (
                   <button type="button" className="btn btn-sm btn-ghost" disabled={busy} onClick={() => setStatus(c, "aberto")}>{u.chargeReopen}</button>
@@ -285,6 +298,65 @@ export function ChargesPanel({
           );
         })}
       </ul>
+
+      <ConfirmDialog
+        open={!!canceling}
+        title={u.confirmTitle}
+        message={en ? "Cancel this charge? History will be preserved." : "Cancelar esta cobrança? O histórico permanece registrado."}
+        confirmLabel={u.chargeCancel}
+        cancelLabel={t.cancel}
+        danger
+        busy={!!canceling && busyId === canceling.id}
+        onConfirm={async () => {
+          if (!canceling) return;
+          const target = canceling;
+          setCanceling(null);
+          await setStatus(target, "cancelado");
+        }}
+        onCancel={() => setCanceling(null)}
+      />
+
+      <Modal
+        open={!!receipt}
+        title={en ? "Payment receipt" : "Recibo de pagamento"}
+        closeLabel={t.close}
+        onClose={() => setReceipt(null)}
+      >
+        {receipt && (
+          <div className="stack" style={{ gap: 14 }} data-testid="charge-receipt">
+            <dl className="kv" style={{ gap: "6px 14px" }}>
+              {meta && (
+                <>
+                  <dt>{en ? "Proposal" : "Proposta"}</dt>
+                  <dd>#{meta.proposalNumber} · {meta.proposalTitle}</dd>
+                  <dt>{en ? "Issuer" : "Emissor"}</dt>
+                  <dd>{meta.issuerName}</dd>
+                  <dt>{en ? "Client" : "Cliente"}</dt>
+                  <dd>{meta.clientName}</dd>
+                </>
+              )}
+              <dt>{en ? "Installment" : "Parcela"}</dt>
+              <dd>{u.chargeInstallment(receipt.installmentNo, receipt.installmentTotal)}</dd>
+              <dt>{en ? "Amount paid" : "Valor pago"}</dt>
+              <dd className="num"><b>{formatMoney(receipt.amountCents, locale, receipt.currency)}</b></dd>
+              <dt>{u.chargePaidAt}</dt>
+              <dd className="num">{receipt.paidAt || "—"}</dd>
+              {receipt.bankName && (
+                <>
+                  <dt>{en ? "Bank" : "Banco"}</dt>
+                  <dd>{receipt.bankName}</dd>
+                </>
+              )}
+            </dl>
+            <div className="row no-print">
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => window.print()}>
+                <Printer aria-hidden="true" />{en ? "Print receipt" : "Imprimir recibo"}
+              </button>
+              <button type="button" className="btn btn-sm btn-ghost" onClick={() => setReceipt(null)}>{t.close}</button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </section>
   );
 }

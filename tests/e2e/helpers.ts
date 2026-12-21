@@ -53,11 +53,14 @@ export async function signAsClient(page: Page, name: string, doc = CLIENT_CPF) {
   await page.getByRole("button", { name: "Enviar código por e-mail" }).click();
   await expect(page.getByText(/Código enviado para/)).toBeVisible();
   await page.getByLabel("Código de 6 dígitos").fill(lastSignatureCode());
-  await page.getByRole("checkbox").check();
+  await page.locator("label[for=fcons]").click();
+  await expect(page.getByRole("checkbox")).toBeChecked();
   await page.getByRole("button", { name: "Assinar proposta" }).click();
 }
 
 export async function addClientInEditor(page: Page, name: string, email: string) {
+  const sec = page.locator("#s-cl");
+  if ((await sec.count()) && (await sec.getAttribute("data-open")) !== "true") await sec.locator("button.acc-head").click();
   await page.getByRole("button", { name: "Novo cliente" }).click();
   await page.locator("#nc-name").fill(name);
   await page.locator("#nc-email").fill(email);

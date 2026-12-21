@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Download } from "lucide-react";
+import { Checkbox } from "./Inputs";
 import { buildPdf } from "./PdfPreview";
 import { api, ApiError } from "@/lib/client";
 import { errMessage, tr } from "@/lib/i18n";
@@ -76,13 +77,12 @@ export function PublicActions({ token, locale, canRespond, doc }: { token: strin
               const baseCalc = calculateData(doc.data);
               return (
                 <li key={r.i} style={{ padding: 10, borderRadius: "var(--r-md)", border: "1px solid var(--border)", background: checked ? "var(--muted)" : "transparent" }}>
-                  <label className="row" style={{ justifyContent: "space-between", alignItems: "center", cursor: "pointer", gap: 10 }}>
-                    <span className="row" style={{ gap: 10, alignItems: "center" }}>
-                      <input type="checkbox" checked={checked} onChange={() => toggleOpt(r.i)} />
+                  <div className="row" style={{ justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                    <Checkbox checked={checked} onChange={() => toggleOpt(r.i)}>
                       <span><b>{r.it.name}</b>{r.it.description && <span className="hint"> · {r.it.description}</span>}</span>
-                    </span>
+                    </Checkbox>
                     <b className="num">+ {money(baseCalc.lines[r.i].totalCents)}</b>
-                  </label>
+                  </div>
                 </li>
               );
             })}
@@ -112,7 +112,7 @@ export function PublicActions({ token, locale, canRespond, doc }: { token: strin
               <form className="stack" onSubmit={(e) => { e.preventDefault(); run(() => api(`/api/p/${token}/accept`, "POST", { challengeId: challenge.id, code, consent, selectedOptionals: selectedOpt })); }}>
                 <p className="ok-msg" role="status">{x.sign_sent(challenge.email)}</p>
                 <div className="f"><label htmlFor="fc">{x.sign_code}</label><input id="fc" className="in num" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} required maxLength={6} /></div>
-                <label className="row" style={{ gap: 10, alignItems: "flex-start", flexWrap: "nowrap" }}><input id="fcons" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ marginTop: 4 }} /><span>{x.sign_consent}</span></label>
+                <Checkbox id="fcons" checked={consent} onChange={setConsent} alignTop>{x.sign_consent}</Checkbox>
                 <div className="row">
                   <button className="btn btn-primary" disabled={busy || code.length !== 6 || !consent}>{x.sign_confirm}</button>
                   <button type="button" className="btn btn-ghost" onClick={() => { setChallenge(null); setCode(""); setConsent(false); }}>{x.sign_resend}</button>
