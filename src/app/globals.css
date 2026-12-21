@@ -157,82 +157,56 @@ textarea.in { min-height: 68px; resize: vertical; line-height: 1.45; }
 .pill-c-vencido { background: color-mix(in srgb, var(--destructive) 12%, transparent); border-color: var(--destructive); color: var(--destructive); }
 .pill-c-cancelado { border-style: dashed; border-color: var(--input); color: var(--muted-foreground); }
 
-/* casca do app: faixa superior fina em ardósia (52px) + área de trabalho em papel frio */
+/* casca do app: cabeçalho em papel com destinos como abas de pasta de proposta.
+   Auditoria navbar lote B (21/12/2026): a faixa escura convergia com a topbar do Bivon;
+   a navegação vira a pasta do domínio — aba ativa funde com a folha de trabalho. */
 .shell { display: flex; flex-direction: column; min-height: 100dvh; }
-.topbar { position: sticky; top: 0; z-index: 40; height: 52px; border-bottom: 1px solid var(--field-border); }
-.topbar-in { max-width: 1440px; margin: 0 auto; height: 100%; padding: 0 clamp(14px, 2vw, 28px); display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-.topbar-left { display: flex; align-items: center; gap: 20px; min-width: 0; }
-.topbar-brand { color: var(--field-foreground); flex: none; }
-.tnav { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.topbar { position: sticky; top: 0; z-index: 40; background: var(--muted); border-bottom: 1px solid var(--border); }
+.topbar-in { max-width: 1440px; margin: 0 auto; min-height: 60px; padding: 8px clamp(14px, 2vw, 28px) 0; display: flex; align-items: stretch; justify-content: space-between; gap: 14px; }
+.topbar-left { display: flex; align-items: stretch; gap: 22px; min-width: 0; }
+.topbar-brand { color: var(--foreground); flex: none; align-self: center; padding-bottom: 8px; }
+.tnav { display: flex; align-items: flex-end; gap: 3px; min-width: 0; }
 .tnav-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  height: 52px;
-  padding: 0 10px;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--field-muted);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color 120ms ease;
+  position: relative; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px;
+  border: 1px solid var(--border); border-bottom: 0; border-radius: 8px 8px 0 0;
+  background: color-mix(in srgb, var(--muted) 55%, var(--background));
+  font-size: 13.5px; font-weight: 500; color: var(--muted-foreground); text-decoration: none; white-space: nowrap;
+  transition: color 120ms ease, background-color 120ms ease;
 }
-.tnav-link:hover { color: var(--field-foreground); }
-.tnav-link[aria-current="page"] { color: var(--field-foreground); font-weight: 600; }
-.tnav-link[aria-current="page"]::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px; background: var(--field-accent); }
-.topbar-right { display: flex; align-items: center; gap: 6px; flex: none; }
+.tnav-link:hover { color: var(--foreground); background: var(--card); }
+.tnav-link[aria-current="page"] {
+  color: var(--foreground); font-weight: 600; background: var(--background);
+  box-shadow: inset 0 3px 0 var(--primary), 0 1px 0 var(--background);
+}
+.topbar-right { display: flex; align-items: center; gap: 6px; flex: none; padding-bottom: 8px; }
 .quick-tools { display: flex; align-items: center; gap: 6px; }
 .topbar-search {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: var(--r-md);
-  border: 1px solid var(--field-border);
-  background: color-mix(in srgb, var(--field-foreground) 7%, var(--field));
-  color: var(--field-muted);
-  font-size: 13px;
-  cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px;
+  border-radius: var(--r-md); border: 1px solid var(--border); background: var(--card);
+  color: var(--muted-foreground); font-size: 13px; cursor: pointer;
 }
-.topbar-search:hover { color: var(--field-foreground); border-color: color-mix(in srgb, var(--field-foreground) 24%, var(--field-border)); }
-.topbar-kbd::after { content: "Ctrl+K"; font-size: 11px; font-family: inherit; color: var(--field-muted); }
+.topbar-search:hover { color: var(--foreground); border-color: var(--input); }
+.topbar-kbd::after { content: "Ctrl+K"; font-size: 11px; font-family: inherit; color: var(--muted-foreground); }
 .topbar-icon-btn {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--r-md);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--field-muted);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
+  position: relative; width: 34px; height: 34px; border-radius: var(--r-md);
+  border: 1px solid transparent; background: transparent; color: var(--muted-foreground);
+  display: grid; place-items: center; cursor: pointer;
 }
-.topbar-icon-btn:hover { color: var(--field-foreground); background: color-mix(in srgb, var(--field-foreground) 9%, transparent); }
+.topbar-icon-btn:hover { color: var(--foreground); background: var(--card); }
 .notif-wrap { position: relative; }
-.notif-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--field-accent); }
+.notif-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
 .notif-pop { position: absolute; right: 0; top: calc(100% + 8px); width: 320px; max-height: 400px; overflow-y: auto; z-index: 60; box-shadow: var(--shadow-float); gap: 10px; padding: 14px; color: var(--foreground); background: var(--card); border-color: var(--border); }
 .notif-item { padding: 10px; border-radius: var(--r-md); border: 1px solid var(--border); background: transparent; }
 .notif-item.unread { background: var(--muted); }
 .topbar-acct {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 9px;
-  border-radius: var(--r-md);
-  border: 1px solid var(--field-border);
-  background: color-mix(in srgb, var(--field-foreground) 6%, var(--field));
-  color: var(--field-foreground);
-  font-size: 13px;
-  font-weight: 500;
-  text-decoration: none;
-  max-width: 170px;
+  display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 9px;
+  border-radius: var(--r-md); border: 1px solid var(--border); background: var(--card);
+  color: var(--foreground); font-size: 13px; font-weight: 500; text-decoration: none; max-width: 170px;
 }
-.topbar-acct:hover, .topbar-acct[aria-current="page"] { border-color: var(--field-accent); }
+.topbar-acct:hover, .topbar-acct[aria-current="page"] { border-color: var(--primary); }
 .topbar-logo { width: 18px; height: 18px; border-radius: 3px; object-fit: contain; flex: none; }
 .topbar-ws { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .tnav-link { transition: none; } }
 .cmd-backdrop { position: fixed; inset: 0; z-index: 90; background: rgba(15, 23, 34, 0.55); display: grid; place-items: start center; padding: 12vh 16px 16px; }
 .cmd-box { width: 100%; max-width: 520px; padding: 14px; gap: 10px; box-shadow: var(--shadow-float); background: var(--card); color: var(--foreground); }
 .cmd-list { list-style: none; margin: 0; padding: 0; gap: 3px; max-height: 320px; overflow-y: auto; }

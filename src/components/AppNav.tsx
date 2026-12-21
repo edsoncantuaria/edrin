@@ -26,11 +26,11 @@ export function AppNav({ locale, workspace, logo, unread = 0 }: { locale: Locale
 
   return (
     <>
-      <header className="topbar on-field">
+      <header className="topbar on-paper">
         <div className="topbar-in">
           <div className="topbar-left">
             <Link href="/hoje" className="brand topbar-brand">
-              <Mark size={26} tone="paper" />
+              <Mark size={26} />
               <span>{t.appName}</span>
             </Link>
             <nav className="tnav" aria-label={workspace}>
