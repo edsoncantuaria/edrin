@@ -1,3 +1,4 @@
+import { Acc } from "@/components/Acc";
 import { Mark } from "@/components/Logo";
 import { getDb } from "@/lib/db";
 import { clientIp } from "@/lib/http";
@@ -49,7 +50,9 @@ export default async function Verify({ params }: { params: Promise<{ code: strin
             </ul>
           </section>
           <p className="hint">{x.ver_scope}</p>
-          <details><summary>{x.ver_key}</summary><pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 12 }}>{r.publicKeyPem}</pre></details>
+          <Acc id="ver-key" title={x.ver_key}>
+            <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 12, margin: 0 }}>{r.publicKeyPem}</pre>
+          </Acc>
         </>
       )}
     </main>

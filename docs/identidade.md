@@ -1,3 +1,8 @@
+# Identidade — renovação 17/42 (21/12/2026)
+
+Mesa de fechamento: ardósia azulada profunda `#182230` na faixa superior e na landing, papel frio acinzentado `#EEF1F5` no trabalho, folha A4 branca central, cobalto contido `#1D4ED8` em ação primária/foco/aceite (verde só pago/aceito, âmbar só vencimento próximo, vermelho só erro/vencido). DM Sans Variable (@fontsource-variable, peso máximo 600, números tabulares), raio 4–6px, sem sombra decorativa. Navegação em faixa superior fina com destinos em texto sem contadores + busca; editor em seções + folha A4 + inspetor colapsável com estado lembrado; barra inferior no celular. Ícone próprio a partir de FileSignature (lucide-react) em quadrado ardósia/cobalto. Landing com prova interativa de interface real (montar folha, link, aceite, cobranças, cálculo real) e capturas reais do sistema; nenhuma ilustração inventada. Animação-assinatura: régua de fechamento desliza e selo de aceite assenta na folha, só transform/opacity, desligada em prefers-reduced-motion. O texto histórico abaixo descreve a identidade anterior (tinta editorial/creme/vermelho de revisão/Hanken), substituída nesta renovação.
+
+---
 # Identidade: Edrin (rebrand do Brio, 2026-12)
 
 > **Esta seção vale hoje.** O restante do arquivo (nome Brio, logo do "b", amarelo-sinal, raios 6/12/16/24/32/40) é o registro da identidade anterior e fica como histórico. Fonte dos tokens: `design/tokens.json`.

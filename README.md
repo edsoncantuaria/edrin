@@ -154,7 +154,7 @@ Issues and small fixes are welcome. For a large change, open an issue first.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Hanken Grotesk is under the SIL OFL (`public/fonts/OFL-HankenGrotesk.txt`).
+MIT. See [LICENSE](LICENSE). DM Sans is under the SIL OFL (via @fontsource-variable/dm-sans).
 
 ## Privacy
 

@@ -23,11 +23,11 @@ test("16. clean UX: Hoje como caixa de decisões, faixa de exceções clicável 
   await expect(page.getByRole("heading", { name: "Caixa de decisões do dia" })).toBeVisible();
 
   // Atividade recente começa recolhida e abre sob demanda
-  const feed = page.locator("details#atividade");
+  const feed = page.locator("section#atividade");
   await expect(feed).toBeVisible();
-  await expect(feed).not.toHaveAttribute("open", "");
-  await feed.locator("summary").click();
-  await expect(feed).toHaveAttribute("open", "");
+  await expect(feed).toHaveAttribute("data-open", "false");
+  await feed.locator("button.acc-head").click();
+  await expect(feed).toHaveAttribute("data-open", "true");
 
   // Faixa única de exceções clicáveis filtra /propostas
   const strip = page.locator("nav.exc-strip");
@@ -118,16 +118,16 @@ test("19. clean UX: editor com uma seção aberta por vez e menu de envio", asyn
   await waitSaved(page);
 
   // Uma seção aberta por vez: abrir Valores fecha a anterior
-  await expect.poll(async () => page.locator("details.acc[open]").count()).toBe(1);
-  await page.locator("details#s-it > summary").click();
-  await expect(page.locator("details#s-it")).toHaveAttribute("open", "");
-  await expect.poll(async () => page.locator("details.acc[open]").count()).toBe(1);
+  await expect.poll(async () => page.locator("section.acc[data-open='true']").count()).toBe(1);
+  await page.locator("section#s-it > button.acc-head").click();
+  await expect(page.locator("section#s-it")).toHaveAttribute("data-open", "true");
+  await expect.poll(async () => page.locator("section.acc[data-open='true']").count()).toBe(1);
 
   // Depois de enviar, Link abre sozinho; o menu ... navega para Versões
   await sendAndGetLink(page);
-  await expect(page.locator("details#s-link")).toHaveAttribute("open", "");
+  await expect(page.locator("section#s-link")).toHaveAttribute("data-open", "true");
   await page.locator(".page-head").getByRole("button", { name: "Mais ações" }).click();
   await page.getByRole("menuitem", { name: "Versões" }).click();
-  await expect(page.locator("details#s-ver")).toHaveAttribute("open", "");
-  await expect.poll(async () => page.locator("details.acc[open]").count()).toBe(1);
+  await expect(page.locator("section#s-ver")).toHaveAttribute("data-open", "true");
+  await expect.poll(async () => page.locator("section.acc[data-open='true']").count()).toBe(1);
 });

@@ -245,7 +245,7 @@ async function captureLocale(browser, { email, pass, draftId, pubToken, outDir }
   await s2.page.waitForFunction(() => document.querySelectorAll("[data-testid=pdf-pages] canvas").length > 0, null, { timeout: 40000 });
   await s2.page.evaluate(() => document.querySelectorAll("[data-testid=pdf-pages] canvas")[1]?.scrollIntoView({ block: "start" }));
   await s2.page.waitForTimeout(400);
-  await jpg(s2.page, "editor", { clip: { x: 252, y: 0, width: 1028, height: 700 } });
+  await jpg(s2.page, "editor", { clip: { x: 0, y: 52, width: 1280, height: 708 } });
   await s2.ctx.close();
 
   const ctxM = await browser.newContext({

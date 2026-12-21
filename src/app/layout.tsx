@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/dm-sans";
 import "./globals.css";
 import { getLocale, getTheme } from "@/lib/locale";
 import { tr } from "@/lib/i18n";
@@ -19,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#FFFFFF",
+  themeColor: "#182230",
   width: "device-width",
   initialScale: 1,
 };
@@ -30,9 +31,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const t = tr(locale);
   return (
     <html lang={locale} data-theme={theme === "auto" ? undefined : theme}>
-      <head>
-        <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-      </head>
       <body>
         <a className="skip" href="#main">{t.skip}</a>
         {children}

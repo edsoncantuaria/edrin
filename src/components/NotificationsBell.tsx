@@ -1,7 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bell, Check } from "lucide-react";
+import { Tooltip } from "./Inputs";
 import { api } from "@/lib/client";
 import { dateFmt } from "@/lib/i18n";
 import { tu } from "@/lib/i18n-ui";
@@ -14,6 +15,16 @@ export function NotificationsBell({ locale, initialUnread }: { locale: Locale; i
   const [unread, setUnread] = useState(initialUnread);
   const [items, setItems] = useState<NotificationItem[] | null>(null);
   const [loading, setLoading] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("mousedown", onDoc); document.removeEventListener("keydown", onKey); };
+  }, [open]);
 
   async function toggle() {
     const next = !open;
@@ -43,35 +54,21 @@ export function NotificationsBell({ locale, initialUnread }: { locale: Locale; i
   }
 
   return (
-    <div style={{ position: "relative" }}>
-      <button
-        type="button"
-        className="nav"
-        onClick={toggle}
-        aria-expanded={open}
-        aria-label={unread > 0 ? `${u.notifTitle} (${u.notifUnread(unread)})` : u.notifTitle}
-        style={{ width: "100%", justifyContent: "space-between", background: "transparent", border: 0, cursor: "pointer" }}
-      >
-        <span className="row" style={{ gap: 10 }}>
-          <Bell aria-hidden="true" />
-          <span>{u.notifTitle}</span>
-        </span>
-        {unread > 0 && (
-          <span className="num" style={{ background: "var(--primary)", color: "var(--primary-foreground)", fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: "var(--r-sm)" }}>
-            {unread > 99 ? "99+" : unread}
-          </span>
-        )}
-      </button>
-      {open && (
-        <div
-          className="card stack"
-          role="region"
-          aria-label={u.notifTitle}
-          style={{
-            position: "absolute", left: 0, bottom: 48, width: 300, maxHeight: 380, overflowY: "auto",
-            zIndex: 40, boxShadow: "var(--shadow-float)", gap: 10, padding: 14,
-          }}
+    <div ref={wrap} className="notif-wrap">
+      <Tooltip label={u.notifTitle} align="right">
+        <button
+          type="button"
+          className="topbar-icon-btn"
+          onClick={toggle}
+          aria-expanded={open}
+          aria-label={unread > 0 ? `${u.notifTitle} (${u.notifUnread(unread)})` : u.notifTitle}
         >
+          <Bell aria-hidden="true" size={16} />
+          {unread > 0 && <span className="notif-dot" aria-hidden="true" />}
+        </button>
+      </Tooltip>
+      {open && (
+        <div className="card stack notif-pop" role="region" aria-label={u.notifTitle}>
           <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
             <b style={{ fontSize: 14 }}>{u.notifTitle}</b>
             {unread > 0 && (
@@ -85,11 +82,11 @@ export function NotificationsBell({ locale, initialUnread }: { locale: Locale; i
           ) : !items || items.length === 0 ? (
             <p className="hint" style={{ margin: 0 }}>{u.notifEmpty}</p>
           ) : (
-            <ul className="stack" style={{ listStyle: "none", margin: 0, padding: 0, gap: 8 }}>
+            <ul className="stack" style={{ listStyle: "none", margin: 0, padding: 0, gap: 6 }}>
               {items.map((n) => {
                 const content = (
                   <div className="stack" style={{ gap: 2 }}>
-                    <span style={{ fontWeight: n.readAt ? 500 : 700, fontSize: 13 }}>{n.title}</span>
+                    <span style={{ fontWeight: n.readAt ? 500 : 600, fontSize: 13 }}>{n.title}</span>
                     {n.body && <span className="hint" style={{ fontSize: 12 }}>{n.body}</span>}
                     <span className="hint num" style={{ fontSize: 11 }}>{dateFmt(locale, n.createdAt, true)}</span>
                   </div>
@@ -97,11 +94,7 @@ export function NotificationsBell({ locale, initialUnread }: { locale: Locale; i
                 return (
                   <li
                     key={n.id}
-                    style={{
-                      padding: 10, borderRadius: "var(--r-md)",
-                      background: n.readAt ? "transparent" : "var(--muted)",
-                      border: "1px solid var(--border)",
-                    }}
+                    className={`notif-item${n.readAt ? "" : " unread"}`}
                   >
                     {n.proposalId ? (
                       <Link

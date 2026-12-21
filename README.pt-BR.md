@@ -150,7 +150,7 @@ Issues e correções pequenas são bem-vindas. Para mudança grande, abra uma is
 
 ## Licença
 
-MIT. Veja [LICENSE](LICENSE). A fonte Hanken Grotesk usa a SIL OFL (`public/fonts/OFL-HankenGrotesk.txt`).
+MIT. Veja [LICENSE](LICENSE). A fonte DM Sans usa a SIL OFL (via @fontsource-variable/dm-sans).
 
 ## Privacidade
 

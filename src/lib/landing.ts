@@ -1,76 +1,195 @@
 import type { Locale } from "./types";
 
 type Copy = {
-  kicker: string; marks: { k: string; v: string }[];
-  title: string; lead: string; cta: string; ctaSecondary: string; ctaDemo: string; note: string; open: string;
-  how: string; steps: { h: string; p: string; img: string; alt: string; w: number; h2: number }[];
-  forTitle: string; forP: string[];
-  notTitle: string; notItems: string[];
-  faqTitle: string; faq: { q: string; a: string }[];
-  finalTitle: string; finalP: string; made: string; imgNote: string;
+  kicker: string;
+  title: string;
+  lead: string;
+  cta: string;
+  ctaSecondary: string;
+  ctaDemo: string;
+  note: string;
+  open: string;
+  how: string;
+  steps: { h: string; p: string; img: string; alt: string; w: number; h2: number }[];
+  forTitle: string;
+  forP: string[];
+  notTitle: string;
+  notItems: string[];
+  faqTitle: string;
+  faq: { q: string; a: string }[];
+  finalTitle: string;
+  finalP: string;
+  made: string;
+  imgNote: string;
 };
 
 export const landing: Record<Locale, Copy> = {
   "pt-BR": {
-    kicker: "Propostas comerciais em PDF",
-    marks: [
-      { k: "Versão", v: "A versão enviada trava. Mudar algo abre a versão 2." },
-      { k: "Link", v: "O cliente lê, comenta e aceita sem criar conta." },
-      { k: "Aceite", v: "Guarda nome, data, hora e a identificação do documento." },
-    ],
-    title: "Proposta [[bem feita]], do envio ao aceite.",
-    lead: "Você escreve. O Edrin calcula, gera o PDF, manda o link, avisa quando abriram e lembra de cobrar resposta.",
-    cta: "Criar primeira proposta", ctaSecondary: "Ver como funciona", ctaDemo: "Gerar PDF sem conta", note: "Sem cartão. Seus dados saem quando você quiser.", open: "Abrir o Edrin",
+    kicker: "Propostas comerciais em PDF A4",
+    title: "Proposta A4, link do cliente e cobrança no mesmo fluxo.",
+    lead: "Monte a proposta a partir de modelos e catálogo, acompanhe aberturas, registre o aceite com assinatura eletrônica e transforme parcelas em boletos.",
+    cta: "Criar primeira proposta",
+    ctaSecondary: "Ver como funciona",
+    ctaDemo: "Gerar PDF sem conta",
+    note: "Sem cartão. Exportação em JSON, CSV e backup SQLite disponíveis a qualquer hora.",
+    open: "Abrir o Edrin",
     how: "Como funciona",
     steps: [
-      { h: "Escreve.", p: "Parta de um modelo, escolha o cliente, puxe itens do catálogo. Desconto, imposto e parcelas se calculam sozinhos, e o PDF ao lado é o mesmo que o cliente recebe, em português ou inglês.", img: "/landing/editor.jpg", alt: "Editor do Edrin: formulário de itens à esquerda e a prévia do PDF A4 à direita", w: 1028, h2: 700 },
-      { h: "Envia.", p: "Copie o link e mande por WhatsApp ou e-mail. A versão enviada trava: mudar algo abre a versão 2, e o link antigo avisa o cliente.", img: "/landing/link.jpg", alt: "Página da proposta no celular, com total, itens e o botão de aceitar", w: 780, h2: 1560 },
-      { h: "Acompanha.", p: "A tela Hoje mostra quanto espera resposta e o que pede atenção: vista há dias sem resposta, vence amanhã. Cada item já traz a mensagem sugerida para copiar.", img: "/landing/hoje.jpg", alt: "Tela Hoje com o valor esperando resposta e a lista de propostas que pedem atenção", w: 1000, h2: 640 },
-      { h: "Fecha.", p: "O cliente lê, comenta e aceita no próprio link, sem criar conta. O aceite guarda nome, data, hora e a identificação do documento, e o PDF aceito leva essa marca.", img: "/landing/propostas.jpg", alt: "Lista de propostas com status: rascunho, enviada, vista, aceita, recusada e expirada", w: 1000, h2: 640 },
+      {
+        h: "Escreve.",
+        p: "Parta de um modelo, escolha o cliente e puxe itens do catálogo. Desconto, imposto e parcelas se calculam automaticamente, com prévia fiel do PDF A4 em português ou inglês.",
+        img: "/landing/editor.jpg",
+        alt: "Editor do Edrin com folha de proposta e prévia A4",
+        w: 1028,
+        h2: 700,
+      },
+      {
+        h: "Envia.",
+        p: "Compartilhe o link público por WhatsApp ou e-mail. A versão enviada trava: editar abre a versão 2 e o link anterior avisa o cliente.",
+        img: "/landing/link.jpg",
+        alt: "Página da proposta no celular com total, itens e botão de aceite",
+        w: 780,
+        h2: 1560,
+      },
+      {
+        h: "Acompanha.",
+        p: "A tela Hoje concentra valores aguardando resposta e pendências acionáveis: proposta vista sem retorno, validade próxima ou parcela vencida.",
+        img: "/landing/hoje.jpg",
+        alt: "Tela Hoje com valores aguardando resposta e decisões do dia",
+        w: 1000,
+        h2: 640,
+      },
+      {
+        h: "Fecha.",
+        p: "O cliente lê, comenta e aceita no próprio link sem criar conta. O aceite registra nome, documento, data, hora e selo verificável, gerando as cobranças das parcelas.",
+        img: "/landing/propostas.jpg",
+        alt: "Lista de propostas filtrada por status",
+        w: 1000,
+        h2: 640,
+      },
     ],
     forTitle: "Para quem cobra por projeto",
-    forP: ["Designer, desenvolvedora, fotógrafo, redator, consultor: quem fecha de 2 a 6 projetos por mês e hoje monta a proposta em um documento solto, exporta o PDF e fica sem saber se abriram.", "O Edrin guarda o histórico de cada proposta, lembra o que vence e deixa o preço de cada item num só lugar."],
-    notTitle: "O que o Edrin não faz, de propósito",
-    notItems: ["Assinatura com certificado digital (ICP-Brasil). A assinatura é eletrônica avançada (com anexo opcional de PDF assinado no gov.br).", "Pix, cartão de crédito ou emissão de nota fiscal (cobrança por boleto das parcelas está incluída).", "Disparo de e-mail em massa.", "IA obrigatória: o rascunho por IA é opcional e o sistema funciona inteiro sem ela."],
+    forP: [
+      "Profissionais de design, desenvolvimento, fotografia, redação e consultoria que fecham projetos recorrentes e precisam sair de documentos soltos sem rastreio.",
+      "O histórico de versões, os preços do catálogo, o aceite registrado e as parcelas em boleto ficam reunidos no mesmo espaço.",
+    ],
+    notTitle: "Fora de escopo de propósito",
+    notItems: [
+      "Emissão direta de certificado ICP-Brasil (assinatura eletrônica avançada incluída, com anexo opcional de PDF assinado no gov.br).",
+      "Pix, cartão de crédito ou emissão de nota fiscal (cobrança por boleto das parcelas está incluída).",
+      "Disparo de e-mail em massa.",
+      "IA obrigatória: o rascunho por IA é opcional e desligado por padrão.",
+    ],
     faqTitle: "Perguntas",
     faq: [
-      { q: "O cliente precisa criar conta?", a: "Não. Ele abre o link, lê, comenta, aceita ou recusa. O link tem validade e você pode revogá-lo." },
-      { q: "A assinatura tem validade jurídica?", a: "O cliente assina com nome, CPF ou CNPJ e um código enviado ao e-mail dele; o sistema guarda data, hora, IP e a impressão digital (hash) do documento, com selo verificável. É assinatura eletrônica avançada (Lei 14.063/2020) e vale entre as partes que concordam com esse método, como diz a cláusula da proposta. Não usa certificado ICP-Brasil: onde a lei ou o contrato exigir, use um. Revise as cláusulas com um advogado." },
-      { q: "Dá para tirar os dados daqui?", a: "Sim. Exporta tudo em JSON, as propostas em CSV, baixa o banco e apaga a conta quando quiser." },
-      { q: "Funciona no celular?", a: "Sim, e instala como aplicativo. Conferir status e responder um cliente é pensado para o celular; escrever a proposta rende mais no notebook." },
-      { q: "Tem plano pago?", a: "Esta versão é de uso próprio e de demonstração: não há cobrança nem planos." },
+      {
+        q: "O cliente precisa criar conta?",
+        a: "Não. O link abre direto para leitura, comentários, aceite ou recusa, com validade configurável e opção de revogação.",
+      },
+      {
+        q: "A assinatura tem validade jurídica?",
+        a: "O cliente assina com nome, CPF ou CNPJ e código enviado ao e-mail; o sistema registra data, hora, IP e hash SHA-256 do documento com selo Ed25519 verificável. Trata-se de assinatura eletrônica avançada (Lei 14.063/2020) válida entre partes que concordam com o método na cláusula da proposta. Quando a lei exigir certificado ICP-Brasil, é possível anexar o PDF assinado no gov.br.",
+      },
+      {
+        q: "É possível exportar os dados?",
+        a: "Sim. Há exportação completa em JSON, propostas em CSV, backup consistente do banco SQLite e exclusão definitiva da conta.",
+      },
+      {
+        q: "Funciona no celular?",
+        a: "Sim, com instalação como aplicativo. Conferir pendências, enviar lembretes e acompanhar cobranças funcionam em tela pequena; a edição completa rende melhor em tela larga.",
+      },
+      {
+        q: "Existe cobrança ou plano pago?",
+        a: "Esta versão é de uso próprio e demonstração, sem planos pagos nem cobrança recorrente.",
+      },
     ],
-    finalTitle: "Sua próxima proposta, pronta em minutos.", finalP: "Crie a conta, escolha o modelo Projeto de site e envie o primeiro link.", made: "Feito por Edson Cantuaria", imgNote: "Capturas do próprio Edrin, com dados de exemplo.",
+    finalTitle: "Próxima proposta pronta em minutos.",
+    finalP: "Crie a conta, escolha o modelo Projeto de site e envie o primeiro link com prévia A4.",
+    made: "Edson Cantuaria",
+    imgNote: "Capturas reais do Edrin com dados fictícios de exemplo.",
   },
   en: {
-    kicker: "Commercial proposals in PDF",
-    marks: [
-      { k: "Version", v: "A sent version locks. Changing anything opens version 2." },
-      { k: "Link", v: "The client reads, comments and accepts with no account." },
-      { k: "Acceptance", v: "Stores name, date, time and the document fingerprint." },
-    ],
-    title: "Proposals [[done right]], from send to signed off.",
-    lead: "You write. Edrin does the math, builds the PDF, sends the link, tells you when it was opened and nudges you to follow up.",
-    cta: "Create first proposal", ctaSecondary: "See how it works", ctaDemo: "Generate a PDF, no account", note: "No card. Your data leaves whenever you want.", open: "Open Edrin",
+    kicker: "Commercial proposals in A4 PDF",
+    title: "A4 proposal, client link and installment billing in one flow.",
+    lead: "Build proposals from templates and catalog items, track opens, record advanced electronic acceptance and turn installments into charges.",
+    cta: "Create first proposal",
+    ctaSecondary: "See how it works",
+    ctaDemo: "Generate PDF, no account",
+    note: "No card required. JSON, CSV export and SQLite backup available at any time.",
+    open: "Open Edrin",
     how: "How it works",
     steps: [
-      { h: "Write.", p: "Start from a template, pick the client, pull items from the catalog. Discount, tax and installments are calculated for you, and the PDF beside the form is the one your client gets, in English or Portuguese.", img: "/landing/en/editor.jpg", alt: "Edrin editor: item form on the left and the A4 PDF preview in English and USD on the right", w: 1028, h2: 700 },
-      { h: "Send.", p: "Copy the link and send it by WhatsApp or email. The sent version locks: changing anything opens version 2, and the old link tells the client.", img: "/landing/en/link.jpg", alt: "Proposal page on a phone in English and USD, with total, items and the accept button", w: 780, h2: 1560 },
-      { h: "Follow.", p: "The Today screen shows how much is waiting for a reply and what needs attention: viewed days ago with no answer, expires tomorrow. Each item comes with a suggested message to copy.", img: "/landing/en/hoje.jpg", alt: "Today screen in English with the USD amount waiting for a reply and proposals needing attention", w: 1000, h2: 640 },
-      { h: "Close.", p: "The client reads, comments and accepts on the link itself, no account. The acceptance stores name, date, time and the document fingerprint, and the accepted PDF carries that mark.", img: "/landing/en/propostas.jpg", alt: "Proposal list in English and USD with statuses: draft, sent, viewed, accepted, declined and expired", w: 1000, h2: 640 },
+      {
+        h: "Write.",
+        p: "Start from a template, pick the client and pull items from the catalog. Discount, tax and installments calculate automatically beside the real A4 PDF preview.",
+        img: "/landing/en/editor.jpg",
+        alt: "Edrin proposal editor with live A4 PDF preview in English",
+        w: 1028,
+        h2: 700,
+      },
+      {
+        h: "Send.",
+        p: "Share the public link via WhatsApp or email. The sent version locks: editing opens version 2 and the old link notifies the client.",
+        img: "/landing/en/link.jpg",
+        alt: "Client proposal page on mobile with total, items and accept action",
+        w: 780,
+        h2: 1560,
+      },
+      {
+        h: "Follow.",
+        p: "The Today screen highlights pending totals and actionable exceptions: viewed without reply, expiring soon or overdue installment.",
+        img: "/landing/en/hoje.jpg",
+        alt: "Today screen with pending proposal totals and actionable items",
+        w: 1000,
+        h2: 640,
+      },
+      {
+        h: "Close.",
+        p: "The client reads, comments and accepts directly on the link without creating an account. Acceptance records name, ID, timestamp and a verifiable seal, creating installment charges.",
+        img: "/landing/en/propostas.jpg",
+        alt: "Proposals list filtered by status in English",
+        w: 1000,
+        h2: 640,
+      },
     ],
-    forTitle: "For people who bill by the project",
-    forP: ["Designers, developers, photographers, writers, consultants: people who close 2 to 6 projects a month and still build proposals in a loose document, export a PDF and never know if it was opened.", "Edrin keeps each proposal's history, reminds you what expires and keeps every item's price in one place."],
-    notTitle: "What Edrin does not do, on purpose",
-    notItems: ["Certificate-based (ICP-Brasil) signatures. The signature is an advanced electronic one (with optional gov.br signed PDF attachment).", "Pix, credit cards or tax invoicing (boleto billing for installments is built in).", "Bulk email sending.", "Mandatory AI: the AI draft is optional and the product works fully without it."],
+    forTitle: "Built for project-based work",
+    forP: [
+      "Designers, developers, photographers, writers and consultants who close recurring projects and want to replace loose files with tracked proposals.",
+      "Version history, catalog pricing, recorded acceptance and installment charges stay together in one workspace.",
+    ],
+    notTitle: "Out of scope by design",
+    notItems: [
+      "Direct ICP-Brasil certificate issuance (advanced electronic signature included, plus optional externally signed PDF attachment).",
+      "Pix, credit cards or tax invoicing (installment boleto billing is built in).",
+      "Bulk email campaigns.",
+      "Mandatory AI: AI draft generation is optional and off by default.",
+    ],
     faqTitle: "Questions",
     faq: [
-      { q: "Does the client need an account?", a: "No. They open the link, read, comment, accept or decline. The link expires and you can revoke it." },
-      { q: "Is the signature legally valid?", a: "The client signs with name, tax ID (CPF or CNPJ) and a code emailed to them; the system stores date, time, IP and the document fingerprint (hash) with a verifiable seal. It is an advanced electronic signature under Brazilian Law 14.063/2020 and holds between parties who agree to the method, as the proposal clause states. It does not use an ICP-Brasil certificate: use one where the law or contract requires it. Have a lawyer review the clauses." },
-      { q: "Is it possible to export the data?", a: "Yes. Export everything as JSON, proposals as CSV, download the database and delete the account whenever you like." },
-      { q: "Does it work on a phone?", a: "Yes, and it installs as an app. Checking status and answering a client is built for the phone; writing the proposal is easier on a laptop." },
-      { q: "Is there a paid plan?", a: "This version is for personal use and demonstration: no billing and no plans." },
+      {
+        q: "Does the client need an account?",
+        a: "No. The link opens directly for reading, commenting, accepting or declining, with configurable expiry and revocation.",
+      },
+      {
+        q: "Is the signature legally valid?",
+        a: "The client signs with full name, tax ID and an emailed 6-digit code; the system stores timestamp, IP and the document SHA-256 hash with a verifiable Ed25519 seal. It is an advanced electronic signature (Brazilian Law 14.063/2020) valid between consenting parties. Where a certificate is required, an externally signed PDF can be attached.",
+      },
+      {
+        q: "Can all data be exported?",
+        a: "Yes. Full JSON export, CSV proposals export, consistent SQLite backup and permanent account deletion are built in.",
+      },
+      {
+        q: "Does it work on mobile?",
+        a: "Yes, and it installs as a PWA. Reviewing exceptions, sending reminders and checking charges work on small screens; full editing is best on a laptop.",
+      },
+      {
+        q: "Are there paid plans?",
+        a: "This release is for personal use and demonstration, with no paid tiers or recurring billing.",
+      },
     ],
-    finalTitle: "Your next proposal, ready in minutes.", finalP: "Create an account, pick the Website project template and send your first link.", made: "Made by Edson Cantuaria", imgNote: "Screenshots of Edrin itself, with sample data.",
+    finalTitle: "Next proposal ready in minutes.",
+    finalP: "Create an account, pick the Website project template and send the first link with an A4 preview.",
+    made: "Edson Cantuaria",
+    imgNote: "Real Edrin screenshots using fictional sample data.",
   },
 };

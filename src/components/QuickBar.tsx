@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Moon, Search, Sun } from "lucide-react";
+import { Tooltip } from "./Inputs";
 import { api } from "@/lib/client";
 import { tr } from "@/lib/i18n";
 import { tu } from "@/lib/i18n-ui";
@@ -112,26 +113,27 @@ export function QuickBar({ locale }: { locale: Locale }) {
 
   return (
     <>
-      <div className="row" style={{ gap: 6, marginBottom: 6 }}>
+      <div className="quick-tools">
         <button
           type="button"
-          className="btn btn-sm"
+          className="topbar-search"
           onClick={() => setOpen(true)}
-          style={{ flex: 1, justifyContent: "space-between", fontWeight: 500, color: "var(--muted-foreground)" }}
+          aria-label={u.quickSearch}
         >
-          <span className="row" style={{ gap: 6 }}><Search aria-hidden="true" style={{ width: 15, height: 15 }} />{u.quickSearch}</span>
-          <kbd aria-hidden="true" style={{ fontSize: 11, color: "var(--muted-foreground)" }}>Ctrl+K</kbd>
+          <Search aria-hidden="true" size={14} />
+          <span className="topbar-search-txt">{u.quickSearch}</span>
+          <span className="topbar-kbd" aria-hidden="true" />
         </button>
-        <button
-          type="button"
-          className="btn btn-sm"
-          onClick={toggleTheme}
-          aria-label={dark ? u.quickThemeLight : u.quickThemeDark}
-          title={dark ? u.quickThemeLight : u.quickThemeDark}
-          style={{ padding: "0 10px" }}
-        >
-          {dark ? <Sun aria-hidden="true" style={{ width: 15, height: 15 }} /> : <Moon aria-hidden="true" style={{ width: 15, height: 15 }} />}
-        </button>
+        <Tooltip label={dark ? u.quickThemeLight : u.quickThemeDark} align="right">
+          <button
+            type="button"
+            className="topbar-icon-btn"
+            onClick={toggleTheme}
+            aria-label={dark ? u.quickThemeLight : u.quickThemeDark}
+          >
+            {dark ? <Sun aria-hidden="true" size={16} /> : <Moon aria-hidden="true" size={16} />}
+          </button>
+        </Tooltip>
       </div>
 
       {open && (
@@ -140,16 +142,9 @@ export function QuickBar({ locale }: { locale: Locale }) {
           aria-modal="true"
           aria-label={u.quickSearch}
           onClick={close}
-          style={{
-            position: "fixed", inset: 0, zIndex: 80, background: "rgba(0,0,0,0.45)",
-            display: "grid", placeItems: "start center", padding: "12vh 16px 16px",
-          }}
+          className="cmd-backdrop"
         >
-          <div
-            className="card stack"
-            onClick={(e) => e.stopPropagation()}
-            style={{ width: "100%", maxWidth: 520, padding: 14, gap: 10, boxShadow: "var(--shadow-float)" }}
-          >
+          <div className="card stack cmd-box" onClick={(e) => e.stopPropagation()}>
             <input
               ref={inputRef}
               className="in"
@@ -166,19 +161,14 @@ export function QuickBar({ locale }: { locale: Locale }) {
             {entries.length === 0 ? (
               <p className="hint" style={{ margin: "6px 4px" }}>{u.quickEmpty}</p>
             ) : (
-              <ul className="stack" style={{ listStyle: "none", margin: 0, padding: 0, gap: 4, maxHeight: 320, overflowY: "auto" }}>
+              <ul className="stack cmd-list">
                 {entries.map((e, i) => (
                   <li key={`${e.href}-${i}`}>
                     <button
                       type="button"
                       onClick={() => go(e.href)}
                       onMouseEnter={() => setIdx(i)}
-                      className="row"
-                      style={{
-                        width: "100%", justifyContent: "space-between", padding: "10px 12px", border: 0,
-                        borderRadius: "var(--r-md)", cursor: "pointer", textAlign: "left",
-                        background: i === idx ? "var(--muted)" : "transparent", color: "var(--foreground)",
-                      }}
+                      className={`cmd-item${i === idx ? " active" : ""}`}
                     >
                       <span style={{ fontWeight: 600 }}>{e.label}</span>
                       {e.sub && <span className="hint" style={{ fontSize: 12 }}>{e.sub}</span>}
