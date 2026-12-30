@@ -33,7 +33,7 @@ export function exportAll(db: Db, ws: string) {
   }));
   return {
     format: FORMAT, formatVersion: 1, exportedAt: nowIso(),
-    workspace: db.prepare("SELECT name, locale, currency, issuer_email FROM workspaces WHERE id=?").get(ws),
+    workspace: db.prepare("SELECT name, COALESCE(interface_locale, locale) AS locale, currency, issuer_email FROM workspaces WHERE id=?").get(ws),
     clients: all(db, "SELECT * FROM clients WHERE workspace_id=?", ws),
     catalog: all(db, "SELECT * FROM catalog_items WHERE workspace_id=?", ws),
     templates: all(db, "SELECT * FROM templates WHERE workspace_id=?", ws),
@@ -77,7 +77,7 @@ export function importAll(db: Db, ws: string, payload: unknown): { clients: numb
         const vid = newId();
         vmap.set(v.id as string, vid);
         const r = v as unknown as VersionRow;
-        db.prepare("INSERT INTO versions (id, proposal_id, version, status, data, total_cents, token, doc_hash, decline_reason, created_at, updated_at, sent_at, expires_at, viewed_at, responded_at) VALUES (?,?,?,?,?,?,NULL,?,?,?,?,?,?,?,?)").run(
+        db.prepare("INSERT INTO versions (id, proposal_id, version, status, data, total_cents, token, doc_hash, decline_reason, created_at, updated_at, sent_at, expires_at, viewed_at, responded_at, render_style) VALUES (?,?,?,?,?,?,NULL,?,?,?,?,?,?,?,?,?)").run(
           vid, pid, r.version, r.status, JSON.stringify(stored), r.total_cents, r.doc_hash, r.decline_reason, r.created_at, r.updated_at, r.sent_at, r.expires_at, r.viewed_at, r.responded_at,
         );
         for (const c of v.comments) db.prepare("INSERT INTO comments (version_id, author, body, created_at) VALUES (?,?,?,?)").run(vid, c.author as string, c.body as string, c.created_at as string);
@@ -172,7 +172,7 @@ export function backupFile(db: Db, ws: string): Buffer {
     const copy = new DatabaseSync(target);
     copy.exec("PRAGMA foreign_keys = ON");
     copy.prepare("DELETE FROM workspaces WHERE id != ?").run(ws);
-    copy.exec("DELETE FROM sessions; DELETE FROM password_resets; UPDATE users SET password_hash='removido'; UPDATE versions SET token=NULL");
+    copy.exec("DELETE FROM sessions; DELETE FROM password_resets; DELETE FROM access_codes; UPDATE users SET password_hash='removido'; UPDATE versions SET token=NULL");
     copy.exec("VACUUM");
     copy.close();
     return readFileSync(target);

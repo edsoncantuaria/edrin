@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BarChart3, Download, Plus } from "lucide-react";
+import { BarChart3, Download, Plus } from "@/components/Icon";
 import { getDb } from "@/lib/db";
 import { requireSession } from "@/lib/http";
 import { tr } from "@/lib/i18n";
@@ -16,14 +16,15 @@ export async function generateMetadata() {
 const PERIODS = [30, 90, 365, 0] as const;
 
 function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
-  return <div className="card stack" style={{ gap: 2 }}><span className="lbl">{label}</span><span className="big num" style={{ fontSize: 20 }}>{value}</span>{hint && <span className="hint">{hint}</span>}</div>;
+  return <div className="card stack" style={{ gap: 2 }}><span className="lbl">{label}</span><span className="big num">{value}</span>{hint && <span className="hint">{hint}</span>}</div>;
 }
 
-export default async function Results({ searchParams }: { searchParams: Promise<{ period?: string; moeda?: string }> }) {
+export default async function Results({ searchParams }: { searchParams: Promise<{ period?: string; moeda?: string; aba?: string }> }) {
   const s = await requireSession();
   const t = tr(s.locale);
   const u = tu(s.locale);
   const sp = await searchParams;
+  const tab = sp.aba === "relatorio" ? "relatorio" : "resumo";
   const raw = Number(sp.period ?? "90");
   const days = (PERIODS as readonly number[]).includes(raw) ? raw : 90;
   const used = sentCurrencies(getDb(), s.workspaceId);
@@ -47,11 +48,15 @@ export default async function Results({ searchParams }: { searchParams: Promise<
       </div>
       <div className="row no-print" style={{ justifyContent: "space-between", gap: 10 }}>
         <div className="tabs" role="group" aria-label={u.repPeriod}>
-          {PERIODS.map((d) => <Link key={d} className="tab" aria-current={days === d ? "true" : undefined} href={`/resultados?period=${d}&moeda=${cur}`}>{label(d)}</Link>)}
+          {PERIODS.map((d) => <Link key={d} className="tab" aria-current={days === d ? "true" : undefined} href={`/resultados?period=${d}&moeda=${cur}&aba=${tab}`}>{label(d)}</Link>)}
         </div>
         <div className="tabs" role="group" aria-label={u.currencyLabel}>
-          {(["BRL", "USD"] as const).map((c) => <Link key={c} className="tab" aria-current={cur === c ? "true" : undefined} href={`/resultados?period=${days}&moeda=${c}`}>{c === "BRL" ? "R$ BRL" : "US$ USD"}</Link>)}
+          {(["BRL", "USD"] as const).map((c) => <Link key={c} className="tab" aria-current={cur === c ? "true" : undefined} href={`/resultados?period=${days}&moeda=${c}&aba=${tab}`}>{c === "BRL" ? "R$ BRL" : "US$ USD"}</Link>)}
         </div>
+      </div>
+
+      <div className="tabs no-print" role="group" aria-label={t.resultsTitle}>
+        {(["resumo", "relatorio"] as const).map((k) => <Link key={k} className="tab" aria-current={tab === k ? "true" : undefined} href={`/resultados?period=${days}&moeda=${cur}&aba=${k}`}>{k === "resumo" ? u.tabSummary : u.tabReport}</Link>)}
       </div>
 
       {r.sent === 0 ? (
@@ -59,10 +64,11 @@ export default async function Results({ searchParams }: { searchParams: Promise<
           <span className="ibox"><BarChart3 aria-hidden="true" /></span>
           <h2>{u.repNoData}</h2>
           <p className="muted" style={{ maxWidth: 420 }}>{t.thenWhat}</p>
-          <Link href="/propostas/nova" className="btn btn-primary"><Plus aria-hidden="true" />{t.createProposal}</Link>
+          <Link href="/propostas/nova" className="btn btn-primary"><Plus aria-hidden="true" />{t.newProposal}</Link>
         </div>
       ) : (
         <>
+          {tab === "resumo" && <>
           <p className="hint">{u.repSample(r.sent)}{!r.enough ? ` · ${u.repTooEarly}` : ""}</p>
           <div className="grid4">
             <Kpi label={u.repWonValue} value={money(r.wonCents)} hint={`${r.accepted} ${u.repAccepted.toLowerCase()}`} />
@@ -77,16 +83,6 @@ export default async function Results({ searchParams }: { searchParams: Promise<
             <Kpi label={u.repSent} value={String(r.sent)} />
           </div>
 
-          {hasCharges && (
-            <section className="stack" aria-labelledby="ch-sum">
-              <h2 id="ch-sum">{u.chargesTitle}</h2>
-              <div className="grid3" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
-                <Kpi label={u.chargesReceived} value={money(cs.paidCents)} hint={`${cs.paidCount} ${u.chargeStatus_pago.toLowerCase()}(s)`} />
-                <Kpi label={u.chargesOpen} value={money(cs.openCents)} hint={`${cs.openCount} ${u.chargeStatus_aberto.toLowerCase()}(s)`} />
-                <Kpi label={u.chargesOverdue} value={money(cs.overdueCents)} hint={`${cs.overdueCount} ${u.chargeStatus_vencido.toLowerCase()}(s)`} />
-              </div>
-            </section>
-          )}
 
           <div className="grid2" style={{ alignItems: "start" }}>
             <section className="card stack" aria-labelledby="fn">
@@ -105,7 +101,20 @@ export default async function Results({ searchParams }: { searchParams: Promise<
               )}
             </section>
           </div>
+          </>}
 
+          {tab === "relatorio" && hasCharges && (
+            <section className="stack" aria-labelledby="ch-sum">
+              <h2 id="ch-sum">{u.chargesTitle}</h2>
+              <div className="grid3" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
+                <Kpi label={u.chargesReceived} value={money(cs.paidCents)} hint={`${cs.paidCount} ${u.chargeStatus_pago.toLowerCase()}(s)`} />
+                <Kpi label={u.chargesOpen} value={money(cs.openCents)} hint={`${cs.openCount} ${u.chargeStatus_aberto.toLowerCase()}(s)`} />
+                <Kpi label={u.chargesOverdue} value={money(cs.overdueCents)} hint={`${cs.overdueCount} ${u.chargeStatus_vencido.toLowerCase()}(s)`} />
+              </div>
+            </section>
+          )}
+
+          {tab === "relatorio" && <>
           <section className="stack" aria-labelledby="bm">
             <h2 id="bm">{u.repByMonth}</h2>
             <div className="tbl-wrap">
@@ -148,6 +157,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
               <p className="hint">{u.repItemsAccepted}</p>
             </section>
           </div>
+          </>}
         </>
       )}
     </div>

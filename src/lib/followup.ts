@@ -6,6 +6,9 @@ import type { Locale } from "./types";
 export function followUpMessage(o: { locale: Locale; client: string; title: string; totalCents: number; currency?: string; expiresAt: string | null; link: string }): string {
   const money = formatMoney(o.totalCents, o.locale, o.currency);
   const until = dateFmt(o.locale, o.expiresAt);
+  if (o.locale === "es") {
+    return `¡Hola ${o.client}! ¿Pudiste revisar la propuesta "${o.title}" (${money})?${until ? ` Es válida hasta el ${until}.` : ""} Cualquier duda, solo avisa.\n${o.link}`;
+  }
   if (o.locale === "en") {
     return `Hi ${o.client}! Just checking whether you had a chance to look at the proposal "${o.title}" (${money}).${until ? ` It is valid until ${until}.` : ""} Any questions, just say.\n${o.link}`;
   }

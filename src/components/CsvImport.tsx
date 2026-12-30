@@ -1,9 +1,9 @@
 "use client";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Upload } from "lucide-react";
+import { Upload } from "@/components/Icon";
 import { api, ApiError } from "@/lib/client";
-import { errMessage, tr } from "@/lib/i18n";
+import { tr, apiMessage } from "@/lib/i18n";
 import type { Locale } from "@/lib/types";
 
 export function CsvImport({ kind, locale, help }: { kind: "clients" | "catalog"; locale: Locale; help: string }) {
@@ -24,7 +24,7 @@ export function CsvImport({ kind, locale, help }: { kind: "clients" | "catalog";
       setMsg(t.imported(data.imported));
       router.refresh();
     } catch (x) {
-      setErr(x instanceof ApiError && x.message !== x.code ? x.message : errMessage(locale, x instanceof ApiError ? x.code : "internal"));
+      setErr(apiMessage(locale, x));
     } finally { if (ref.current) ref.current.value = ""; }
   }
   return (

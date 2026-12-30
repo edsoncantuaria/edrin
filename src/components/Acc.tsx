@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/Icon";
 
 /** Seção recolhível própria (disclosure acessível com button + aria-expanded, sem <details> nativo). */
 export function Acc({

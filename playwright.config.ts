@@ -19,7 +19,7 @@ export default defineConfig({
     url: `http://127.0.0.1:${PORT}/api/health`,
     reuseExistingServer: false,
     timeout: 120_000,
-    env: { PORT: String(PORT), HOSTNAME: "127.0.0.1", BRIO_DB: DB, BRIO_SECRET: "e2e-secret-not-for-production-00", NODE_ENV: "production", BRIO_LIMIT_LOGIN: "1000", BRIO_LIMIT_SIGNUP: "1000", BRIO_LIMIT_PUBLIC: "5000", BRIO_OUTBOX: OUTBOX, BRIO_MAIL_LOG: "1", BRIO_BASE_URL: `http://127.0.0.1:${PORT}` },
+    env: { PORT: String(PORT), HOSTNAME: "127.0.0.1", BRIO_DB: DB, BRIO_SECRET: "e2e-secret-not-for-production-00", NODE_ENV: "production", BRIO_LIMIT_LOGIN: "1000", BRIO_LIMIT_SIGNUP: "1000", BRIO_LIMIT_PUBLIC: "5000", BRIO_LIMIT_ACCESS: "1000", BRIO_OUTBOX: OUTBOX, BRIO_MAIL_LOG: "1", BRIO_BASE_URL: `http://127.0.0.1:${PORT}` },
   },
   snapshotPathTemplate: "{testDir}/__screenshots__/{projectName}/{arg}{ext}",
   projects: [

@@ -2,12 +2,14 @@ import type { Locale } from "@/lib/types";
 
 /**
  * Bandeira do idioma: SVG oficial do conjunto flag-icons (lipis, MIT, formato 4x3),
- * embutido em public/flags (br.svg, us.svg) — sem CDN, sem emoji, sem imagem externa.
+ * embutido em public/flags (br.svg, us.svg, es.svg) — sem CDN, sem emoji, sem imagem externa.
  */
+const FILES: Record<Locale, string> = { en: "/flags/us.svg", "pt-BR": "/flags/br.svg", es: "/flags/es.svg" };
+
 export function Flag({ locale }: { locale: Locale }) {
   return (
     <img
-      src={locale === "pt-BR" ? "/flags/br.svg" : "/flags/us.svg"}
+      src={FILES[locale]}
       alt=""
       aria-hidden="true"
       width={20}

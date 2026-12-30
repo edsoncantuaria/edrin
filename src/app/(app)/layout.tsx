@@ -9,8 +9,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const db = getDb();
   return (
     <div className="shell">
-      <AppNav locale={s.locale} workspace={s.workspaceName} logo={getLogo(db, s.workspaceId)} unread={unreadNotificationsCount(db, s.workspaceId)} />
-      <main id="main" className="main">{children}</main>
+      <AppNav locale={s.locale} workspace={s.workspaceName} email={s.email} logo={getLogo(db, s.workspaceId)} unread={unreadNotificationsCount(db, s.workspaceId)} />
+      <main id="main" className="main"><div className="main-in">{children}</div></main>
     </div>
   );
 }

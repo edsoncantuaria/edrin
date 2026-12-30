@@ -1,9 +1,9 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Mail, MessageCircle } from "lucide-react";
+import { Mail, MessageCircle } from "@/components/Icon";
 import { api, ApiError } from "@/lib/client";
-import { errMessage, tr } from "@/lib/i18n";
+import { tr, apiMessage } from "@/lib/i18n";
 import { tu } from "@/lib/i18n-ui";
 import { whatsappUrl } from "@/lib/whatsapp";
 import type { Locale } from "@/lib/types";
@@ -35,7 +35,7 @@ export function AttentionList({ rows, locale }: { rows: AttentionRow[]; locale: 
       const res = await api<{ to: string }>(`/api/proposals/${r.proposalId}/email`, "POST", { kind: "reminder", message: texts[r.key] });
       setSentInfo((p) => ({ ...p, [r.key]: u.emailSentTo(res.to) }));
     } catch (e) {
-      setErrInfo((p) => ({ ...p, [r.key]: errMessage(locale, e instanceof ApiError ? e.code : "internal") }));
+      setErrInfo((p) => ({ ...p, [r.key]: apiMessage(locale, e) }));
     } finally {
       setSending(null);
     }

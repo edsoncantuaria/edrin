@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { FileText } from "lucide-react";
+import { FileText } from "@/components/Icon";
 import type { DocProps } from "@/lib/pdf/ProposalDocument";
 import { dateFmt, tr } from "@/lib/i18n";
 import { tu } from "@/lib/i18n-ui";
@@ -87,9 +87,9 @@ export function PdfPreview({ doc, locale, onBlob }: { doc: DocProps; locale: Loc
             maxWidth: 560,
             padding: 24,
             gap: 16,
-            background: isInk ? "var(--field)" : "var(--card)",
-            color: isInk ? "var(--field-foreground)" : "var(--foreground)",
-            border: "1px solid var(--border)",
+            background: isInk ? "var(--field)" : "var(--superficie)",
+            color: isInk ? "var(--field-foreground)" : "var(--tinta)",
+            border: "1px solid var(--fio)",
           }}
         >
           <div className="row" style={{ justifyContent: "space-between", opacity: 0.75, fontSize: 12 }}>
@@ -100,7 +100,7 @@ export function PdfPreview({ doc, locale, onBlob }: { doc: DocProps; locale: Loc
             <strong style={{ fontSize: 22, letterSpacing: "-0.02em" }}>{doc.data.title || t.newProposal}</strong>
             <span style={{ opacity: 0.8, fontSize: 13 }}>{doc.clientName || t.noClient}{doc.clientCompany ? ` · ${doc.clientCompany}` : ""}</span>
           </div>
-          <div className="row" style={{ justifyContent: "space-between", padding: "12px 14px", borderRadius: "var(--r-md)", background: isInk ? "rgba(255,255,255,0.08)" : "var(--muted)" }}>
+          <div className="row" style={{ justifyContent: "space-between", padding: "12px 14px", borderRadius: "var(--r-controle)", background: isInk ? "rgba(255,255,255,0.08)" : "var(--superficie-sutil)" }}>
             <div className="stack" style={{ gap: 2 }}>
               <span style={{ fontSize: 11, opacity: 0.75 }}>{t.totalLabel}</span>
               <b className="num" style={{ fontSize: 22, color: isInk ? "var(--field-accent)" : "inherit" }}>{formatMoney(calc.totalCents, doc.data.lang, cur)}</b>
@@ -115,7 +115,7 @@ export function PdfPreview({ doc, locale, onBlob }: { doc: DocProps; locale: Loc
           {firmItems.length > 0 && (
             <ul className="stack" style={{ listStyle: "none", margin: 0, padding: 0, gap: 6, fontSize: 13 }}>
               {firmItems.map((it, i) => (
-                <li key={i} className="row" style={{ justifyContent: "space-between", borderBottom: "1px solid currentColor", borderColor: isInk ? "rgba(255,255,255,0.14)" : "var(--border)", paddingBottom: 6 }}>
+                <li key={i} className="row" style={{ justifyContent: "space-between", borderBottom: "1px solid currentColor", borderColor: isInk ? "rgba(255,255,255,0.14)" : "var(--fio)", paddingBottom: 6 }}>
                   <span>{it.name || "—"}</span>
                   <span className="num">{formatMoney(calc.lines[doc.data.items.indexOf(it)]?.totalCents ?? 0, doc.data.lang, cur)}</span>
                 </li>

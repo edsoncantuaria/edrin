@@ -2,21 +2,24 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { MoreHorizontal, MoreVertical, Pencil, Plus, Search, Trash2, Upload, Users, X } from "lucide-react";
+import { MoreHorizontal, MoreVertical, Pencil, Plus, Search, Trash2, Upload, Users, X } from "@/components/Icon";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Modal } from "./Modal";
 import { Pager } from "./Pager";
 import { PhotoField } from "./Inputs";
 import { Toast, type ToastState } from "./Toast";
 import { api, ApiError } from "@/lib/client";
-import { errMessage, tr } from "@/lib/i18n";
+import { tr, apiMessage, errMessage } from "@/lib/i18n";
+import { formatPhone } from "@/lib/br";
+import { maskTaxInput } from "@/lib/masks";
 import { tx } from "@/lib/i18n-extra";
 import { tu } from "@/lib/i18n-ui";
 import type { Locale } from "@/lib/types";
 
-type C = { id: string; name: string; company: string; email: string; phone: string; document: string; notes: string; avatar?: string; proposals: number };
+export type ClientRecord = { id: string; name: string; company: string; email: string; phone: string; document: string; notes: string; avatar?: string };
+type C = ClientRecord & { proposals: number };
 
-function ClientForm({ c, locale, onDone, onSaved, onDeleted }: { c?: C; locale: Locale; onDone: () => void; onSaved: () => void; onDeleted: () => void }) {
+export function ClientForm({ c, locale, onDone, onSaved, onDeleted }: { c?: ClientRecord; locale: Locale; onDone: () => void; onSaved: (saved: ClientRecord) => void; onDeleted?: () => void }) {
   const t = tr(locale);
   const router = useRouter();
   const [err, setErr] = useState("");
@@ -25,16 +28,17 @@ function ClientForm({ c, locale, onDone, onSaved, onDeleted }: { c?: C; locale: 
   const [avatar, setAvatar] = useState(c?.avatar ?? "");
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    e.stopPropagation();
     const f = new FormData(e.currentTarget);
     const body = { name: f.get("name"), company: f.get("company"), email: f.get("email"), phone: f.get("phone"), document: f.get("document"), notes: f.get("notes"), avatar };
     setBusy(true); setErr("");
-    try { await api(c ? `/api/clients/${c.id}` : "/api/clients", c ? "PUT" : "POST", body); router.refresh(); onSaved(); onDone(); }
-    catch (x) { setErr(errMessage(locale, x instanceof ApiError ? x.code : "internal")); setBusy(false); }
+    try { const saved = await api<ClientRecord>(c ? `/api/clients/${c.id}` : "/api/clients", c ? "PUT" : "POST", body); router.refresh(); onSaved(saved); onDone(); }
+    catch (x) { setErr(apiMessage(locale, x)); setBusy(false); }
   }
   async function remove() {
     if (!c) return;
     setBusy(true);
-    try { await api(`/api/clients/${c.id}`, "DELETE"); router.refresh(); onDeleted(); onDone(); }
+    try { await api(`/api/clients/${c.id}`, "DELETE"); router.refresh(); onDeleted?.(); onDone(); }
     finally { setBusy(false); setAskDel(false); }
   }
   const id = c?.id ?? "new";
@@ -44,16 +48,16 @@ function ClientForm({ c, locale, onDone, onSaved, onDeleted }: { c?: C; locale: 
         <div className="f"><label htmlFor={`n-${id}`}>{t.name}</label><input id={`n-${id}`} name="name" className="in" defaultValue={c?.name} required maxLength={160} /></div>
         <div className="f"><label htmlFor={`c-${id}`}>{t.company}</label><input id={`c-${id}`} name="company" className="in" defaultValue={c?.company} maxLength={160} /></div>
         <div className="f"><label htmlFor={`e-${id}`}>{t.email}</label><input id={`e-${id}`} name="email" type="email" className="in" defaultValue={c?.email} /></div>
-        <div className="f"><label htmlFor={`p-${id}`}>{t.phone}</label><input id={`p-${id}`} name="phone" className="in" defaultValue={c?.phone} inputMode="tel" /></div>
-        <div className="f"><label htmlFor={`d-${id}`}>{tx(locale).clientDocument}</label><input id={`d-${id}`} name="document" className="in num" defaultValue={c?.document} inputMode="numeric" maxLength={20} /></div>
+        <div className="f"><label htmlFor={`p-${id}`}>{t.phone}</label><input id={`p-${id}`} name="phone" className="in" defaultValue={c?.phone} inputMode="tel" maxLength={40} pattern="\+?[0-9\s\(\)\.\-]{8,}" onBlur={(e) => { e.target.value = formatPhone(e.target.value); }} /></div>
+        <div className="f"><label htmlFor={`d-${id}`}>{tx(locale).clientDocument}</label><input id={`d-${id}`} name="document" className="in num" defaultValue={c?.document} inputMode="numeric" maxLength={20} onBlur={(e) => maskTaxInput(e.target, errMessage(locale, "document_invalid"))} /></div>
       </div>
-      <PhotoField value={avatar} onChange={setAvatar} locale={locale} label={locale === "en" ? "Client photo or logo" : "Foto ou logo do cliente"} />
+      <PhotoField value={avatar} onChange={setAvatar} locale={locale} label={tu(locale).clientPhoto} />
       <div className="f"><label htmlFor={`o-${id}`}>{t.notes}</label><textarea id={`o-${id}`} name="notes" className="in" defaultValue={c?.notes} /></div>
       {err && <p className="err" role="alert">{err}</p>}
       <div className="row">
         <button className="btn btn-primary" disabled={busy}>{t.save}</button>
         <button type="button" className="btn btn-ghost" onClick={onDone}>{t.cancel}</button>
-        {c && <button type="button" className="btn btn-danger" style={{ marginLeft: "auto" }} onClick={() => setAskDel(true)}>{t.delete}</button>}
+        {c && onDeleted && <button type="button" className="btn btn-danger" style={{ marginLeft: "auto" }} onClick={() => setAskDel(true)}>{t.delete}</button>}
       </div>
       <ConfirmDialog open={askDel} title={tu(locale).confirmTitle} message={t.confirmDelete} confirmLabel={t.delete} cancelLabel={t.cancel} danger busy={busy} onConfirm={remove} onCancel={() => setAskDel(false)} />
     </form>
@@ -92,7 +96,7 @@ export function ClientsManager({ clients, total, page, q, locale }: { clients: C
       setToast({ message: t.imported(data.imported), actionLabel: t.createProposal, actionHref: "/propostas/nova" });
       router.refresh();
     } catch (x) {
-      setToast({ message: x instanceof ApiError && x.message !== x.code ? x.message : errMessage(locale, x instanceof ApiError ? x.code : "internal"), tone: "err" });
+      setToast({ message: apiMessage(locale, x), tone: "err" });
     } finally {
       if (csvRef.current) csvRef.current.value = "";
     }
@@ -107,7 +111,7 @@ export function ClientsManager({ clients, total, page, q, locale }: { clients: C
       setToast({ message: u.clientDeleted });
       router.refresh();
     } catch (x) {
-      setToast({ message: errMessage(locale, x instanceof ApiError ? x.code : "internal"), tone: "err" });
+      setToast({ message: apiMessage(locale, x), tone: "err" });
       setDeleting(null);
     } finally {
       setBusy(false);
@@ -172,7 +176,7 @@ export function ClientsManager({ clients, total, page, q, locale }: { clients: C
           )}
           {clients.length === 0 ? <p className="muted">{u.noMatch}</p> : (
             <div className="tbl-wrap" style={{ overflow: "visible" }}>
-              <table className="tbl">
+              <table className="tbl resp">
                 <thead><tr><th scope="col">{u.colName}</th><th scope="col">{u.colCompany}</th><th scope="col">{u.colEmail}</th><th scope="col" className="n">{u.colProposals}</th><th scope="col" style={{ width: 48 }}><span className="sr">{u.rowActions}</span></th></tr></thead>
                 <tbody>
                   {clients.map((c, idx) => {
@@ -180,9 +184,9 @@ export function ClientsManager({ clients, total, page, q, locale }: { clients: C
                     return (
                       <tr key={c.id} className="click-row" onClick={() => setEditing(c.id)}>
                         <td><span className="cell-with-avatar">{c.avatar ? <img className="avatar" src={c.avatar} alt="" /> : <span className="avatar-fallback" aria-hidden="true">{c.name.trim().slice(0, 1).toUpperCase()}</span>}<b>{c.name}</b></span></td>
-                        <td>{c.company || "—"}</td>
-                        <td>{c.email || "—"}</td>
-                        <td className="n">{c.proposals}</td>
+                        <td data-l={u.colCompany}>{c.company || "—"}</td>
+                        <td data-l={u.colEmail}>{c.email || "—"}</td>
+                        <td className="n" data-l={u.colProposals}>{c.proposals}</td>
                         <td className="n" onClick={(e) => e.stopPropagation()}>
                           <div className="menu-wrap">
                             <button
@@ -215,7 +219,7 @@ export function ClientsManager({ clients, total, page, q, locale }: { clients: C
               </table>
             </div>
           )}
-          <Pager base="/clientes" params={{ q }} page={page} total={total} labels={{ prev: u.prev, next: u.next, of: u.of }} />
+          <Pager base="/clientes" params={{ q }} page={page} total={total} labels={{ nav: u.pagination, prev: u.prev, next: u.next, of: u.of }} />
         </>
       )}
 

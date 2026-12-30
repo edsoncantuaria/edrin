@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/client";
-import { errMessage } from "@/lib/i18n";
+import { apiMessage } from "@/lib/i18n";
 import { tu } from "@/lib/i18n-ui";
 import type { Locale } from "@/lib/types";
 
@@ -22,7 +22,7 @@ export function TotpSetup({ locale, enabled, recoveryLeft }: { locale: Locale; e
 
   async function run(fn: () => Promise<void>) {
     setBusy(true); setErr("");
-    try { await fn(); } catch (x) { setErr(errMessage(locale, x instanceof ApiError ? x.code : "internal")); } finally { setBusy(false); }
+    try { await fn(); } catch (x) { setErr(apiMessage(locale, x)); } finally { setBusy(false); }
   }
   const start = () => run(async () => { setSetup(await api<Setup>("/api/account/totp/setup", "POST")); });
   const enable = () => run(async () => {

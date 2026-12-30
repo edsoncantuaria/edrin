@@ -1,52 +1,41 @@
 import Link from "next/link";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Mark } from "./Logo";
-import { statusLabel, tr } from "@/lib/i18n";
-import type { Locale } from "@/lib/types";
+import { tr } from "@/lib/i18n";
+import { formatMoney } from "@/lib/money";
+import { defaultCurrency, type Locale } from "@/lib/types";
 
-const copy = {
-  "pt-BR": {
-    kicker: "Do rascunho ao aceite",
-    title: "Cada proposta no seu lugar, do envio à resposta.",
-    steps: [
-      ["rascunho", "Você escreve com modelo e catálogo; o total é calculado."],
-      ["enviada", "O cliente recebe um link. A versão enviada trava."],
-      ["vista", "Você é avisado quando ele abre."],
-      ["aceita", "Aceite com nome, documento e código por e-mail."],
-    ],
-    foot: "Seus dados ficam no seu servidor.",
-  },
-  en: {
-    kicker: "From draft to acceptance",
-    title: "Every proposal in its place, from sending to the answer.",
-    steps: [
-      ["rascunho", "You write from a template and catalog; the total is calculated."],
-      ["enviada", "The client gets a link. The sent version locks."],
-      ["vista", "You are notified when they open it."],
-      ["aceita", "Acceptance with name, tax ID and an emailed code."],
-    ],
-    foot: "Your data stays on your server.",
-  },
-} as const;
+const copy: Record<Locale, { title: string; issuer: string; client: string; total: string }> = {
+  en: { title: "From proposal to signed agreement", issuer: "Proposal", client: "Client copy", total: "Total" },
+  "pt-BR": { title: "Da proposta ao contrato assinado", issuer: "Proposta", client: "Via do cliente", total: "Total" },
+  es: { title: "De la propuesta al acuerdo firmado", issuer: "Propuesta", client: "Copia del cliente", total: "Total" },
+};
 
-/** Moldura das telas de entrada: formulário à esquerda, o ciclo real de uma proposta à direita (some no celular). */
+/** Telas de acesso: faixa lilás com a marca e uma miniatura das duas vias; formulário ao lado. */
 export function AuthShell({ locale, children }: { locale: Locale; children: React.ReactNode }) {
   const c = copy[locale];
+  const total = formatMoney(480000, locale, defaultCurrency(locale));
   return (
     <main id="main" className="auth">
+      <aside className="auth-side">
+        <Link href="/" className="brand"><Mark />{tr(locale).appName}</Link>
+        <p className="auth-title">{c.title}</p>
+        <div className="auth-vias" aria-hidden="true">
+          <div className="auth-via-white">
+            <span>{c.issuer}</span>
+            <i /><i /><i />
+            <b className="num">{total}</b>
+          </div>
+          <div className="auth-via-copy">
+            <span>{c.client}</span>
+            <b className="num">{c.total} {total}</b>
+          </div>
+        </div>
+      </aside>
       <div className="auth-form">
-        <Link href="/" className="brand" style={{ margin: 0 }}><Mark />{tr(locale).appName}</Link>
+        <div className="auth-lang"><LanguageSwitcher locale={locale} label={tr(locale).interfaceLanguage} /></div>
         <div className="auth-card">{children}</div>
       </div>
-      <aside className="auth-side" aria-label={c.kicker}>
-        <p className="auth-kicker">{c.kicker}</p>
-        <p className="auth-title">{c.title}</p>
-        <ol className="auth-flow">
-          {c.steps.map(([st, text]) => (
-            <li key={st}><b>{statusLabel(locale, st as "rascunho")}</b><span>{text}</span></li>
-          ))}
-        </ol>
-        <p className="auth-foot">{c.foot}</p>
-      </aside>
     </main>
   );
 }

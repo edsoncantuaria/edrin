@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle2, Circle, Plus, Sparkles } from "lucide-react";
+import { CheckCircle2, Circle, Plus, Sparkles } from "@/components/Icon";
 import { Acc } from "@/components/Acc";
 import { AttentionList, type AttentionRow } from "@/components/AttentionList";
 import { isTaxId } from "@/lib/br";
@@ -76,12 +76,12 @@ export default async function Today() {
               href={st.href}
               className="row"
               style={{
-                gap: 10, padding: "10px 12px", borderRadius: "var(--r-md)", border: "1px solid var(--border)",
-                textDecoration: "none", color: st.done ? "var(--muted-foreground)" : "inherit",
-                background: st.done ? "var(--muted)" : "var(--card)",
+                gap: 10, padding: "10px 12px", borderRadius: "var(--r-controle)", border: "1px solid var(--fio)",
+                textDecoration: "none", color: st.done ? "var(--tinta-2)" : "inherit",
+                background: st.done ? "var(--superficie-sutil)" : "var(--superficie)",
               }}
             >
-              {st.done ? <CheckCircle2 aria-hidden="true" style={{ color: "var(--success)", flexShrink: 0 }} /> : <Circle aria-hidden="true" style={{ color: "var(--primary-text)", flexShrink: 0 }} />}
+              {st.done ? <CheckCircle2 aria-hidden="true" style={{ color: "var(--ok)", flexShrink: 0 }} /> : <Circle aria-hidden="true" style={{ color: "var(--link)", flexShrink: 0 }} />}
               <span style={{ textDecoration: st.done ? "line-through" : "none" }}>{st.label}</span>
             </Link>
           </li>
@@ -94,7 +94,7 @@ export default async function Today() {
     <div className="stack" style={{ gap: 16 }}>
       <div className="page-head">
         <h1>{t.todayTitle}</h1>
-        <Link href="/propostas/nova" className="btn btn-primary"><Plus aria-hidden="true" />{t.createProposal}</Link>
+        <Link href="/propostas/nova" className="btn btn-primary"><Plus aria-hidden="true" />{t.newProposal}</Link>
       </div>
 
       {h.total === 0 ? (
@@ -181,7 +181,7 @@ export default async function Today() {
                               #{a.proposalNumber} {a.client}
                             </Link>
                             {" — "}
-                            <span style={{ color: a.kind === "overdue" ? "var(--destructive)" : a.kind === "paid_recently" ? "var(--success)" : "inherit" }}>
+                            <span style={{ color: a.kind === "overdue" ? "var(--falha)" : a.kind === "paid_recently" ? "var(--ok)" : "inherit" }}>
                               {alertText(a)}
                             </span>
                           </span>

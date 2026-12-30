@@ -122,12 +122,14 @@ test("20. jornada sistêmica completa: cliente com foto → catálogo → propos
   // 6) Resultados reflete os recebimentos
   await page.goto("/resultados");
   await expect(page.getByRole("heading", { name: "Resultados", level: 1 })).toBeVisible();
-  await expect(page.getByText("Estúdio Atlas")).toBeVisible();
+  await page.getByRole("link", { name: /Relatório/ }).click();
+  await expect(page.getByText("Estúdio Atlas").first()).toBeVisible();
 
   // 7) Sair, relogar e confirmar persistência
   await page.goto("/conta");
-  await page.getByRole("button", { name: "Sair" }).click();
-  await page.waitForURL(/\/entrar|\/$/);
+  await page.locator(".acct-btn:visible").click();
+  await page.getByRole("menuitem", { name: "Sair" }).click();
+  await page.waitForURL(/\/$/);
   await page.goto("/entrar");
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Senha").fill(PASSWORD);

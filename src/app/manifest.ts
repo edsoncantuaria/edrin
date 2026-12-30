@@ -4,13 +4,13 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Edrin",
     short_name: "Edrin",
-    description: "Propostas comerciais em PDF A4, link do cliente, versões e cobrança por boleto.",
+    description: "Commercial proposals, protected client links, signatures and installment tracking.",
     start_url: "/hoje",
     scope: "/",
     display: "standalone",
-    background_color: "#EEF1F5",
-    theme_color: "#182230",
-    lang: "pt-BR",
+    background_color: "#F4F4F8",
+    theme_color: "#28243D",
+    lang: "en",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },

@@ -3,31 +3,29 @@
   "slug": "edrin",
   "descricao": "Propostas comerciais em PDF A4 com link do cliente sem conta, versões travadas, assinatura eletrônica avançada e cobrança por boleto das parcelas.",
   "paleta": [
-    "#182230 ardósia azulada profunda (faixa superior e campo da landing)",
-    "#111926 ardósia profunda rebaixo",
-    "#EEF1F5 papel frio acinzentado (área de trabalho)",
-    "#FFFFFF folha A4 e superfície de cartões",
-    "#0F1722 tinta quase-preta azulada",
-    "#475569 texto secundário ardósia",
-    "#D5DCE6 linha divisória fria",
-    "#1D4ED8 cobalto contido (ação primária, foco, aceite)",
-    "#1E40AF cobalto texto",
-    "#60A5FA cobalto sobre ardósia",
-    "#166534 verde só estado pago/aceito",
-    "#B45309 âmbar só vencimento próximo",
-    "#B91C1C vermelho só erro/vencido"
+    "#C4B8F5 lilás da via do cliente",
+    "#F1EDFF lilás suave (cópia)",
+    "#28243D tinta e ação primária",
+    "#F4F4F8 fundo",
+    "#FFFFFF superfície e via branca",
+    "#E9E8F0 superfície sutil",
+    "#493A91 link",
+    "#1F6B3A aceito/pago",
+    "#7A4E00 aguardando",
+    "#A8321F falha"
   ],
-  "fontes": ["DM Sans Variable (@fontsource-variable/dm-sans, peso máx. 600, números tabulares)"],
-  "forma": "mesa de fechamento com folha A4 central, filete superior cobalto de 2px, raio 4–6px sem sombra decorativa; selo FileSignature (lucide-react) em quadrado ardósia/cobalto",
-  "navegacao": "faixa superior fina em ardósia (52px) com destinos em texto sem contadores + busca global; editor em 3 zonas (seções, folha A4 central, inspetor colapsável com estado lembrado); barra inferior no celular",
+  "fontes": [
+    "Lexend Variable (títulos, @fontsource-variable/lexend)",
+    "Albert Sans Variable (interface, @fontsource-variable/albert-sans)"
+  ],
+  "forma": "formulário em duas vias com picote; raio 8px em controles e 12px em painéis; marca de duas folhas sobrepostas com a letra E; ícones IBM Carbon",
+  "navegacao": "barra lateral de 216px com grupos (trilho de 68px no editor, 84px no tablet); gaveta à esquerda no celular; conta só no menu do avatar",
   "anti_padrao": [
-    "tinta preta + papel creme + vermelho de revisão + Hanken Grotesk (Edrin anterior)",
-    "sidebar fixa espremendo o editor A4",
-    "cards SaaS clarinhos repetidos e grid+glow+aurora genérico",
-    "Inter como fonte principal ou peso acima de 600",
-    "contadores em itens de menu ou abas",
-    "controles nativos do navegador (<details>, checkbox nativo, title= nativo)"
+    "ardósia e cobalto, DM Sans e abas de pasta (Edrin anterior)",
+    "amarelo com azul-noite, duas faixas no topo, papel quente com serifa, uva, folha de calendário",
+    "gradiente, glow, vidro fosco, blobs, sombra em todo cartão, cartão dentro de cartão",
+    "controles nativos do navegador"
   ],
-  "campo": "ardósia azulada profunda #182230 na faixa superior e na landing, papel frio acinzentado #EEF1F5 no trabalho, folha branca #FFFFFF e cobalto contido #1D4ED8",
-  "layout": "Mesa de fechamento: faixa superior fina em ardósia (#182230) com destinos em texto sem contadores; editor de proposta com folha A4 central, índice de seções à esquerda e inspetor de condições/parcelas colapsável à direita (estado lembrado); landing em ardósia profunda com prova interativa real do ciclo cliente → itens/desconto/imposto → parcelas → link → aceite → cobrança; animação-assinatura: régua de fechamento desliza (scaleX/translateX) e selo de aceite assenta na folha (translateY/opacity), desligado em prefers-reduced-motion."
+  "campo": "lilás #C4B8F5 no herói e no acesso, fundo frio claro no trabalho, tinta #28243D",
+  "layout": "Duas Vias: via branca de quem emite e cópia lilás do cliente separadas por picote; editor em 3 zonas; link público com folha branca e via do cliente."
 }

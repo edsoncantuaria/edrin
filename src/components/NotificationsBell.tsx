@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { Bell, Check } from "lucide-react";
+import { Bell, Check } from "@/components/Icon";
 import { Tooltip } from "./Inputs";
+import { useDismiss } from "./useDismiss";
 import { api } from "@/lib/client";
 import { dateFmt } from "@/lib/i18n";
 import { tu } from "@/lib/i18n-ui";
@@ -15,30 +16,26 @@ export function NotificationsBell({ locale, initialUnread }: { locale: Locale; i
   const [unread, setUnread] = useState(initialUnread);
   const [items, setItems] = useState<NotificationItem[] | null>(null);
   const [loading, setLoading] = useState(false);
-  const wrap = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+  const wrap = useDismiss<HTMLDivElement>(open, () => setOpen(false));
 
-  useEffect(() => {
-    if (!open) return;
-    const onDoc = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    document.addEventListener("mousedown", onDoc);
-    document.addEventListener("keydown", onKey);
-    return () => { document.removeEventListener("mousedown", onDoc); document.removeEventListener("keydown", onKey); };
-  }, [open]);
-
-  async function toggle() {
-    const next = !open;
-    setOpen(next);
-    if (next) {
-      setLoading(true);
-      try {
-        const res = await api<{ items: NotificationItem[]; unread: number }>("/api/notifications");
-        setItems(res.items);
-        setUnread(res.unread);
-      } finally {
-        setLoading(false);
-      }
+  async function load() {
+    setLoading(true);
+    setFailed(false);
+    try {
+      const res = await api<{ items: NotificationItem[]; unread: number }>("/api/notifications");
+      setItems(res.items);
+      setUnread(res.unread);
+    } catch {
+      setFailed(true);
+    } finally {
+      setLoading(false);
     }
+  }
+
+  function toggle() {
+    setOpen(!open);
+    if (!open) void load();
   }
 
   async function markAll() {
@@ -58,12 +55,12 @@ export function NotificationsBell({ locale, initialUnread }: { locale: Locale; i
       <Tooltip label={u.notifTitle} align="right">
         <button
           type="button"
-          className="topbar-icon-btn"
+          className="icon-btn"
           onClick={toggle}
           aria-expanded={open}
           aria-label={unread > 0 ? `${u.notifTitle} (${u.notifUnread(unread)})` : u.notifTitle}
         >
-          <Bell aria-hidden="true" size={16} />
+          <Bell size={20} />
           {unread > 0 && <span className="notif-dot" aria-hidden="true" />}
         </button>
       </Tooltip>
@@ -77,7 +74,9 @@ export function NotificationsBell({ locale, initialUnread }: { locale: Locale; i
               </button>
             )}
           </div>
-          {loading && !items ? (
+          {failed ? (
+            <p className="hint" role="alert">{u.loadFailed} <button type="button" className="link" onClick={() => { void load(); }}>{u.retry}</button></p>
+          ) : loading && !items ? (
             <div className="skel" style={{ height: 48 }} />
           ) : !items || items.length === 0 ? (
             <p className="hint" style={{ margin: 0 }}>{u.notifEmpty}</p>

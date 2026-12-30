@@ -1,3 +1,4 @@
+import { pickIp } from "@/lib/ip";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
@@ -22,7 +23,7 @@ export async function requireSession(): Promise<SessionUser> {
 }
 
 /** Cookie Secure em produção, a menos que o endereço público configurado seja http (ambiente de teste local). */
-function cookieSecure(): boolean {
+export function cookieSecure(): boolean {
   const base = process.env.BRIO_BASE_URL;
   return base ? base.startsWith("https:") : process.env.NODE_ENV === "production";
 }
@@ -41,7 +42,7 @@ export async function endSession(): Promise<void> {
 
 export async function clientIp(): Promise<string> {
   const h = await headers();
-  return h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  return pickIp(h.get("cf-connecting-ip"), h.get("x-forwarded-for"));
 }
 
 /** Bloqueia mutação vinda de outra origem. Sem Origin só passa se o navegador não declarou outro site. */

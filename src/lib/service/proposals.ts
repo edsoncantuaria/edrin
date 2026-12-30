@@ -1,7 +1,9 @@
+import { tm } from "@/lib/i18n-mail";
+import { signedToken } from "./access";
 import type { Db } from "@/lib/db";
 import { tx } from "@/lib/db";
 import { addDays, nowIso } from "@/lib/clock";
-import { canonical, newId, newToken, sha256 } from "@/lib/crypto";
+import { canonical, newId, sha256 } from "@/lib/crypto";
 import { applySelectedOptionals, calculateData } from "@/lib/money";
 import { diffVersions, type VersionDiff } from "@/lib/diff";
 import { assertTransition, canTransition, isOpen, TransitionError, type Status } from "@/lib/status";
@@ -15,7 +17,7 @@ import { notifyOwner } from "./notifications";
 import { ensureChargesForAcceptedVersion } from "./charges";
 
 export type VersionView = {
-  id: string; version: number; status: Status; data: StoredData; totalCents: number; selectedOptionals: number[]; token: string | null; docHash: string | null;
+  id: string; version: number; status: Status; data: StoredData; totalCents: number; selectedOptionals: number[]; token: string | null; docHash: string | null; legacyRender?: boolean;
   declineReason: string | null; createdAt: string; updatedAt: string; sentAt: string | null; expiresAt: string | null;
   viewedAt: string | null; respondedAt: string | null;
 };
@@ -33,7 +35,7 @@ const parseSel = (raw?: string): number[] => {
 
 const toVersion = (r: VersionRow): VersionView => ({
   id: r.id, version: r.version, status: r.status, data: JSON.parse(r.data) as StoredData, totalCents: r.total_cents, selectedOptionals: parseSel(r.selected_optionals), token: r.token,
-  docHash: r.doc_hash, declineReason: r.decline_reason, createdAt: r.created_at, updatedAt: r.updated_at, sentAt: r.sent_at,
+  docHash: r.doc_hash, legacyRender: r.status !== "rascunho" && r.render_style !== 2, declineReason: r.decline_reason, createdAt: r.created_at, updatedAt: r.updated_at, sentAt: r.sent_at,
   expiresAt: r.expires_at, viewedAt: r.viewed_at, respondedAt: r.responded_at,
 });
 
@@ -215,8 +217,8 @@ export function sendVersion(db: Db, ws: string, id: string, auth: { userId: stri
     data.snapshot = { client, issuer: w };
     const at = nowIso();
     const hash = docHash(p.number, v.version, data);
-    db.prepare("UPDATE versions SET status='enviada', data=?, token=?, doc_hash=?, sent_at=?, expires_at=?, updated_at=? WHERE id=?").run(
-      JSON.stringify(data), newToken(), hash, at, addDays(at, data.validityDays), at, v.id,
+    db.prepare("UPDATE versions SET status='enviada', render_style=2, data=?, token=?, doc_hash=?, sent_at=?, expires_at=?, updated_at=? WHERE id=?").run(
+      JSON.stringify(data), signedToken(), hash, at, addDays(at, data.validityDays), at, v.id,
     );
     recordSignature(db, { versionId: v.id, role: "issuer", name: w.legalName, document: w.document, email: user.email, method: usedOtp ? METHOD_ISSUER_TOTP : METHOD_ISSUER, ip: auth.ip, userAgent: auth.userAgent, docHash: hash, proposalNumber: p.number, version: v.version });
     logEvent(db, id, v.id, "sent", { validityDays: data.validityDays });
@@ -266,7 +268,7 @@ export function duplicateProposal(db: Db, ws: string, id: string, locale: Locale
   const v = latestRow(db, id);
   const data = JSON.parse(v.data) as StoredData;
   delete data.snapshot;
-  data.title = `${data.title} (${locale === "en" ? "copy" : "cópia"})`;
+  data.title = `${data.title} (${tm(locale).copy})`;
   return createProposal(db, ws, { clientId: p.client_id, data, locale });
 }
 
@@ -302,7 +304,7 @@ export function replyComment(db: Db, ws: string, proposalId: string, input: { bo
     if (body.length < 1 || body.length > 2000) throw badRequest("comment_invalid");
     const v = latestRow(db, proposalId);
     const w = db.prepare("SELECT name FROM workspaces WHERE id=?").get(ws) as { name: string } | undefined;
-    const author = w?.name?.trim() || "Emissor";
+    const author = w?.name?.trim() || "Edrin";
     const at = nowIso();
     db.prepare("INSERT INTO comments (version_id, author, body, created_at) VALUES (?,?,?,?)").run(v.id, author, body, at);
     logEvent(db, proposalId, v.id, "replied", { author });
@@ -347,12 +349,12 @@ export function openPublic(db: Db, token: string, opts: { countView: boolean; ip
     db.prepare("UPDATE versions SET status='vista', viewed_at=?, updated_at=? WHERE id=? AND status='enviada'").run(at, at, cur.id);
     logEvent(db, cur.pid, cur.id, "viewed");
     const d = JSON.parse(cur.data) as StoredData;
-    const who = d.snapshot?.client.name || (d.lang === "en" ? "Client" : "Cliente");
+    const who = d.snapshot?.client.name || tm(d.lang).client;
     notifyOwner(db, cur.ws, {
       proposalId: cur.pid,
       type: "viewed",
-      title: d.lang === "en" ? `Proposal #${cur.pnumber} viewed by ${who}` : `Proposta #${cur.pnumber} vista por ${who}`,
-      body: d.lang === "en" ? `${d.title} (v${cur.version}) was opened via the client link.` : `${d.title} (v${cur.version}) foi aberta pelo link do cliente.`,
+      title: tm(d.lang).viewedTitle(cur.pnumber, who),
+      body: tm(d.lang).viewedBody(d.title, cur.version),
     });
     cur = byToken(db, token)!;
   } else if (opts.countView && cur.status === "vista") {
@@ -385,7 +387,7 @@ export async function requestSignatureCode(db: Db, token: string, input: { name:
   if (latestRow(db, cur.pid).version > cur.version) throw conflict("superseded", "Há uma versão mais nova desta proposta.");
   if (!canTransition(cur.status, "aceita")) throw conflict("not_open", `Esta proposta está ${cur.status}.`);
   const data = JSON.parse(cur.data) as StoredData;
-  return requestClientCode(db, { id: cur.id, status: cur.status, doc_hash: cur.doc_hash, pnumber: cur.pnumber, version: cur.version, client: { name: data.snapshot?.client.name ?? "", email: data.snapshot?.client.email ?? "" } }, input);
+  return requestClientCode(db, { id: cur.id, lang: data.lang, status: cur.status, doc_hash: cur.doc_hash, pnumber: cur.pnumber, version: cur.version, client: { name: data.snapshot?.client.name ?? "", email: data.snapshot?.client.email ?? "" } }, input);
 }
 
 /** Assina como cliente: confere o código enviado ao e-mail da proposta, grava a assinatura com selo e aceita. */
@@ -415,8 +417,8 @@ export function acceptPublic(db: Db, token: string, input: { challengeId: string
     notifyOwner(db, cur.ws, {
       proposalId: cur.pid,
       type: "accepted",
-      title: d.lang === "en" ? `Proposal #${cur.pnumber} accepted by ${who.name}` : `Proposta #${cur.pnumber} aceita por ${who.name}`,
-      body: d.lang === "en" ? `${d.title} (v${cur.version}) was signed. Verification code: ${sig.code}.` : `${d.title} (v${cur.version}) foi assinada. Código de verificação: ${sig.code}.`,
+      title: tm(d.lang).acceptedTitle(cur.pnumber, who.name),
+      body: tm(d.lang).acceptedBody(d.title, cur.version, sig.code),
     });
     return { status: "aceita" as Status, acceptedAt: sig.signed_at, docHash: hash };
   });
@@ -436,14 +438,12 @@ export function declinePublic(db: Db, token: string, input: { reason?: string })
     db.prepare("UPDATE versions SET status='recusada', decline_reason=?, responded_at=?, updated_at=? WHERE id=?").run(reason || null, at, at, cur.id);
     logEvent(db, cur.pid, cur.id, "declined", { reason });
     const d = JSON.parse(cur.data) as StoredData;
-    const who = d.snapshot?.client.name || (d.lang === "en" ? "Client" : "Cliente");
+    const who = d.snapshot?.client.name || tm(d.lang).client;
     notifyOwner(db, cur.ws, {
       proposalId: cur.pid,
       type: "declined",
-      title: d.lang === "en" ? `Proposal #${cur.pnumber} declined by ${who}` : `Proposta #${cur.pnumber} recusada por ${who}`,
-      body: d.lang === "en"
-        ? (reason ? `Reason given: ${reason}` : `${d.title} (v${cur.version}) was declined.`)
-        : (reason ? `Motivo informado: ${reason}` : `${d.title} (v${cur.version}) foi recusada.`),
+      title: tm(d.lang).declinedTitle(cur.pnumber, who),
+      body: reason ? tm(d.lang).declinedReason(reason) : tm(d.lang).declinedBody(d.title, cur.version),
     });
     return { status: "recusada" as Status };
   });
@@ -467,7 +467,7 @@ export function commentPublic(db: Db, token: string, input: { author: string; bo
     notifyOwner(db, cur.ws, {
       proposalId: cur.pid,
       type: "commented",
-      title: d.lang === "en" ? `Comment on proposal #${cur.pnumber}` : `Comentário na proposta #${cur.pnumber}`,
+      title: tm(d.lang).commentTitle(cur.pnumber),
       body: `${author}: ${body.slice(0, 180)}`,
     });
   });

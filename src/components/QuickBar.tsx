@@ -1,9 +1,9 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { Moon, Search, Sun } from "lucide-react";
+import { Moon, Search, Sun } from "@/components/Icon";
 import { Tooltip } from "./Inputs";
-import { api } from "@/lib/client";
+import { useDialog } from "./useDialog";
 import { tr } from "@/lib/i18n";
 import { tu } from "@/lib/i18n-ui";
 import type { Locale } from "@/lib/types";
@@ -24,17 +24,8 @@ export function QuickBar({ locale }: { locale: Locale }) {
   const [q, setQ] = useState("");
   const [res, setRes] = useState<SearchResult | null>(null);
   const [idx, setIdx] = useState(0);
-  const [dark, setDark] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const sync = () => {
-      const cur = document.documentElement.dataset.theme;
-      setDark(cur === "dark" || (!cur && Boolean(window.matchMedia?.("(prefers-color-scheme: dark)").matches)));
-    };
-    const id = requestAnimationFrame(sync);
-    return () => cancelAnimationFrame(id);
-  }, []);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -44,47 +35,38 @@ export function QuickBar({ locale }: { locale: Locale }) {
       } else if (e.altKey && e.key.toLowerCase() === "n") {
         e.preventDefault();
         router.push("/propostas/nova");
-      } else if (e.key === "Escape") {
-        setOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [router]);
 
-  useEffect(() => {
-    if (!open) return;
-    const id = setTimeout(() => inputRef.current?.focus(), 20);
-    return () => clearTimeout(id);
-  }, [open]);
-
   const close = () => {
     setOpen(false);
     setQ("");
     setRes(null);
+    setFailed(false);
     setIdx(0);
   };
+  const box = useDialog<HTMLDivElement>(open, close);
 
+  // Cada digitação cancela a busca anterior: resposta atrasada não sobrescreve a atual.
   useEffect(() => {
     if (!open || !q.trim()) return;
+    const ctl = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const data = await api<SearchResult>(`/api/search?q=${encodeURIComponent(q.trim())}`);
-        setRes(data);
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q.trim())}`, { signal: ctl.signal });
+        if (!res.ok) throw new Error(String(res.status));
+        setRes((await res.json()) as SearchResult);
+        setFailed(false);
         setIdx(0);
       } catch {
-        // ignora erros transitórios durante digitação
+        if (!ctl.signal.aborted) setFailed(true);
       }
     }, 180);
-    return () => clearTimeout(timer);
-  }, [open, q]);
-
-  function toggleTheme() {
-    const next = dark ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    document.cookie = `edrin_theme=${next}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
-    setDark(!dark);
-  }
+    return () => { clearTimeout(timer); ctl.abort(); };
+  }, [open, q, attempt]);
 
   const staticNav: Entry[] = [
     { label: t.newProposal, sub: "Alt+N", href: "/propostas/nova" },
@@ -116,24 +98,12 @@ export function QuickBar({ locale }: { locale: Locale }) {
       <div className="quick-tools">
         <button
           type="button"
-          className="topbar-search"
+          className="icon-btn search-btn"
           onClick={() => setOpen(true)}
           aria-label={u.quickSearch}
         >
-          <Search aria-hidden="true" size={14} />
-          <span className="topbar-search-txt">{u.quickSearch}</span>
-          <span className="topbar-kbd" aria-hidden="true" />
+          <Search size={20} />
         </button>
-        <Tooltip label={dark ? u.quickThemeLight : u.quickThemeDark} align="right">
-          <button
-            type="button"
-            className="topbar-icon-btn"
-            onClick={toggleTheme}
-            aria-label={dark ? u.quickThemeLight : u.quickThemeDark}
-          >
-            {dark ? <Sun aria-hidden="true" size={16} /> : <Moon aria-hidden="true" size={16} />}
-          </button>
-        </Tooltip>
       </div>
 
       {open && (
@@ -144,9 +114,9 @@ export function QuickBar({ locale }: { locale: Locale }) {
           onClick={close}
           className="cmd-backdrop"
         >
-          <div className="card stack cmd-box" onClick={(e) => e.stopPropagation()}>
+          <div ref={box} className="card stack cmd-box" onClick={(e) => e.stopPropagation()}>
             <input
-              ref={inputRef}
+              data-autofocus
               className="in"
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -158,6 +128,9 @@ export function QuickBar({ locale }: { locale: Locale }) {
                 else if (e.key === "Enter" && entries[idx]) { e.preventDefault(); go(entries[idx].href); }
               }}
             />
+            {failed && (
+              <p className="hint" role="alert">{u.loadFailed} <button type="button" className="link" onClick={() => setAttempt((n) => n + 1)}>{u.retry}</button></p>
+            )}
             {entries.length === 0 ? (
               <p className="hint" style={{ margin: "6px 4px" }}>{u.quickEmpty}</p>
             ) : (
@@ -182,5 +155,33 @@ export function QuickBar({ locale }: { locale: Locale }) {
         </div>
       )}
     </>
+  );
+}
+
+const THEME_EVENT = "edrin-theme";
+const isDark = () => {
+  const cur = document.documentElement.dataset.theme;
+  return cur === "dark" || (!cur && window.matchMedia("(prefers-color-scheme: dark)").matches);
+};
+const watchTheme = (notify: () => void) => {
+  window.addEventListener(THEME_EVENT, notify);
+  return () => window.removeEventListener(THEME_EVENT, notify);
+};
+
+/** Alterna claro e escuro; sem escolha salva, o tema segue o sistema. */
+export function ThemeToggle({ locale }: { locale: Locale }) {
+  const u = tu(locale);
+  const dark = useSyncExternalStore(watchTheme, isDark, () => false);
+  const label = dark ? u.quickThemeLight : u.quickThemeDark;
+  const toggle = () => {
+    const next = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    document.cookie = `edrin_theme=${next}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
+    window.dispatchEvent(new Event(THEME_EVENT));
+  };
+  return (
+    <Tooltip label={label} align="right">
+      <button type="button" className="icon-btn" onClick={toggle} aria-label={label}>{dark ? <Sun size={20} /> : <Moon size={20} />}</button>
+    </Tooltip>
   );
 }

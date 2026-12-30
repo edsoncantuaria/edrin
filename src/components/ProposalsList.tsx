@@ -2,14 +2,14 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Copy, ExternalLink, FileText, MoreVertical, Plus, Trash2, X } from "lucide-react";
+import { Copy, ExternalLink, FileText, MoreVertical, Plus, Trash2, X } from "@/components/Icon";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Select } from "./Inputs";
 import { Pager } from "./Pager";
 import { StatusPill } from "./StatusPill";
 import { Toast, type ToastState } from "./Toast";
 import { api, ApiError } from "@/lib/client";
-import { dateFmt, errMessage, statusLabel, tr } from "@/lib/i18n";
+import { dateFmt, statusLabel, tr, apiMessage } from "@/lib/i18n";
 import { tu } from "@/lib/i18n-ui";
 import { formatMoney } from "@/lib/money";
 import { STATUSES, type Status } from "@/lib/status";
@@ -55,7 +55,7 @@ export function ProposalsList({ items, counts, total, page, q, status, locale }:
       const p = await api<{ id: string }>(`/api/proposals/${id}/duplicate`, "POST");
       router.push(`/propostas/${p.id}`);
     } catch (e) {
-      setToast({ message: errMessage(locale, e instanceof ApiError ? e.code : "internal"), tone: "err" });
+      setToast({ message: apiMessage(locale, e), tone: "err" });
     } finally {
       setBusy(false);
     }
@@ -70,7 +70,7 @@ export function ProposalsList({ items, counts, total, page, q, status, locale }:
       setToast({ message: u.proposalDeleted, actionLabel: t.createProposal, actionHref: "/propostas/nova" });
       router.refresh();
     } catch (e) {
-      setToast({ message: errMessage(locale, e instanceof ApiError ? e.code : "internal"), tone: "err" });
+      setToast({ message: apiMessage(locale, e), tone: "err" });
       setDeleting(null);
     } finally {
       setBusy(false);
@@ -83,7 +83,7 @@ export function ProposalsList({ items, counts, total, page, q, status, locale }:
         <span className="ibox"><FileText aria-hidden="true" /></span>
         <h2>{t.noProposals}</h2>
         <p className="muted" style={{ maxWidth: 420 }}>{t.noProposalsBody}</p>
-        <Link href="/propostas/nova" className="btn btn-primary"><Plus aria-hidden="true" />{t.createProposal}</Link>
+        <Link href="/propostas/nova" className="btn btn-primary"><Plus aria-hidden="true" />{t.newProposal}</Link>
       </div>
     );
   }
@@ -206,7 +206,7 @@ export function ProposalsList({ items, counts, total, page, q, status, locale }:
           </table>
         </div>
       )}
-      <Pager base="/propostas" params={{ q, status }} page={page} total={total} labels={{ prev: u.prev, next: u.next, of: u.of }} />
+      <Pager base="/propostas" params={{ q, status }} page={page} total={total} labels={{ nav: u.pagination, prev: u.prev, next: u.next, of: u.of }} />
       <ConfirmDialog
         open={!!deleting}
         title={u.confirmTitle}

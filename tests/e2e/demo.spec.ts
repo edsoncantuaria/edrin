@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { setPortuguese } from "./helpers";
 
 test("demo pública: sem conta, preenche, baixa o PDF e ele entra na lista da sessão", async ({ page }) => {
+  await setPortuguese(page);
   await page.goto("/");
-  await page.getByRole("link", { name: "Gerar PDF sem conta" }).first().click();
+  await page.getByRole("link", { name: "Ver demonstração" }).first().click();
   await page.waitForURL("**/demo");
   await expect(page.getByRole("heading", { name: /sem criar conta/ })).toBeVisible();
   await expect(page.getByLabel("Cliente (nome)")).toHaveValue("Marina Duarte");
@@ -28,6 +30,7 @@ test("demo pública: sem conta, preenche, baixa o PDF e ele entra na lista da se
 });
 
 test("demo pública: sem cliente, o baixar trava e diz o que falta", async ({ page }) => {
+  await setPortuguese(page);
   await page.goto("/demo");
   await page.getByLabel("Cliente (nome)").fill("");
   await page.getByLabel("Empresa").fill("");

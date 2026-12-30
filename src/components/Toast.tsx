@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import Link from "next/link";
-import { X } from "lucide-react";
+import { X } from "@/components/Icon";
 
 export type ToastState = {
   message: string;
@@ -16,7 +16,7 @@ export function Toast({
   toast,
   closeLabel,
   onClose,
-  durationMs = 5000,
+  durationMs = 4000,
 }: {
   toast: ToastState;
   closeLabel: string;
@@ -24,7 +24,7 @@ export function Toast({
   durationMs?: number;
 }) {
   useEffect(() => {
-    if (!toast) return;
+    if (!toast || toast.tone === "err") return; // erro fica até ser fechado
     const id = setTimeout(onClose, durationMs);
     return () => clearTimeout(id);
   }, [toast, durationMs, onClose]);

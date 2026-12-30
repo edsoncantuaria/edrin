@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookMarked, MoreVertical, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { BookMarked, MoreVertical, Pencil, Plus, Search, Trash2, X } from "@/components/Icon";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Modal } from "./Modal";
 import { Pager } from "./Pager";
@@ -10,7 +10,7 @@ import { Select } from "./Inputs";
 import { Toast, type ToastState } from "./Toast";
 import { api, ApiError } from "@/lib/client";
 import { formatMoney } from "@/lib/money";
-import { errMessage, tr } from "@/lib/i18n";
+import { tr, apiMessage } from "@/lib/i18n";
 import { tu } from "@/lib/i18n-ui";
 import type { Locale } from "@/lib/types";
 
@@ -47,7 +47,7 @@ export function TemplatesList({ templates, total, page, q, locale }: { templates
       setToast({ message: u.templateDeleted });
       router.refresh();
     } catch (x) {
-      setToast({ message: errMessage(locale, x instanceof ApiError ? x.code : "internal"), tone: "err" });
+      setToast({ message: apiMessage(locale, x), tone: "err" });
       setDeletingId(null);
     } finally {
       setBusy(false);
@@ -59,7 +59,7 @@ export function TemplatesList({ templates, total, page, q, locale }: { templates
     try {
       const r = await api<{ id: string }>("/api/templates", "POST", { name, from });
       router.push(`/modelos/${r.id}`);
-    } catch (x) { setErr(errMessage(locale, x instanceof ApiError ? x.code : "internal")); setBusy(false); }
+    } catch (x) { setErr(apiMessage(locale, x)); setBusy(false); }
   }
 
   return (
@@ -125,7 +125,7 @@ export function TemplatesList({ templates, total, page, q, locale }: { templates
               ))}
             </div>
           )}
-          <Pager base="/modelos" params={{ q }} page={page} total={total} labels={{ prev: u.prev, next: u.next, of: u.of }} />
+          <Pager base="/modelos" params={{ q }} page={page} total={total} labels={{ nav: u.pagination, prev: u.prev, next: u.next, of: u.of }} />
         </>
       )}
 

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Copy, Download, ExternalLink } from "lucide-react";
+import { Copy, Download, ExternalLink } from "@/components/Icon";
 import { tu } from "@/lib/i18n-ui";
 import { formatMoney } from "@/lib/money";
 import type { ChargeView } from "@/lib/service/charges";
@@ -23,7 +23,7 @@ export function PublicCharges({ token, charges, locale }: { token: string; charg
       <h2 id="pub-charges">{u.chargePublicTitle}</h2>
       <ul className="stack" style={{ listStyle: "none", margin: 0, padding: 0, gap: 10 }}>
         {visible.map((c) => (
-          <li key={c.id} className="stack" style={{ gap: 8, padding: 12, border: "1px solid var(--border)", borderRadius: "var(--r-md)" }}>
+          <li key={c.id} className="stack" style={{ gap: 8, padding: 12, border: "1px solid var(--fio)", borderRadius: "var(--r-controle)" }}>
             <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
               <span>
                 <b>{u.chargeInstallment(c.installmentNo, c.installmentTotal)}</b> · <span className="num">{formatMoney(c.amountCents, locale, c.currency)}</span>

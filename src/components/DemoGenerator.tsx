@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { Download, Plus, Trash2 } from "lucide-react";
+import { Download, Plus, Trash2 } from "@/components/Icon";
 import { IntInput, MoneyInput, PhotoField, QtyInput, Select } from "@/components/Inputs";
 import { PdfPreview, buildPdf } from "@/components/PdfPreview";
 import { demoDoc, demoFileName, demoProblems, exampleDemo, pushRecent, type DemoRecent, type DemoState } from "@/lib/demo";
@@ -147,7 +147,7 @@ export function DemoGenerator({ locale }: { locale: Locale }) {
           <div className="grid2">
             <div className="f"><span className="lbl">{t.language}</span>
               <Select ariaLabel={t.language} value={s.data.lang}
-                options={[{ value: "pt-BR", label: "Português" }, { value: "en", label: "English" }]}
+                options={[{ value: "pt-BR", label: "Português" }, { value: "en", label: "English" }, { value: "es", label: "Español" }]}
                 onChange={(v) => { const lang = v as Locale; setData({ lang, currency: defaultCurrency(lang) }); }} /></div>
             <div className="f"><span className="lbl">{t.palette}</span>
               <Select ariaLabel={t.palette} value={s.data.palette}

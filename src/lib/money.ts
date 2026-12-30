@@ -1,4 +1,5 @@
 // Dinheiro em centavos inteiros. Nunca float. Arredondamento half-up, uma vez por operação.
+import { intlTag, type Locale } from "./types";
 
 /** a*b/den arredondado half-up, para inteiros não negativos. */
 export function mulDiv(a: number, b: number, den: number): number {
@@ -70,8 +71,8 @@ export function calculate(input: CalcInput): CalcResult {
   return { lines, subtotalCents, discountCents, taxCents, totalCents, entryCents, installments };
 }
 
-export function formatMoney(cents: number, locale: "pt-BR" | "en", currency = "BRL"): string {
-  return new Intl.NumberFormat(locale === "pt-BR" ? "pt-BR" : "en-US", { style: "currency", currency }).format(cents / 100);
+export function formatMoney(cents: number, locale: Locale, currency = "BRL"): string {
+  return new Intl.NumberFormat(intlTag(locale), { style: "currency", currency }).format(cents / 100);
 }
 
 /** "1.234,56" ou "1234.56" -> centavos; null se inválido. */

@@ -1,10 +1,10 @@
 "use client";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Download, ExternalLink, ShieldCheck, Trash2, Upload } from "lucide-react";
+import { Download, ExternalLink, ShieldCheck, Trash2, Upload } from "@/components/Icon";
 import { Acc } from "./Acc";
 import { api, ApiError } from "@/lib/client";
-import { dateFmt, errMessage } from "@/lib/i18n";
+import { dateFmt, apiMessage } from "@/lib/i18n";
 import { tu } from "@/lib/i18n-ui";
 import type { Locale } from "@/lib/types";
 import type { ExternalSignature } from "@/lib/service/external";
@@ -23,11 +23,11 @@ export function ExternalSign({ proposalId, locale, current }: { proposalId: stri
       const res = await fetch(base, { method: "POST", headers: { "Content-Type": "application/pdf", "X-Filename": encodeURIComponent(file.name) }, body: file });
       if (!res.ok) { const j = (await res.json().catch(() => ({}))) as { error?: string }; throw new ApiError(res.status, j.error ?? "internal"); }
       router.refresh();
-    } catch (x) { setErr(errMessage(locale, x instanceof ApiError ? x.code : "internal")); } finally { setBusy(false); if (input.current) input.current.value = ""; }
+    } catch (x) { setErr(apiMessage(locale, x)); } finally { setBusy(false); if (input.current) input.current.value = ""; }
   }
   async function remove() {
     setBusy(true); setErr("");
-    try { await api(base, "DELETE"); router.refresh(); } catch (x) { setErr(errMessage(locale, x instanceof ApiError ? x.code : "internal")); } finally { setBusy(false); }
+    try { await api(base, "DELETE"); router.refresh(); } catch (x) { setErr(apiMessage(locale, x)); } finally { setBusy(false); }
   }
 
   return (

@@ -48,3 +48,16 @@ export function maskEmail(e: string): string {
   if (!d) return "";
   return `${u.slice(0, 2)}${"*".repeat(Math.max(1, u.length - 2))}@${d}`;
 }
+
+/** Telefone brasileiro formatado; número internacional (com +) fica como foi digitado. */
+export function formatPhone(raw: string): string {
+  const v = raw.trim();
+  if (v.startsWith("+")) return v;
+  const d = digits(v);
+  if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+  if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return v;
+}
+
+/** Vazio ou de 8 a 15 dígitos, com os separadores usuais. */
+export const isPhone = (raw: string): boolean => !raw.trim() || (/^\+?[\d\s().-]+$/.test(raw.trim()) && digits(raw).length >= 8 && digits(raw).length <= 15);

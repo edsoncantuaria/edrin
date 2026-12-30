@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/lexend/wght.css";
+import "@fontsource-variable/albert-sans/wght.css";
 import "./globals.css";
 import { getLocale, getTheme } from "@/lib/locale";
 import { tr } from "@/lib/i18n";
@@ -20,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#182230",
+  themeColor: "#28243D",
   width: "device-width",
   initialScale: 1,
 };

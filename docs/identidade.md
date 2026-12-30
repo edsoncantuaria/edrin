@@ -1,3 +1,19 @@
+# Identidade: Duas Vias
+
+Formulário em duas vias: a branca é de quem emite, a lilás é a cópia do cliente, separadas por picote. Fonte dos tokens: `design/tokens.json`.
+
+- Cor: lilás `#C4B8F5`, lilás suave `#F1EDFF`, tinta `#28243D`, fundo `#F4F4F8`; temas automático, claro e escuro.
+- Tipografia: Lexend nos títulos, Albert Sans na interface, números tabulares. Os PDFs usam Hanken Grotesk.
+- Forma: raio 8px em controles e 12px em painéis; sombra só em camadas flutuantes.
+- Navegação: barra lateral com grupos (trilho no editor, compacta no tablet), gaveta no celular, conta no menu do avatar.
+- Ícones: IBM Carbon (Apache-2.0).
+- Marca: duas folhas sobrepostas com a letra E. Gerada por `npm run logo`.
+- Movimento: somente transform e opacity, desligado com redução de movimento.
+- PDF: versões enviadas antes desta identidade continuam renderizando com as cores originais.
+
+As seções abaixo são registro histórico de identidades anteriores.
+
+---
 # Identidade — renovação 17/42 (21/12/2026)
 
 Mesa de fechamento: ardósia azulada profunda `#182230` na faixa superior e na landing, papel frio acinzentado `#EEF1F5` no trabalho, folha A4 branca central, cobalto contido `#1D4ED8` em ação primária/foco/aceite (verde só pago/aceito, âmbar só vencimento próximo, vermelho só erro/vencido). DM Sans Variable (@fontsource-variable, peso máximo 600, números tabulares), raio 4–6px, sem sombra decorativa. Navegação em faixa superior fina com destinos em texto sem contadores + busca; editor em seções + folha A4 + inspetor colapsável com estado lembrado; barra inferior no celular. Ícone próprio a partir de FileSignature (lucide-react) em quadrado ardósia/cobalto. Landing com prova interativa de interface real (montar folha, link, aceite, cobranças, cálculo real) e capturas reais do sistema; nenhuma ilustração inventada. Animação-assinatura: régua de fechamento desliza e selo de aceite assenta na folha, só transform/opacity, desligada em prefers-reduced-motion. O texto histórico abaixo descreve a identidade anterior (tinta editorial/creme/vermelho de revisão/Hanken), substituída nesta renovação.

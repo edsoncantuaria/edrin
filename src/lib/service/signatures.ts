@@ -5,6 +5,8 @@ import { addDays, nowIso } from "@/lib/clock";
 import { canonical, newId, secret, sha256 } from "@/lib/crypto";
 import { assertCanDeliver, sendMail } from "@/lib/mail";
 import { badRequest, conflict, AppError } from "./errors";
+import { tm } from "@/lib/i18n-mail";
+import type { Locale } from "@/lib/types";
 
 export type Role = "issuer" | "client";
 export const METHOD_ISSUER = "conta_e_senha";
@@ -69,7 +71,7 @@ export const listSignatures = (db: Db, versionId: string): SignatureView[] =>
 // ---- Assinatura do cliente: código de 6 dígitos por e-mail ----
 const codeHash = (challengeId: string, code: string): string => createHmac("sha256", secret()).update(`${challengeId}:${code}`).digest("hex");
 
-export type VersionForSigning = { id: string; status: string; doc_hash: string | null; pnumber: number; version: number; client: { name: string; email: string } };
+export type VersionForSigning = { id: string; lang: Locale; status: string; doc_hash: string | null; pnumber: number; version: number; client: { name: string; email: string } };
 
 export async function requestClientCode(db: Db, v: VersionForSigning, input: { name: string; document: string }): Promise<{ challengeId: string; emailMasked: string }> {
   const name = input.name.trim().replace(/\s+/g, " ");
@@ -87,8 +89,8 @@ export async function requestClientCode(db: Db, v: VersionForSigning, input: { n
   );
   await sendMail({
     to: v.client.email,
-    subject: `Código para assinar a proposta nº ${v.pnumber}`,
-    text: `Seu código de assinatura é ${code}.\n\nEle vale por 10 minutos. Use-o na página da proposta para assinar eletronicamente como ${name} (documento ${maskTaxId(input.document)}).\nSe você não pediu este código, ignore esta mensagem e não o repasse a ninguém.`,
+    subject: tm(v.lang).signSubject(v.pnumber),
+    text: tm(v.lang).signText(code, name, maskTaxId(input.document)),
   });
   return { challengeId: id, emailMasked: maskEmail(v.client.email) };
 }

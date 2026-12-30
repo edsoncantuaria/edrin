@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useId } from "react";
+import { useDialog } from "./useDialog";
 
 export function ConfirmDialog({
   open,
@@ -22,17 +23,8 @@ export function ConfirmDialog({
   onConfirm: () => void | Promise<void>;
   onCancel: () => void;
 }) {
-  const cancelRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    cancelRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !busy) onCancel();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, busy, onCancel]);
+  const id = useId();
+  const box = useDialog<HTMLDivElement>(open, () => { if (!busy) onCancel(); });
 
   if (!open) return null;
 
@@ -41,15 +33,15 @@ export function ConfirmDialog({
       className="modal-backdrop"
       role="alertdialog"
       aria-modal="true"
-      aria-labelledby="confirm-title"
-      aria-describedby="confirm-desc"
+      aria-labelledby={`${id}-t`}
+      aria-describedby={`${id}-d`}
       onClick={() => { if (!busy) onCancel(); }}
     >
-      <div className="card card-xl stack modal-box" onClick={(e) => e.stopPropagation()}>
-        <h2 id="confirm-title" style={{ margin: 0 }}>{title}</h2>
-        <p id="confirm-desc" className="muted" style={{ margin: 0 }}>{message}</p>
-        <div className="row" style={{ justifyContent: "flex-end", marginTop: 8 }}>
-          <button ref={cancelRef} type="button" className="btn btn-ghost" disabled={busy} onClick={onCancel}>
+      <div ref={box} className="modal-box modal-confirm stack" onClick={(e) => e.stopPropagation()}>
+        <h2 id={`${id}-t`}>{title}</h2>
+        <p id={`${id}-d`} className="muted">{message}</p>
+        <div className="modal-foot">
+          <button data-autofocus type="button" className="btn btn-ghost" disabled={busy} onClick={onCancel}>
             {cancelLabel}
           </button>
           <button

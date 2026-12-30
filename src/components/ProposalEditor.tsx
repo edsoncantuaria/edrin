@@ -2,15 +2,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Copy, Download, Mail, MessageCircle, MoreHorizontal, PanelRightClose, PanelRightOpen, Plus, Send, Trash2 } from "lucide-react";
+import { Copy, Download, Mail, MessageCircle, MoreHorizontal, PanelRightClose, PanelRightOpen, Plus, Send, Trash2 } from "@/components/Icon";
 import { Checkbox, IntInput, MoneyInput, PctInput, QtyInput, Select, Tooltip } from "./Inputs";
 import { buildPdf, PdfPreview } from "./PdfPreview";
+import { CatalogDialog, ClientDialog } from "./QuickCreate";
 import { Acc } from "./Acc";
 import { Flag } from "./Flag";
 import { StatusPill } from "./StatusPill";
 import { api, ApiError } from "@/lib/client";
 import { followUpMessage } from "@/lib/followup";
-import { dateFmt, errMessage, tr } from "@/lib/i18n";
+import { dateFmt, tr, apiMessage } from "@/lib/i18n";
 import { clausePresets, tx } from "@/lib/i18n-extra";
 import { tu } from "@/lib/i18n-ui";
 import { proposalProblems } from "@/lib/validate";
@@ -82,7 +83,9 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
   const [askDelete, setAskDelete] = useState(false);
   const [catalogPick, setCatalogPick] = useState("");
   const [clientList, setClientList] = useState(clients);
-  const [newClient, setNewClient] = useState<{ name: string; email: string } | null>(null);
+  const [dialog, setDialog] = useState<"client" | "editClient" | "item" | null>(null);
+  const [catalogList, setCatalogList] = useState(catalog);
+  const [tab, setTab] = useState<"content" | "document" | "history">("content");
   const [signing, setSigning] = useState<null | "send" | "extend">(null);
   const [pw, setPw] = useState("");
   const [otp, setOtp] = useState("");
@@ -119,7 +122,7 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
   const link = v.token ? `${base}/p/${v.token}` : "";
 
   // trocar o idioma leva a moeda padrão dele, mas só se a pessoa não tinha escolhido outra
-  const setLang = useCallback((lang: "pt-BR" | "en") => setData((d) => ({ ...d, lang, currency: d.currency === defaultCurrency(d.lang) ? defaultCurrency(lang) : d.currency })), []);
+  const setLang = useCallback((lang: Locale) => setData((d) => ({ ...d, lang, currency: d.currency === defaultCurrency(d.lang) ? defaultCurrency(lang) : d.currency })), []);
   const set = useCallback(<K extends keyof ProposalData>(k: K, val: ProposalData[K]) => setData((d) => ({ ...d, [k]: val })), []);
   const setItem = (i: number, patch: Partial<ProposalData["items"][number]>) => setData((d) => ({ ...d, items: d.items.map((it, j) => (j === i ? { ...it, ...patch } : it)) }));
 
@@ -156,6 +159,7 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
   const money = (c: number) => formatMoney(c, data.lang, data.currency);
 
   const doc: DocProps = {
+    legacy: v.legacyRender,
     data: draft ? data : v.data, number: proposal.number, version: v.version,
     clientName: v.data.snapshot?.client.name ?? client?.name ?? "—", clientCompany: v.data.snapshot?.client.company ?? client?.company,
     issuerName: v.data.snapshot?.issuer.name ?? issuer.name, issuerEmail: v.data.snapshot?.issuer.email ?? issuer.email,
@@ -166,19 +170,19 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
   async function act(fn: () => Promise<unknown>, after?: () => void) {
     setBusy(true); setMsg("");
     try { await fn(); after?.(); router.refresh(); }
-    catch (e) { setMsg(errMessage(locale, e instanceof ApiError ? e.code : "internal")); }
+    catch (e) { setMsg(apiMessage(locale, e)); }
     finally { setBusy(false); }
   }
 
   function handleAccToggle(id: string, open: boolean) {
     setOpenId((prev) => (open ? id : prev === id ? "" : prev));
   }
-  function openSection(id: string) {
+  function openSection(id: string) { setTab("content");
     setEnvioMenu(false);
     setOpenId(id);
     setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "smooth" }), 0);
   }
-  function focusField(field: string) {
+  function focusField(field: string) { setTab("content");
     setOpenId(sectionOf(field));
     setTimeout(() => {
       const el = document.querySelector<HTMLElement>(`[data-field="${field}"]`) ?? document.getElementById(sectionOf(field));
@@ -264,10 +268,10 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
               )}
             </div>
           )}
-          <Tooltip label={inspectorOpen ? (locale === "en" ? "Collapse sheet inspector" : "Recolher inspetor") : (locale === "en" ? "Open sheet inspector" : "Abrir inspetor")} align="right">
-            <button type="button" className="btn btn-sm" onClick={toggleInspector} aria-pressed={inspectorOpen} aria-label={inspectorOpen ? (locale === "en" ? "Collapse sheet inspector" : "Recolher inspetor") : (locale === "en" ? "Open sheet inspector" : "Abrir inspetor")}>
+          <Tooltip label={inspectorOpen ? tu(locale).inspectorCollapse : tu(locale).inspectorOpen} align="right">
+            <button type="button" className="btn btn-sm inspector-btn" onClick={toggleInspector} aria-pressed={inspectorOpen} aria-label={inspectorOpen ? tu(locale).inspectorCollapse : tu(locale).inspectorOpen}>
               {inspectorOpen ? <PanelRightClose size={16} aria-hidden="true" /> : <PanelRightOpen size={16} aria-hidden="true" />}
-              <span className="inspector-btn-txt">{locale === "en" ? "Inspector" : "Inspetor"}</span>
+              <span className="inspector-btn-txt">{tu(locale).inspector}</span>
             </button>
           </Tooltip>
           <button className={draft && !template ? "btn" : "btn btn-primary"} onClick={download}><Download aria-hidden="true" />{t.downloadPdf}</button>
@@ -311,22 +315,15 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
       {!draft && <div className="banner info">{t.locked}</div>}
       {!draft && !template && v.docHash && <ExternalSign proposalId={proposal.id} locale={locale} current={external} />}
       {v.status === "aceita" && acceptance && <div className="banner ok"><b>{t.acceptedBy(acceptance.name)}</b> · {dateFmt(locale, acceptance.signedAt, true)} · <a href={`/verificar/${acceptance.code}`}>{x.ver_title}</a></div>}
-      {v.status === "aceita" && !template && charges.length > 0 && (
-        <ChargesPanel
-          charges={charges}
-          locale={locale}
-          providerReady={providerReady}
-          meta={{
-            proposalNumber: proposal.number,
-            proposalTitle: data.title,
-            clientName: doc.clientName,
-            issuerName: doc.issuerName,
-          }}
-        />
-      )}
       {v.status === "recusada" && <div className="banner no">{t.declinedBecause}: {v.declineReason || "—"}</div>}
 
-      <div className={`editor${inspectorOpen ? " has-inspector" : " no-inspector"}`}>
+      <div className="tabs editor-tabs" role="group" aria-label={tu(locale).editorTabs}>
+        {(["content", "document", "history"] as const).filter((k) => !template || k !== "history").map((k) => (
+          <button key={k} type="button" className="tab" aria-pressed={tab === k} onClick={() => setTab(k)}>{k === "content" ? tu(locale).tabContent : k === "document" ? tu(locale).tabDocument : tu(locale).tabHistory}</button>
+        ))}
+      </div>
+
+      <div className={`editor${inspectorOpen ? " has-inspector" : " no-inspector"}`} data-tab={tab}>
         <div className="editor-col">
           {!draft && (
             <>
@@ -371,14 +368,14 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
                 </div>
                 <ul className="timeline">{proposal.versions.map((x) => <li key={x.id}><span>{t.version} {x.version}</span><span className="row"><StatusPill status={x.status} locale={locale} /></span></li>)}</ul>
                 {versionDiff && (
-                  <div className="stack" style={{ gap: 6, paddingTop: 8, borderTop: "1px solid var(--border)", fontSize: 13 }}>
+                  <div className="stack" style={{ gap: 6, paddingTop: 8, borderTop: "1px solid var(--fio)", fontSize: 13 }}>
                     <b>{tu(locale).diffTitle(versionDiff.fromVersion, versionDiff.toVersion)}</b>
                     <span className="num">
                       {formatMoney(versionDiff.diff.fromTotalCents, locale, data.currency)} → <b>{formatMoney(versionDiff.diff.toTotalCents, locale, data.currency)}</b>
                       {versionDiff.diff.deltaCents !== 0 && ` (${versionDiff.diff.deltaCents > 0 ? "+" : "−"}${formatMoney(Math.abs(versionDiff.diff.deltaCents), locale, data.currency)})`}
                     </span>
-                    {versionDiff.diff.addedItems.length > 0 && <span style={{ color: "var(--success)" }}>{tu(locale).diffAdded}: {versionDiff.diff.addedItems.join(", ")}</span>}
-                    {versionDiff.diff.removedItems.length > 0 && <span style={{ color: "var(--destructive)" }}>{tu(locale).diffRemoved}: {versionDiff.diff.removedItems.join(", ")}</span>}
+                    {versionDiff.diff.addedItems.length > 0 && <span style={{ color: "var(--ok)" }}>{tu(locale).diffAdded}: {versionDiff.diff.addedItems.join(", ")}</span>}
+                    {versionDiff.diff.removedItems.length > 0 && <span style={{ color: "var(--falha)" }}>{tu(locale).diffRemoved}: {versionDiff.diff.removedItems.join(", ")}</span>}
                     {versionDiff.diff.changedItems.length > 0 && (
                       <span>{tu(locale).diffChanged}: {versionDiff.diff.changedItems.map((c) => `${c.name} (${formatMoney(c.fromCents, locale, data.currency)} → ${formatMoney(c.toCents, locale, data.currency)})`).join("; ")}</span>
                     )}
@@ -398,20 +395,8 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
                   <div className="f"><label htmlFor="tplname">{tu(locale).templateName}</label><input id="tplname" className="in" value={tplTitle} maxLength={120} onChange={(e) => setTplTitle(e.target.value)} /><span className="hint">{tu(locale).templateHint}</span></div>
                 ) : (<>
                 <div className="f"><label htmlFor="client">{t.chooseClient}</label>
-                  <Select id="client" field="client" invalid={bad("client")} ariaLabel={t.chooseClient} value={clientId} onChange={setClientId} options={[{ value: "", label: t.noClient }, ...clientList.map((c) => ({ value: c.id, label: c.company ? `${c.name} · ${c.company}` : c.name }))]} /></div>
-                {newClient ? (
-                  <div className="grid2">
-                    <div className="f"><label htmlFor="nc-name">{t.name}</label><input id="nc-name" className="in" value={newClient.name} maxLength={160} onChange={(e) => setNewClient({ ...newClient, name: e.target.value })} /></div>
-                    <div className="f"><label htmlFor="nc-email">{t.email}</label><input id="nc-email" type="email" className="in" value={newClient.email} onChange={(e) => setNewClient({ ...newClient, email: e.target.value })} /></div>
-                    <div className="row" style={{ gridColumn: "1 / -1" }}>
-                      <button className="btn btn-sm btn-primary" disabled={!newClient.name.trim() || busy} onClick={() => act(async () => {
-                        const c = await api<{ id: string; name: string; company: string; email: string; document: string }>("/api/clients", "POST", { name: newClient.name, email: newClient.email });
-                        setClientList((l) => [...l, c]); setClientId(c.id); setNewClient(null);
-                      })}>{t.save}</button>
-                      <button className="btn btn-sm btn-ghost" onClick={() => setNewClient(null)}>{t.cancel}</button>
-                    </div>
-                  </div>
-                ) : <div className="row"><button className="btn btn-sm" onClick={() => setNewClient({ name: "", email: "" })}><Plus aria-hidden="true" />{t.newClient}</button></div>}
+                  <Select id="client" field="client" invalid={bad("client")} ariaLabel={t.chooseClient} value={clientId} onChange={setClientId} createLabel={tu(locale).newClientOption} onCreate={() => setDialog("client")} options={[{ value: "", label: t.noClient }, ...clientList.map((c) => ({ value: c.id, label: c.company ? `${c.name} · ${c.company}` : c.name }))]} /></div>
+                {clientId && !clientList.find((c) => c.id === clientId)?.email && <div className="row"><button type="button" className="btn btn-sm" onClick={() => setDialog("editClient")}>{tu(locale).editClientEmail}</button></div>}
                 </>)}
                 <div className="f"><label htmlFor="title">{t.proposalTitle}</label><input id="title" data-field="title" aria-invalid={bad("title")} className="in" value={data.title} maxLength={200} onChange={(e) => set("title", e.target.value)} /></div>
                 <div className="f"><label htmlFor="scope">{t.scope}</label><textarea id="scope" className="in" value={data.scope} maxLength={8000} onChange={(e) => set("scope", e.target.value)} /></div>
@@ -468,11 +453,11 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
                   </div>
                 ))}
                 <div className="row">
-                  <Select ariaLabel={t.addFromCatalog} style={{ flex: 1, minWidth: 180 }} value={catalogPick} onChange={(v) => {
-                    const c = catalog.find((x) => x.id === v);
+                  <Select ariaLabel={t.addFromCatalog} createLabel={tu(locale).newItemOption} onCreate={() => setDialog("item")} style={{ flex: 1, minWidth: 180 }} value={catalogPick} onChange={(v) => {
+                    const c = catalogList.find((x) => x.id === v);
                     if (c) set("items", [...data.items, { name: c.name, description: c.description, unit: c.unit, group: "", optional: false, qtyH: 100, priceCents: c.priceCents }]);
                     setCatalogPick("");
-                  }} options={[{ value: "", label: t.addFromCatalog }, ...catalog.map((c) => ({ value: c.id, label: `${c.name} · ${formatMoney(c.priceCents, locale, data.currency)}` }))]} />
+                  }} options={[{ value: "", label: t.addFromCatalog }, ...catalogList.map((c) => ({ value: c.id, label: `${c.name} · ${formatMoney(c.priceCents, locale, data.currency)}` }))]} />
                   <button className="btn" onClick={() => set("items", [...data.items, { name: "", description: "", unit: "", group: "", optional: false, qtyH: 100, priceCents: 0 }])}><Plus aria-hidden="true" />{t.addBlank}</button>
                 </div>
 
@@ -536,12 +521,13 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
                 <Checkbox checked={data.showAbout} onChange={(c) => set("showAbout", c)}>{x.showAbout}</Checkbox>
               </Acc>
 
-              <Acc id="s-pdf" title={t.pdfSection} hint={`${data.lang === "en" ? "EN" : "PT"} · ${data.currency} · ${data.palette === "tinta" ? t.paletteDark : t.paletteMain}`} open={openId === "s-pdf"} onToggle={handleAccToggle}>
+              <Acc id="s-pdf" title={t.pdfSection} hint={`${{ en: "EN", "pt-BR": "PT", es: "ES" }[data.lang]} · ${data.currency} · ${data.palette === "tinta" ? t.paletteDark : t.paletteMain}`} open={openId === "s-pdf"} onToggle={handleAccToggle}>
                 <div className="row">
                   <div className="stack" style={{ gap: 6 }}><span className="lbl">{t.language}</span>
                     <div className="seg" role="group" aria-label={t.language}>
                       <button aria-pressed={data.lang === "pt-BR"} aria-label="BR — Português (Brasil)" onClick={() => setLang("pt-BR")}><Flag locale="pt-BR" />BR</button>
                       <button aria-pressed={data.lang === "en"} aria-label="EN — English (US)" onClick={() => setLang("en")}><Flag locale="en" />EN</button>
+                      <button aria-pressed={data.lang === "es"} aria-label="ES — Español" onClick={() => setLang("es")}><Flag locale="es" />ES</button>
                     </div></div>
                   <div className="stack" style={{ gap: 6 }}><span className="lbl">{tu(locale).currencyLabel}</span>
                     <div className="seg" role="group" aria-label={tu(locale).currencyLabel}>
@@ -559,9 +545,22 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
             </>
           )}
 
+          {v.status === "aceita" && !template && charges.length > 0 && (
+        <div className="hist"><ChargesPanel
+          charges={charges}
+          locale={locale}
+          providerReady={providerReady}
+          meta={{
+            proposalNumber: proposal.number,
+            proposalTitle: data.title,
+            clientName: doc.clientName,
+            issuerName: doc.issuerName,
+          }}
+        /></div>
+      )}
           {!template && <AttachmentsPanel proposalId={proposal.id} initial={attachments} locale={locale} />}
 
-          {!template && <section className="card stack" aria-labelledby="hist">
+          {!template && <section className="card stack hist" aria-labelledby="hist">
             <h2 id="hist">{t.history}</h2>
             <ul className="timeline">
               {events.map((e) => <li key={e.id}><span>{(t as unknown as Record<string, string>)[`ev_${e.type}`] ?? e.type}{e.version ? ` (v${e.version})` : ""}</span><span className="hint num">{dateFmt(locale, e.at, true)}</span></li>)}
@@ -569,7 +568,7 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
           </section>}
 
           {!template && (comments.length > 0 || !draft) && (
-            <section className="card stack" aria-labelledby="cm">
+            <section className="card stack hist" aria-labelledby="cm">
               <h2 id="cm">{t.comments}</h2>
               {comments.length === 0 ? (
                 <p className="hint" style={{ margin: 0 }}>{t.noComments}</p>
@@ -625,9 +624,9 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
         </div>
 
         {inspectorOpen && (
-          <aside className="editor-inspector card stack" aria-label={locale === "en" ? "Closing inspector" : "Inspetor de fechamento"}>
+          <aside className="editor-inspector card stack" aria-label={tu(locale).inspectorLabel}>
             <div className="inspector-head">
-              <b>{locale === "en" ? "Closing summary" : "Resumo da folha"}</b>
+              <b>{tu(locale).closingSummary}</b>
               <span className="hint num">#{proposal.number} · v{v.version}</span>
             </div>
             <div className="inspector-total">
@@ -643,7 +642,7 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
             </dl>
             {calc.installments.length > 0 && (
               <div className="stack" style={{ gap: 6 }}>
-                <span className="lbl">{locale === "en" ? "Installment schedule" : "Parcelas previstas"}</span>
+                <span className="lbl">{tu(locale).installmentSchedule}</span>
                 <ol className="inspector-inst num">
                   {calc.installments.slice(0, 6).map((amt, idx) => (
                     <li key={idx}>
@@ -658,8 +657,8 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
               </div>
             )}
             {draft && (
-              <div className="stack" style={{ gap: 6, paddingTop: 8, borderTop: "1px solid var(--border)" }}>
-                <span className="lbl">{locale === "en" ? "Quick jump" : "Ir para seção"}</span>
+              <div className="stack" style={{ gap: 6, paddingTop: 8, borderTop: "1px solid var(--fio)" }}>
+                <span className="lbl">{tu(locale).quickJump}</span>
                 <div className="inspector-jumps">
                   <button type="button" className="chip" onClick={() => openSection("s-cl")}>{t.clientSection}</button>
                   <button type="button" className="chip" onClick={() => openSection("s-it")}>{t.valuesSection}</button>
@@ -671,6 +670,10 @@ export function ProposalEditor({ proposal, events, comments, clients, catalog, l
           </aside>
         )}
       </div>
+      <ClientDialog locale={locale} open={dialog === "client" || dialog === "editClient"} editId={dialog === "editClient" ? clientId : undefined} onClose={() => setDialog(null)}
+        onSaved={(c) => { setClientList((l) => [...l.filter((x) => x.id !== c.id), c]); setClientId(c.id); }} />
+      <CatalogDialog locale={locale} open={dialog === "item"} onClose={() => setDialog(null)}
+        onSaved={(c) => { setCatalogList((l) => [...l, c]); set("items", [...data.items, { name: c.name, description: c.description, unit: c.unit, group: "", optional: false, qtyH: 100, priceCents: c.priceCents }]); }} />
     </div>
   );
 }

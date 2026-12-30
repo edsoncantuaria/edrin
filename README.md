@@ -154,7 +154,7 @@ Issues and small fixes are welcome. For a large change, open an issue first.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). DM Sans is under the SIL OFL (via @fontsource-variable/dm-sans).
+MIT. See [LICENSE](LICENSE). Lexend and Albert Sans are under the SIL OFL (via @fontsource-variable). Icons: IBM Carbon, Apache-2.0 ([license](public/licenses/carbon-Apache-2.0.txt)).
 
 ## Privacy
 

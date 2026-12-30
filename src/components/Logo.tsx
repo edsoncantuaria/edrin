@@ -1,16 +1,10 @@
-import { FileSignature } from "lucide-react";
-
-/** Selo de marca do Edrin: ícone FileSignature (lucide-react) em quadrado ardósia/cobalto, raio 6px. */
-export function Mark({ size = 28, tone = "ink" }: { size?: number; tone?: "ink" | "paper" }) {
-  const onField = tone === "paper";
-  const iconSize = Math.max(14, Math.round(size * 0.6));
+/** Marca do Edrin: duas vias sobrepostas, com a letra E na via da frente. */
+export function Mark({ size = 28 }: { size?: number }) {
   return (
-    <span
-      className={`brand-mark${onField ? " on-dark" : ""}`}
-      style={{ width: size, height: size }}
-      aria-hidden="true"
-    >
-      <FileSignature size={iconSize} strokeWidth={2} />
-    </span>
+    <svg className="brand-mark" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <rect x="14" y="2" width="48" height="48" rx="8" fill="#28243D" stroke="#C4B8F5" strokeWidth="2" />
+      <rect x="2" y="14" width="48" height="48" rx="8" fill="#C4B8F5" stroke="#28243D" strokeWidth="2" />
+      <path fill="#28243D" d="M16 24h21v6H23v5h11v6H23v5h14v6H16z" />
+    </svg>
   );
 }

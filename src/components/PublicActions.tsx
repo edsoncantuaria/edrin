@@ -1,11 +1,11 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Download } from "lucide-react";
+import { Download } from "@/components/Icon";
 import { Checkbox } from "./Inputs";
 import { buildPdf } from "./PdfPreview";
 import { api, ApiError } from "@/lib/client";
-import { errMessage, tr } from "@/lib/i18n";
+import { tr, apiMessage } from "@/lib/i18n";
 import { tx } from "@/lib/i18n-extra";
 import { tu } from "@/lib/i18n-ui";
 import { applySelectedOptionals, calculateData, formatMoney } from "@/lib/money";
@@ -50,7 +50,7 @@ export function PublicActions({ token, locale, canRespond, doc }: { token: strin
   async function run(fn: () => Promise<unknown>, ok?: string) {
     setBusy(true); setErr(""); setMsg("");
     try { await fn(); if (ok) setMsg(ok); router.refresh(); }
-    catch (e) { setErr(errMessage(locale, e instanceof ApiError ? e.code : "internal")); }
+    catch (e) { setErr(apiMessage(locale, e)); }
     finally { setBusy(false); }
   }
   async function download() {
@@ -76,7 +76,7 @@ export function PublicActions({ token, locale, canRespond, doc }: { token: strin
               const checked = selectedOpt.includes(r.i);
               const baseCalc = calculateData(doc.data);
               return (
-                <li key={r.i} style={{ padding: 10, borderRadius: "var(--r-md)", border: "1px solid var(--border)", background: checked ? "var(--muted)" : "transparent" }}>
+                <li key={r.i} style={{ padding: 10, borderRadius: "var(--r-controle)", border: "1px solid var(--fio)", background: checked ? "var(--superficie-sutil)" : "transparent" }}>
                   <div className="row" style={{ justifyContent: "space-between", alignItems: "center", gap: 10 }}>
                     <Checkbox checked={checked} onChange={() => toggleOpt(r.i)}>
                       <span><b>{r.it.name}</b>{r.it.description && <span className="hint"> · {r.it.description}</span>}</span>
@@ -87,7 +87,7 @@ export function PublicActions({ token, locale, canRespond, doc }: { token: strin
               );
             })}
           </ul>
-          <div className="row" style={{ justifyContent: "space-between", paddingTop: 8, borderTop: "1px solid var(--border)" }}>
+          <div className="row" style={{ justifyContent: "space-between", paddingTop: 8, borderTop: "1px solid var(--fio)" }}>
             <b>{u.optUpdatedTotal}</b>
             <b className="num" data-testid="dynamic-total" style={{ fontSize: 18 }}>{money(effectiveCalc.totalCents)}</b>
           </div>

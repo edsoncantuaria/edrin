@@ -5,9 +5,13 @@ import { formatDigitableLine, parseDigitableLine } from "@/lib/boleto";
 import { getBoletoProvider, mapAsaasStatus, type ChargeStatus } from "@/lib/boleto-provider";
 import { applySelectedOptionals, calculateData } from "@/lib/money";
 import { defaultCurrency, type StoredData } from "@/lib/types";
+import { tm } from "@/lib/i18n-mail";
 import { AppError, badRequest, conflict, notFound } from "./errors";
 import { notifyOwner } from "./notifications";
 import { logEvent, ownedProposal } from "./proposals";
+
+const langOf = (db: Db, versionId: string) =>
+  (JSON.parse((db.prepare("SELECT data FROM versions WHERE id=?").get(versionId) as { data: string }).data) as StoredData).lang;
 
 export type ChargeView = {
   id: string;
@@ -285,7 +289,7 @@ export async function issueProviderBoleto(db: Db, ws: string, chargeId: string):
     externalReference: cur.id,
     amountCents: cur.amount_cents,
     dueDate: cur.due_date,
-    description: `Proposta #${info.number} — Parcela ${cur.installment_no}/${cur.installment_total}`,
+    description: tm(data.lang).chargeDescription(info.number, cur.installment_no, cur.installment_total),
     customer: { name: client.name, email: client.email, document: client.document ?? "" },
   });
 
@@ -328,8 +332,8 @@ export async function checkProviderBoleto(db: Db, ws: string, chargeId: string):
     notifyOwner(db, ws, {
       proposalId: cur.proposal_id,
       type: "charge_paid",
-      title: `Parcela ${cur.installment_no}/${cur.installment_total} paga`,
-      body: `Pagamento confirmado via ${provider.name}.`,
+      title: tm(langOf(db, cur.version_id)).paidTitle(cur.installment_no, cur.installment_total),
+      body: tm(langOf(db, cur.version_id)).paidVia(provider.name),
     });
   }
   return toView(ownedCharge(db, ws, chargeId));
@@ -392,14 +396,12 @@ export function processAsaasWebhook(
       via: "asaas",
     });
     if (nextStatus === "pago" || nextStatus === "vencido") {
+      const m = tm(langOf(db, row.version_id));
       notifyOwner(db, row.workspace_id, {
         proposalId: row.proposal_id,
         type: nextStatus === "pago" ? "charge_paid" : "charge_overdue",
-        title:
-          nextStatus === "pago"
-            ? `Parcela ${row.installment_no}/${row.installment_total} paga`
-            : `Parcela ${row.installment_no}/${row.installment_total} venceu`,
-        body: nextStatus === "pago" ? "Pagamento confirmado pelo Asaas." : `Vencimento em ${row.due_date}.`,
+        title: nextStatus === "pago" ? m.paidTitle(row.installment_no, row.installment_total) : m.overdueTitle(row.installment_no, row.installment_total),
+        body: nextStatus === "pago" ? m.paidVia("Asaas") : m.dueOn(row.due_date),
       });
     }
   }

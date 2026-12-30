@@ -16,7 +16,7 @@ test("16. clean UX: Hoje como caixa de decisões, faixa de exceções clicável 
   await page.goto("/hoje");
 
   // CTA principal verbo+objeto único no cabeçalho
-  await expect(page.locator(".page-head").getByRole("link", { name: "Criar proposta" })).toBeVisible();
+  await expect(page.locator(".page-head").getByRole("link", { name: "Nova proposta" })).toBeVisible();
   // Sem atalhos decorativos
   await expect(page.getByText("Atalhos rápidos")).toHaveCount(0);
   // Caixa de decisões do dia visível

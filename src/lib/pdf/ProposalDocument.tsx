@@ -9,6 +9,7 @@ import type { StoredData } from "@/lib/types";
 import { palettes } from "./tokens";
 
 export type DocProps = {
+  legacy?: boolean;
   data: StoredData;
   number: number;
   version: number;
@@ -32,6 +33,8 @@ export type DocProps = {
   demo?: boolean;
 };
 
+const DAYS_WORD = { en: "days", "pt-BR": "dias", es: "días" } as const;
+
 let registered = false;
 /** Registra Hanken Grotesk (TTF/WOFF estático; o react-pdf não lê variável nem WOFF2). */
 export function registerFonts(base: string): void {
@@ -47,10 +50,11 @@ export function registerFonts(base: string): void {
 export function ProposalDocument(p: DocProps) {
   const L = p.data.lang;
   const t = tr(L);
-  const c = palettes[p.data.palette];
+  // Versões enviadas antes desta identidade mantêm as cores com que foram assinadas.
+  const c = palettes[p.legacy ? (`legado-${p.data.palette}` as const) : p.data.palette];
   const calc = calculateData(p.data);
   const money = (v: number) => formatMoney(v, L, p.data.currency ?? "BRL");
-  const validity = p.draft || !p.expiresAt ? `${p.data.validityDays} ${L === "en" ? "days" : "dias"}` : dateFmt(L, p.expiresAt);
+  const validity = p.draft || !p.expiresAt ? `${p.data.validityDays} ${DAYS_WORD[L]}` : dateFmt(L, p.expiresAt);
 
   const s = StyleSheet.create({
     page: { backgroundColor: c.page, color: c.ink, fontFamily: "Hanken Grotesk", fontSize: 10, paddingTop: 54, paddingBottom: 64, paddingHorizontal: 54 },
@@ -62,7 +66,7 @@ export function ProposalDocument(p: DocProps) {
     revision: { width: 40, height: 3, backgroundColor: c.accent, marginBottom: 14 },
     title: { fontSize: 28, fontWeight: 600, lineHeight: 1.05, letterSpacing: -1 },
     forLine: { fontSize: 15, marginTop: 14, opacity: 0.8 },
-    facts: { flexDirection: "row", borderTopWidth: 1, borderTopColor: p.data.palette === "tinta" ? "#3A342A" : c.line, paddingTop: 16 },
+    facts: { flexDirection: "row", borderTopWidth: 1, borderTopColor: p.legacy && p.data.palette === "tinta" ? "#3A342A" : c.line, paddingTop: 16 },
     fact: { flexGrow: 1, flexBasis: 0 },
     factLabel: { fontSize: 9, opacity: 0.65, marginBottom: 2 },
     factValue: { fontSize: 16, fontWeight: 600 },

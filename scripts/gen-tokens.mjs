@@ -11,8 +11,7 @@ const vars = (o) => Object.entries(o).map(([k, v]) => `  --${k}: ${v};`).join("\
 const css = `/* GERADO por scripts/gen-tokens.mjs a partir de design/tokens.json. Não edite. */
 :root {
 ${vars(t.color.light)}
-${Object.entries(t.radius).map(([k, v]) => `  --r-${k}: ${v};`).join("\n")}
-${Object.entries(t.shadow).map(([k, v]) => `  --shadow-${k}: ${v};`).join("\n")}
+${[["r", t.radius], ["sombra", t.shadow], ["f", t.font], ["ease", t.ease]].flatMap(([p, o]) => Object.entries(o).map(([k, v]) => `  --${p}-${k}: ${v};`)).join("\n")}
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -30,7 +29,7 @@ ${vars(t.color.dark).replace(/^/gm, "  ")}
 const ts = `// GERADO por scripts/gen-tokens.mjs a partir de design/tokens.json. Não edite.
 export const palettes = ${JSON.stringify(t.pdf, null, 2)} as const;
 export type PaletteName = keyof typeof palettes;
-export const brand = ${JSON.stringify({ primary: t.color.light.primary, ink: t.color.light.foreground }, null, 2)} as const;
+export const brand = ${JSON.stringify({ primary: t.color.light.acento, ink: t.color.light.tinta }, null, 2)} as const;
 `;
 
 const outs = [

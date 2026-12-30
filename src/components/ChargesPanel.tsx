@@ -1,9 +1,9 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Ban, Check, Clock, Copy, Download, ExternalLink, FileUp, Printer, Receipt, RefreshCw, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Ban, Check, Clock, Copy, Download, ExternalLink, FileUp, Printer, Receipt, RefreshCw, type IconType } from "@/components/Icon";
 import { api, ApiError } from "@/lib/client";
-import { errMessage, tr } from "@/lib/i18n";
+import { tr, apiMessage } from "@/lib/i18n";
 import { tu } from "@/lib/i18n-ui";
 import { formatMoney } from "@/lib/money";
 import type { ChargeView } from "@/lib/service/charges";
@@ -13,7 +13,7 @@ import { Modal } from "./Modal";
 import type { Locale } from "@/lib/types";
 
 /** Cobrança no mesmo sistema da proposta: aberto em revisão, pago em tinta, vencido em vermelho cheio, cancelado hachurado e riscado. */
-const statusIcon: Record<ChargeView["status"], LucideIcon> = { aberto: Clock, pago: Check, vencido: AlertTriangle, cancelado: Ban };
+const statusIcon: Record<ChargeView["status"], IconType> = { aberto: Clock, pago: Check, vencido: AlertTriangle, cancelado: Ban };
 
 export function ChargesPanel({
   charges: initial,
@@ -28,7 +28,6 @@ export function ChargesPanel({
 }) {
   const t = tr(locale);
   const u = tu(locale);
-  const en = locale === "en";
   const router = useRouter();
   const [list, setList] = useState(initial);
   const [editing, setEditing] = useState<string | null>(null);
@@ -66,7 +65,7 @@ export function ChargesPanel({
       setEditing(null);
       if (res.amountMismatch) setMsg(u.chargeAmountMismatch);
     } catch (e) {
-      setErr(e instanceof ApiError ? e.message : errMessage(locale, "internal"));
+      setErr(apiMessage(locale, e));
     } finally {
       setBusyId(null);
     }
@@ -79,10 +78,10 @@ export function ChargesPanel({
       fd.append("file", file);
       const res = await fetch(`/api/charges/${c.id}/pdf`, { method: "POST", body: fd });
       const data = await res.json();
-      if (!res.ok) throw new ApiError(res.status, data.error ?? "internal", data.message ?? "Erro");
+      if (!res.ok) throw new ApiError(res.status, data.error ?? "internal", data.message);
       replace(data.charge);
     } catch (e) {
-      setErr(e instanceof ApiError ? e.message : errMessage(locale, "internal"));
+      setErr(apiMessage(locale, e));
     } finally {
       setBusyId(null);
     }
@@ -95,7 +94,7 @@ export function ChargesPanel({
       replace(res.charge);
       setPayingId(null);
     } catch (e) {
-      setErr(e instanceof ApiError ? e.message : errMessage(locale, "internal"));
+      setErr(apiMessage(locale, e));
     } finally {
       setBusyId(null);
     }
@@ -107,7 +106,7 @@ export function ChargesPanel({
       const res = await api<{ charge: ChargeView }>(`/api/charges/${c.id}/issue`, "POST");
       replace(res.charge);
     } catch (e) {
-      setErr(e instanceof ApiError ? e.message : errMessage(locale, "internal"));
+      setErr(apiMessage(locale, e));
     } finally {
       setBusyId(null);
     }
@@ -119,7 +118,7 @@ export function ChargesPanel({
       const res = await api<{ charge: ChargeView }>(`/api/charges/${c.id}/check`, "POST");
       replace(res.charge);
     } catch (e) {
-      setErr(e instanceof ApiError ? e.message : errMessage(locale, "internal"));
+      setErr(apiMessage(locale, e));
     } finally {
       setBusyId(null);
     }
@@ -150,7 +149,7 @@ export function ChargesPanel({
         </div>
         <div className="card stack" style={{ gap: 4, padding: 14 }}>
           <span className="lbl muted">{u.chargesOverdue}</span>
-          <b className="num" style={{ fontSize: 20, color: overdue > 0 ? "var(--destructive)" : "inherit" }}>{formatMoney(overdue, locale, currency)}</b>
+          <b className="num" style={{ fontSize: 20, color: overdue > 0 ? "var(--falha)" : "inherit" }}>{formatMoney(overdue, locale, currency)}</b>
         </div>
       </div>
 
@@ -241,7 +240,7 @@ export function ChargesPanel({
                 )}
                 {c.status === "pago" && (
                   <button type="button" className="btn btn-sm" onClick={() => setReceipt(c)}>
-                    <Receipt aria-hidden="true" />{en ? "Receipt" : "Recibo"}
+                    <Receipt aria-hidden="true" />{u.receipt}
                   </button>
                 )}
                 {(c.status === "pago" || c.status === "cancelado") && (
@@ -302,7 +301,7 @@ export function ChargesPanel({
       <ConfirmDialog
         open={!!canceling}
         title={u.confirmTitle}
-        message={en ? "Cancel this charge? History will be preserved." : "Cancelar esta cobrança? O histórico permanece registrado."}
+        message={u.cancelChargeAsk}
         confirmLabel={u.chargeCancel}
         cancelLabel={t.cancel}
         danger
@@ -318,7 +317,7 @@ export function ChargesPanel({
 
       <Modal
         open={!!receipt}
-        title={en ? "Payment receipt" : "Recibo de pagamento"}
+        title={u.paymentReceipt}
         closeLabel={t.close}
         onClose={() => setReceipt(null)}
       >
@@ -327,30 +326,30 @@ export function ChargesPanel({
             <dl className="kv" style={{ gap: "6px 14px" }}>
               {meta && (
                 <>
-                  <dt>{en ? "Proposal" : "Proposta"}</dt>
+                  <dt>{u.proposalWord}</dt>
                   <dd>#{meta.proposalNumber} · {meta.proposalTitle}</dd>
-                  <dt>{en ? "Issuer" : "Emissor"}</dt>
+                  <dt>{u.issuerWord}</dt>
                   <dd>{meta.issuerName}</dd>
-                  <dt>{en ? "Client" : "Cliente"}</dt>
+                  <dt>{u.clientWord}</dt>
                   <dd>{meta.clientName}</dd>
                 </>
               )}
-              <dt>{en ? "Installment" : "Parcela"}</dt>
+              <dt>{u.installmentWord}</dt>
               <dd>{u.chargeInstallment(receipt.installmentNo, receipt.installmentTotal)}</dd>
-              <dt>{en ? "Amount paid" : "Valor pago"}</dt>
+              <dt>{u.amountPaid}</dt>
               <dd className="num"><b>{formatMoney(receipt.amountCents, locale, receipt.currency)}</b></dd>
               <dt>{u.chargePaidAt}</dt>
               <dd className="num">{receipt.paidAt || "—"}</dd>
               {receipt.bankName && (
                 <>
-                  <dt>{en ? "Bank" : "Banco"}</dt>
+                  <dt>{u.bank}</dt>
                   <dd>{receipt.bankName}</dd>
                 </>
               )}
             </dl>
             <div className="row no-print">
               <button type="button" className="btn btn-primary btn-sm" onClick={() => window.print()}>
-                <Printer aria-hidden="true" />{en ? "Print receipt" : "Imprimir recibo"}
+                <Printer aria-hidden="true" />{u.printReceipt}
               </button>
               <button type="button" className="btn btn-sm btn-ghost" onClick={() => setReceipt(null)}>{t.close}</button>
             </div>

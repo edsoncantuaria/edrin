@@ -1,11 +1,13 @@
 "use client";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Download, Upload } from "lucide-react";
+import { Download, Upload } from "@/components/Icon";
 import { api, ApiError } from "@/lib/client";
-import { errMessage, tr } from "@/lib/i18n";
+import { errMessage, tr, apiMessage } from "@/lib/i18n";
 import { tx } from "@/lib/i18n-extra";
 import { tu } from "@/lib/i18n-ui";
+import { formatPhone } from "@/lib/br";
+import { maskTaxInput } from "@/lib/masks";
 import { Acc } from "./Acc";
 import { Select } from "./Inputs";
 import { Flag } from "./Flag";
@@ -22,6 +24,8 @@ export function AccountForms({ locale, name, issuerEmail, email, theme, profile,
   const x = tx(locale);
   const u = tu(locale);
   const router = useRouter();
+  const [tab, setTab] = useState<"issuer" | "security" | "prefs">("issuer");
+  const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [del, setDel] = useState("");
@@ -33,13 +37,15 @@ export function AccountForms({ locale, name, issuerEmail, email, theme, profile,
 
   async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (saving) return;
     const f = new FormData(e.currentTarget);
-    setMsg(""); setErr("");
+    setSaving(true); setMsg(""); setErr("");
     try {
       await api("/api/settings", "PUT", { name: f.get("name"), issuerEmail: f.get("issuerEmail"), locale: f.get("locale"), legalName: f.get("legalName"), document: f.get("document"), phone: f.get("phone"), website: f.get("website"), address: f.get("address"), about: f.get("about"), paymentInfo: f.get("paymentInfo"), autoRemindDays: Number(f.get("autoRemindDays") || 0) });
       setMsg(t.settingsSaved);
       router.refresh();
-    } catch (x) { setErr(errMessage(locale, x instanceof ApiError ? x.code : "internal")); }
+    } catch (x) { setErr(apiMessage(locale, x)); }
+    finally { setSaving(false); }
   }
   function setTheme(v: string) {
     setThemeCookie(v);
@@ -55,19 +61,14 @@ export function AccountForms({ locale, name, issuerEmail, email, theme, profile,
       if (!res.ok) throw new ApiError(res.status, d.error, d.message);
       setImp(`${d.proposals} ${t.navProposals.toLowerCase()}, ${d.clients} ${t.navClients.toLowerCase()}, ${d.catalog} ${t.navCatalog.toLowerCase()}`);
       router.refresh();
-    } catch (x) { setImp(x instanceof ApiError && x.message !== x.code ? x.message : errMessage(locale, x instanceof ApiError ? x.code : "internal")); }
+    } catch (x) { setImp(apiMessage(locale, x)); }
     finally { if (file.current) file.current.value = ""; }
   }
   async function remove(e: React.FormEvent) {
     e.preventDefault();
     setDelErr("");
     try { await api("/api/account/delete", "POST", { email: del }); router.replace("/"); router.refresh(); }
-    catch (x) { setDelErr(x instanceof ApiError && x.code === "confirm_mismatch" ? t.confirmMismatch : errMessage(locale, x instanceof ApiError ? x.code : "internal")); }
-  }
-  async function logout() {
-    await api("/api/auth/logout", "POST");
-    router.replace("/");
-    router.refresh();
+    catch (x) { setDelErr(x instanceof ApiError && x.code === "confirm_mismatch" ? t.confirmMismatch : apiMessage(locale, x)); }
   }
 
   async function pickLogo(e: React.ChangeEvent<HTMLInputElement>) {
@@ -96,8 +97,15 @@ export function AccountForms({ locale, name, issuerEmail, email, theme, profile,
 
   return (
     <div className="stack" style={{ gap: 12, maxWidth: 980 }}>
-      <div className="page-head" style={{ marginBottom: 4 }}><h1>{t.accountTitle}</h1><button className="btn" onClick={logout}>{t.signOut}</button></div>
+      <div className="page-head" style={{ marginBottom: 4 }}><h1>{t.accountTitle}</h1></div>
 
+      <div className="tabs" role="tablist" aria-label={t.accountTitle}>
+        {(["issuer", "security", "prefs"] as const).map((k) => (
+          <button key={k} type="button" role="tab" id={`tab-${k}`} aria-controls={`panel-${k}`} aria-selected={tab === k} className="tab" onClick={() => setTab(k)}>{k === "issuer" ? u.tabIssuer : k === "security" ? u.tabSecurity : u.tabPrefs}</button>
+        ))}
+      </div>
+
+      <div className="stack" role="tabpanel" id="panel-issuer" aria-labelledby="tab-issuer" hidden={tab !== "issuer"}>
       <Acc id="logo" title={u.logoTitle} hint={profile.logo ? "✓" : u.logoNone} open>
         <div className="row" style={{ alignItems: "flex-start", gap: 16 }}>
           <div className="logo-prev">{profile.logo ? <img src={profile.logo} alt={u.logoTitle} /> : <span className="hint">{u.logoNone}</span>}</div>
@@ -119,7 +127,7 @@ export function AccountForms({ locale, name, issuerEmail, email, theme, profile,
             <div className="f"><label htmlFor="name">{t.issuerName}</label><input id="name" name="name" className="in" defaultValue={name} required maxLength={120} /></div>
             <div className="f"><label htmlFor="ie">{t.issuerEmail}</label><input id="ie" name="issuerEmail" type="email" className="in" defaultValue={issuerEmail} /></div>
             <div className="f"><label htmlFor="loc">{t.interfaceLanguage}</label>
-              <Select id="loc" name="locale" ariaLabel={t.interfaceLanguage} defaultValue={locale} options={[{ value: "pt-BR", label: "Português (Brasil)", icon: <Flag locale="pt-BR" /> }, { value: "en", label: "English (US)", icon: <Flag locale="en" /> }]} /></div>
+              <Select id="loc" name="locale" ariaLabel={t.interfaceLanguage} defaultValue={locale} options={[{ value: "pt-BR", label: "Português (Brasil)", icon: <Flag locale="pt-BR" /> }, { value: "en", label: "English (US)", icon: <Flag locale="en" /> }, { value: "es", label: "Español", icon: <Flag locale="es" /> }]} /></div>
             <div className="f"><label htmlFor="arm">{u.autoRemindLabel}</label>
               <Select id="arm" name="autoRemindDays" ariaLabel={u.autoRemindLabel} defaultValue={String(profile.autoRemindDays ?? 0)} options={[{ value: "0", label: u.autoRemindOff }, { value: "3", label: u.autoRemindDays(3) }, { value: "5", label: u.autoRemindDays(5) }, { value: "7", label: u.autoRemindDays(7) }]} />
               <span className="hint">{u.autoRemindHint}</span>
@@ -131,8 +139,8 @@ export function AccountForms({ locale, name, issuerEmail, email, theme, profile,
           <p className="hint">{x.prof_help}</p>
           <div className="grid2">
             <div className="f"><label htmlFor="pl">{x.prof_legalName}</label><input id="pl" name="legalName" className="in" defaultValue={profile.legalName} maxLength={160} autoComplete="organization" /></div>
-            <div className="f"><label htmlFor="pd">{x.prof_document}</label><input id="pd" name="document" className="in num" inputMode="numeric" defaultValue={profile.document} maxLength={20} /></div>
-            <div className="f"><label htmlFor="pp">{x.prof_phone}</label><input id="pp" name="phone" className="in" defaultValue={profile.phone} maxLength={40} autoComplete="tel" /></div>
+            <div className="f"><label htmlFor="pd">{x.prof_document}</label><input id="pd" name="document" className="in num" inputMode="numeric" defaultValue={profile.document} maxLength={20} onBlur={(e) => maskTaxInput(e.target, errMessage(locale, "document_invalid"))} /></div>
+            <div className="f"><label htmlFor="pp">{x.prof_phone}</label><input id="pp" name="phone" className="in" defaultValue={profile.phone} maxLength={40} autoComplete="tel" onBlur={(e) => { e.target.value = formatPhone(e.target.value); }} /></div>
             <div className="f"><label htmlFor="pw2">{x.prof_website}</label><input id="pw2" name="website" className="in" defaultValue={profile.website} maxLength={200} autoComplete="url" /></div>
           </div>
           <div className="f"><label htmlFor="pa">{x.prof_address}</label><input id="pa" name="address" className="in" defaultValue={profile.address} maxLength={300} /></div>
@@ -142,16 +150,22 @@ export function AccountForms({ locale, name, issuerEmail, email, theme, profile,
           </div>
           {!mailOk && <p className="err" role="note">{x.mailWarn}</p>}
         </Acc>
-        <div className="row" style={{ position: "sticky", bottom: 12, zIndex: 5 }}>
-          <button className="btn btn-primary">{t.save}</button>
+        <div className="row">
+          <button className="btn btn-primary" disabled={saving}>{t.save}</button>
           <div aria-live="polite">{msg && <span className="ok-msg">{msg}</span>}{err && <span className="err" role="alert">{err}</span>}</div>
         </div>
       </form>
 
-      <Acc id="security" title={u.secSecurity} hint={totp.enabled ? "✓" : u.totpOff}>
+      </div>
+
+      <div className="stack" role="tabpanel" id="panel-security" aria-labelledby="tab-security" hidden={tab !== "security"}>
+      <Acc id="security" title={u.secSecurity} hint={totp.enabled ? "✓" : u.totpOff} open>
         <TotpSetup locale={locale} enabled={totp.enabled} recoveryLeft={totp.recoveryLeft} />
       </Acc>
 
+      </div>
+
+      <div className="stack" role="tabpanel" id="panel-prefs" aria-labelledby="tab-prefs" hidden={tab !== "prefs"}>
       <Acc id="theme" title={t.theme}>
         <div className="seg" role="group" aria-label={t.theme} style={{ justifySelf: "start" }}>
           {(["auto", "light", "dark"] as const).map((v) => <button key={v} aria-pressed={theme === v} onClick={() => setTheme(v)}>{v === "auto" ? t.themeAuto : v === "light" ? t.themeLight : t.themeDark}</button>)}
@@ -178,6 +192,7 @@ export function AccountForms({ locale, name, issuerEmail, email, theme, profile,
           <div className="row"><button className="btn btn-danger" disabled={del.trim().toLowerCase() !== email}>{t.deleteAccount}</button></div>
         </form>
       </Acc>
+      </div>
     </div>
   );
 }

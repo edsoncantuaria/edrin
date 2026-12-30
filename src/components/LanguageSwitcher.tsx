@@ -1,17 +1,20 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Check, ChevronDown } from "@/components/Icon";
 import { Flag } from "./Flag";
 import type { Locale } from "@/lib/types";
 
 const OPTIONS: { locale: Locale; code: string; name: string }[] = [
-  { locale: "pt-BR", code: "BR", name: "Português (Brasil)" },
   { locale: "en", code: "EN", name: "English (US)" },
+  { locale: "pt-BR", code: "BR", name: "Português (Brasil)" },
+  { locale: "es", code: "ES", name: "Español" },
 ];
 
 /** Seletor de idioma: botão compacto (bandeira flag-icons + código) e menu próprio. */
 export function LanguageSwitcher({ locale, label }: { locale: Locale; label: string }) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname() ?? "/";
   const wrap = useRef<HTMLSpanElement>(null);
   const current = OPTIONS.find((o) => o.locale === locale) ?? OPTIONS[0];
   useEffect(() => {
@@ -34,7 +37,7 @@ export function LanguageSwitcher({ locale, label }: { locale: Locale; label: str
       >
         <Flag locale={current.locale} />
         <span>{current.code}</span>
-        <ChevronDown size={14} strokeWidth={2} aria-hidden="true" className={`lang-chev${open ? " open" : ""}`} />
+        <ChevronDown size={14} aria-hidden="true" className={`lang-chev${open ? " open" : ""}`} />
       </button>
       {open && (
         <span role="menu" aria-label={label} className="lang-pop">
@@ -43,7 +46,7 @@ export function LanguageSwitcher({ locale, label }: { locale: Locale; label: str
               key={o.locale}
               role="menuitemradio"
               aria-checked={o.locale === locale}
-              href={`/api/lang?to=${o.locale}`}
+              href={`/api/lang?to=${o.locale}&next=${encodeURIComponent(pathname)}`}
               hrefLang={o.locale}
               lang={o.locale}
               className={`lang-opt${o.locale === locale ? " on" : ""}`}

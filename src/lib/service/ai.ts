@@ -31,7 +31,7 @@ export const systemPrompt = (locale: Locale) => `Você escreve propostas comerci
 Responda SOMENTE com um objeto JSON válido neste formato, sem texto fora do JSON e sem markdown:
 ${SHAPE}
 Regras:
-- Escreva em ${locale === "en" ? "inglês" : "português do Brasil"}.
+- Escreva em ${{ en: "inglês", "pt-BR": "português do Brasil", es: "espanhol" }[locale]}.
 - Use só o que o usuário descreveu; não invente nomes de empresas, pessoas, números de documento, datas ou valores.
 - "price" é o preço unitário em reais (número). Se o usuário não informou o valor, use null. Nunca estime preço.
 - "qty" é a quantidade (use 1 para serviço fechado). "unit" pode ser "projeto", "hora", "mês" etc.

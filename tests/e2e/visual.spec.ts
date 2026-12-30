@@ -1,11 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addClientInEditor, newProposalFromTemplate, sendAndGetLink, signup, waitPreview, waitSaved } from "./helpers";
+import { addClientInEditor, confirmAccess, newProposalFromTemplate, setPortuguese, sendAndGetLink, signup, waitPreview, waitSaved } from "./helpers";
 
 // Regressão visual em 1440 e 390 (um projeto do Playwright para cada). Os baselines ficam em tests/e2e/__screenshots__.
 // Datas e ids variam entre execuções, então as áreas dinâmicas são mascaradas.
 const mask = (page: Page) => [page.locator("time"), page.locator(".hint.num"), page.locator("[data-testid=public-link]"), page.locator(".cover .facts"), page.locator(".timeline .num"), page.locator(".hint").filter({ hasText: /#\d|http|[0-9a-f]{64}/ })];
 
 test("visual: páginas públicas", async ({ page }) => {
+  await setPortuguese(page);
   for (const [path, name] of [["/", "landing"], ["/entrar", "entrar"], ["/criar-conta", "criar-conta"]] as const) {
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
@@ -33,6 +34,7 @@ test("visual: app e link do cliente", async ({ page, browser }) => {
   const ctx = await browser.newContext({ viewport: page.viewportSize()!, deviceScaleFactor: 2, isMobile: (page.viewportSize()?.width ?? 0) < 600, userAgent: "Mozilla/5.0 (X11; Linux x86_64) Chrome/130 Safari/537.36" });
   const cp = await ctx.newPage();
   await cp.goto(link);
+  await confirmAccess(cp);
   await cp.evaluate(() => document.fonts.ready);
   await expect(cp).toHaveScreenshot("link-publico.png", { fullPage: true, mask: [cp.locator(".cover .facts"), cp.locator(".hint"), cp.locator("header.cover + *")].slice(0, 2) });
   await ctx.close();

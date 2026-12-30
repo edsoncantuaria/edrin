@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/)
 and the project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+- New visual identity (two-part form), Lexend and Albert Sans, IBM Carbon icons and a new logo.
+- English as the default language, with complete Spanish and Portuguese.
+- Client links now require identity confirmation by emailed code before any proposal content is sent; new links are HMAC-signed.
+- Side navigation, account menu, editor tabs on narrow screens and inline creation of clients, templates and catalog items.
+- Proposals sent earlier keep their original PDF colours.
+
 ## [Unreleased]
 
 ### Added

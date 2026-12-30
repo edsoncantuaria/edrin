@@ -3,6 +3,7 @@ import { nowIso } from "@/lib/clock";
 import { newId } from "@/lib/crypto";
 import { assertCanDeliver, sendMail, smtpConfigured } from "@/lib/mail";
 import { dateFmt } from "@/lib/i18n";
+import { tm } from "@/lib/i18n-mail";
 import { formatMoney } from "@/lib/money";
 import { isOpen } from "@/lib/status";
 import { defaultCurrency, type StoredData } from "@/lib/types";
@@ -113,33 +114,14 @@ export async function sendProposalByEmail(
   const valid = v.expires_at ? dateFmt(lang, v.expires_at) : "";
   const custom = (input.message ?? "").trim().slice(0, 2000);
 
-  const subject =
-    input.kind === "reminder"
-      ? lang === "en"
-        ? `Reminder: proposal #${p.number} — ${data.title}`
-        : `Lembrete: proposta #${p.number} — ${data.title}`
-      : lang === "en"
-        ? `Proposal #${p.number} — ${data.title}`
-        : `Proposta #${p.number} — ${data.title}`;
-
-  const defaultBody =
-    lang === "en"
-      ? [
-          `Hi${clientName ? ` ${clientName}` : ""},`,
-          input.kind === "reminder"
-            ? `Just checking in about proposal #${p.number} (${data.title}, ${total}).`
-            : `Here is proposal #${p.number} (${data.title}, ${total}) from ${issuerName}.`,
-          valid ? `Valid until: ${valid}.` : "",
-          `Open proposal: ${link}`,
-        ].filter(Boolean).join("\n\n")
-      : [
-          `Olá${clientName ? `, ${clientName}` : ""}!`,
-          input.kind === "reminder"
-            ? `Passando para lembrar da proposta #${p.number} (${data.title}, ${total}).`
-            : `Segue a proposta #${p.number} (${data.title}, ${total}) enviada por ${issuerName}.`,
-          valid ? `Validade: até ${valid}.` : "",
-          `Abrir proposta: ${link}`,
-        ].filter(Boolean).join("\n\n");
+  const m = tm(lang);
+  const subject = input.kind === "reminder" ? m.reminderSubject(p.number, data.title) : m.proposalSubject(p.number, data.title);
+  const defaultBody = [
+    m.greeting(clientName),
+    input.kind === "reminder" ? m.reminderLine(p.number, data.title, total) : m.proposalLine(p.number, data.title, total, issuerName),
+    valid ? m.validLine(valid) : "",
+    m.openLine(link),
+  ].filter(Boolean).join("\n\n");
 
   const text = custom ? (custom.includes(link) ? custom : `${custom}\n\n${link}`) : defaultBody;
 

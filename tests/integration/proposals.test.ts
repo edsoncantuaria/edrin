@@ -18,7 +18,7 @@ describe("ciclo da proposta", () => {
     const p = mkProposal(db, ws);
     const sent = sendAs(db, ws, p.id);
     expect(sent.latest.status).toBe("enviada");
-    expect(sent.latest.token).toHaveLength(22); // 128 bits em base64url
+    expect(sent.latest.token).toMatch(/^[\w-]{22}\.[\w-]{22}$/); // 128 bits aleatórios + assinatura HMAC
     expect(sent.latest.docHash).toMatch(/^[0-9a-f]{64}$/);
     expect(sent.latest.data.snapshot?.client.name).toBe("Ateliê Horizonte");
     const sigs = listSignatures(db, sent.latest.id);

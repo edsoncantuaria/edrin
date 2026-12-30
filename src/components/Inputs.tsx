@@ -1,10 +1,12 @@
 "use client";
+import { tu } from "@/lib/i18n-ui";
+import { intlTag } from "@/lib/types";
 import { useEffect, useId, useRef, useState } from "react";
-import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ImagePlus, Minus, Plus, X } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ImagePlus, Minus, Plus, X } from "@/components/Icon";
 import { formatQty, parseMoney, parseQty } from "@/lib/money";
 import type { Locale } from "@/lib/types";
 
-const fmtCents = (c: number, locale: Locale) => (c / 100).toLocaleString(locale === "en" ? "en-US" : "pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtCents = (c: number, locale: Locale) => (c / 100).toLocaleString(intlTag(locale), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Campo de dinheiro: digita livre, normaliza ao sair. O estado do pai é sempre em centavos. */
 export function MoneyInput({ cents, onChange, locale, id, label, field, invalid }: { cents: number; onChange: (c: number) => void; locale: Locale; id?: string; label?: string; field?: string; invalid?: boolean }) {
@@ -62,7 +64,7 @@ export function Checkbox({ id, checked, onChange, children, disabled, alignTop }
         onChange={(e) => onChange(e.target.checked)}
       />
       <span className={`chk-box${checked ? " on" : ""}`} aria-hidden="true">
-        {checked && <Check size={13} strokeWidth={2.5} />}
+        {checked && <Check size={13} />}
       </span>
       {children ? <span className="chk-lbl">{children}</span> : null}
     </label>
@@ -82,11 +84,14 @@ export function Tooltip({ label, children, align = "center" }: { label: string; 
 
 export type SelectOption = { value: string; label: string; icon?: React.ReactNode };
 
+const CREATE = "__create";
+
 /** Seletor próprio (listbox acessível): substitui o <select> nativo em todo o app. */
-export function Select({ id, name, value, defaultValue, onChange, options, ariaLabel, invalid, field, style, placeholder }: {
+export function Select({ id, name, value, defaultValue, onChange, options, ariaLabel, invalid, field, style, placeholder, createLabel, onCreate }: {
   id?: string; name?: string; value?: string; defaultValue?: string; onChange?: (v: string) => void;
   options: SelectOption[]; ariaLabel?: string; invalid?: boolean; field?: string;
   style?: React.CSSProperties; placeholder?: string;
+  createLabel?: string; onCreate?: () => void;
 }) {
   const [inner, setInner] = useState(defaultValue ?? options[0]?.value ?? "");
   const current = value ?? inner;
@@ -95,6 +100,8 @@ export function Select({ id, name, value, defaultValue, onChange, options, ariaL
   const wrap = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const selected = options.find((o) => o.value === current);
+  const items: SelectOption[] = onCreate ? [...options, { value: CREATE, label: createLabel ?? "+" }] : options;
+  const [up, setUp] = useState(false);
   useEffect(() => {
     if (!open) return;
     const onDoc = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
@@ -102,29 +109,41 @@ export function Select({ id, name, value, defaultValue, onChange, options, ariaL
     return () => document.removeEventListener("mousedown", onDoc);
   }, [open]);
   useEffect(() => { if (open) listRef.current?.querySelector<HTMLElement>("[data-active='true']")?.scrollIntoView({ block: "nearest" }); }, [open, active]);
-  const pick = (v: string) => { setInner(v); onChange?.(v); setOpen(false); wrap.current?.querySelector<HTMLButtonElement>("button")?.focus(); };
-  const openList = () => { setActive(Math.max(0, options.findIndex((o) => o.value === current))); setOpen(true); };
+  const pick = (v: string) => {
+    setOpen(false);
+    wrap.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    if (v === CREATE) return onCreate?.();
+    setInner(v);
+    onChange?.(v);
+  };
+  const openList = () => {
+    // Abre para cima quando não há espaço abaixo do campo.
+    const box = wrap.current?.getBoundingClientRect();
+    setUp(Boolean(box && window.innerHeight - box.bottom < 300 && box.top > window.innerHeight - box.bottom));
+    setActive(Math.max(0, options.findIndex((o) => o.value === current)));
+    setOpen(true);
+  };
   return (
     <div ref={wrap} className="sel-wrap" style={style}>
       {name && <input type="hidden" name={name} value={current} />}
-      <button type="button" id={id} data-field={field} aria-label={ariaLabel ? `${ariaLabel}: ${selected?.label ?? placeholder ?? ""}` : undefined} aria-invalid={invalid}
+      <button type="button" id={id} data-field={field} aria-label={ariaLabel ? `${ariaLabel}: ${selected?.label ?? placeholder ?? ""}` : undefined} data-invalid={invalid || undefined}
         aria-haspopup="listbox" aria-expanded={open} className="in sel-btn"
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={(e) => {
-          if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!open) openList(); else setActive((a) => Math.min(options.length - 1, Math.max(0, a + (e.key === "ArrowDown" ? 1 : -1)))); }
-          else if (open && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); const o = options[active]; if (o) pick(o.value); }
-          else if (e.key === "Escape") setOpen(false);
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!open) openList(); else setActive((a) => Math.min(items.length - 1, Math.max(0, a + (e.key === "ArrowDown" ? 1 : -1)))); }
+          else if (open && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); const o = items[active]; if (o) pick(o.value); }
+          else if (open && e.key === "Escape") { e.preventDefault(); setOpen(false); }
           else if (open && e.key === "Home") { e.preventDefault(); setActive(0); }
-          else if (open && e.key === "End") { e.preventDefault(); setActive(options.length - 1); }
+          else if (open && e.key === "End") { e.preventDefault(); setActive(items.length - 1); }
         }}>
         <span className={`sel-main${selected ? "" : " sel-placeholder"}`}>{selected?.icon}{selected?.label ?? placeholder ?? ""}</span>
         <ChevronDown aria-hidden="true" className={`sel-chev${open ? " open" : ""}`} />
       </button>
       {open && (
-        <div ref={listRef} role="listbox" aria-label={ariaLabel} className="sel-pop">
-          {options.map((o, i) => (
+        <div ref={listRef} role="listbox" aria-label={ariaLabel} className={`sel-pop${up ? " up" : ""}`}>
+          {items.map((o, i) => (
             <button type="button" key={o.value} role="option" aria-selected={o.value === current} data-active={i === active}
-              className={`sel-opt${i === active ? " active" : ""}`} onMouseEnter={() => setActive(i)} onClick={() => pick(o.value)}>
+              className={`sel-opt${i === active ? " active" : ""}${o.value === CREATE ? " sel-create" : ""}`} onMouseEnter={() => setActive(i)} onClick={() => pick(o.value)}>
               <span className="sel-main">{o.icon}{o.label}</span>{o.value === current && <Check aria-hidden="true" />}
             </button>
           ))}
@@ -134,17 +153,14 @@ export function Select({ id, name, value, defaultValue, onChange, options, ariaL
   );
 }
 
-const MONTHS_PT = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const DOW_PT = ["D", "S", "T", "Q", "Q", "S", "S"];
-const DOW_EN = ["S", "M", "T", "W", "T", "F", "S"];
 const iso = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
 /** Calendário próprio: substitui o input type=date nativo. Valor em yyyy-mm-dd. */
 export function DateField({ id, value, onChange, locale, required, ariaLabel }: {
   id?: string; value: string; onChange: (v: string) => void; locale: Locale; required?: boolean; ariaLabel?: string;
 }) {
-  const en = locale === "en";
+  const u = tu(locale);
+  const tag = intlTag(locale);
   const parsed = /^(\d{4})-(\d{2})-(\d{2})$/.test(value) ? value.split("-").map(Number) : null;
   const today = new Date();
   const [open, setOpen] = useState(false);
@@ -158,7 +174,10 @@ export function DateField({ id, value, onChange, locale, required, ariaLabel }: 
   }, [open]);
   const first = new Date(view.y, view.m, 1).getDay();
   const days = new Date(view.y, view.m + 1, 0).getDate();
-  const label = parsed ? (en ? `${parsed[1]}/${parsed[2]}/${parsed[0]}` : `${String(parsed[2]).padStart(2, "0")}/${String(parsed[1]).padStart(2, "0")}/${parsed[0]}`) : (en ? "Pick a date" : "Escolher data");
+  const label = parsed ? new Date(parsed[0], parsed[1] - 1, parsed[2]).toLocaleDateString(locale === "en" ? "en-US" : tag, { day: "2-digit", month: "2-digit", year: "numeric" }) : u.pickDate;
+  const monthTitle = new Date(view.y, view.m, 1).toLocaleDateString(tag, { month: "long", year: "numeric" });
+  // 7 de janeiro de 2024 foi um domingo: base para os nomes curtos da semana.
+  const weekdays = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 7 + i).toLocaleDateString(tag, { weekday: "narrow" }));
   const move = (delta: number) => setView((v) => { const d = new Date(v.y, v.m + delta, 1); return { y: d.getFullYear(), m: d.getMonth() }; });
   return (
     <div ref={wrap} className="sel-wrap">
@@ -171,11 +190,11 @@ export function DateField({ id, value, onChange, locale, required, ariaLabel }: 
       {open && (
         <div role="dialog" aria-label={ariaLabel ?? label} className="cal-pop" onKeyDown={(e) => { if (e.key === "Escape") { setOpen(false); wrap.current?.querySelector<HTMLButtonElement>("button")?.focus(); } }}>
           <div className="cal-head">
-            <button type="button" className="cal-nav" aria-label={en ? "Previous month" : "Mês anterior"} onClick={() => move(-1)}><ChevronLeft aria-hidden="true" /></button>
-            <b>{(en ? MONTHS_EN : MONTHS_PT)[view.m]} {view.y}</b>
-            <button type="button" className="cal-nav" aria-label={en ? "Next month" : "Próximo mês"} onClick={() => move(1)}><ChevronRight aria-hidden="true" /></button>
+            <button type="button" className="cal-nav" aria-label={u.prevMonth} onClick={() => move(-1)}><ChevronLeft aria-hidden="true" /></button>
+            <b>{monthTitle}</b>
+            <button type="button" className="cal-nav" aria-label={u.nextMonth} onClick={() => move(1)}><ChevronRight aria-hidden="true" /></button>
           </div>
-          <div className="cal-grid" aria-hidden="true">{(en ? DOW_EN : DOW_PT).map((d, i) => <span key={i} className="cal-dow">{d}</span>)}</div>
+          <div className="cal-grid" aria-hidden="true">{weekdays.map((d, i) => <span key={i} className="cal-dow">{d}</span>)}</div>
           <div className="cal-grid">
             {Array.from({ length: first }, (_, i) => <span key={`e${i}`} />)}
             {Array.from({ length: days }, (_, i) => i + 1).map((d) => {
@@ -189,8 +208,8 @@ export function DateField({ id, value, onChange, locale, required, ariaLabel }: 
             })}
           </div>
           <div className="cal-foot">
-            <button type="button" className="btn btn-sm btn-ghost" onClick={() => { onChange(iso(today.getFullYear(), today.getMonth(), today.getDate())); setOpen(false); }}>{en ? "Today" : "Hoje"}</button>
-            {!required && value && <button type="button" className="btn btn-sm btn-ghost" onClick={() => { onChange(""); setOpen(false); }}>{en ? "Clear" : "Limpar"}</button>}
+            <button type="button" className="btn btn-sm btn-ghost" onClick={() => { onChange(iso(today.getFullYear(), today.getMonth(), today.getDate())); setOpen(false); }}>{u.today}</button>
+            {!required && value && <button type="button" className="btn btn-sm btn-ghost" onClick={() => { onChange(""); setOpen(false); }}>{u.clear}</button>}
           </div>
         </div>
       )}
@@ -218,12 +237,12 @@ export function IntInput({ id, value, min, max, onChange, ariaLabel }: {
 export function PhotoField({ value, onChange, locale, label }: {
   value: string; onChange: (v: string) => void; locale: Locale; label: string;
 }) {
-  const en = locale === "en";
+  const u = tu(locale);
   const input = useRef<HTMLInputElement>(null);
   const [err, setErr] = useState("");
   async function pick(file: File) {
     setErr("");
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 8 * 1024 * 1024) { setErr(en ? "Use a PNG, JPG or WebP image up to 8 MB." : "Use imagem PNG, JPG ou WebP de até 8 MB."); return; }
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 8 * 1024 * 1024) { setErr(u.imageLimit); return; }
     const url = URL.createObjectURL(file);
     try {
       const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
@@ -233,7 +252,7 @@ export function PhotoField({ value, onChange, locale, label }: {
       canvas.height = Math.max(1, Math.round(img.height * scale));
       canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
       onChange(canvas.toDataURL("image/jpeg", 0.85));
-    } catch { setErr(en ? "Could not read that image." : "Não foi possível ler essa imagem."); }
+    } catch { setErr(u.imageUnreadable); }
     finally { URL.revokeObjectURL(url); }
   }
   return (
@@ -243,8 +262,8 @@ export function PhotoField({ value, onChange, locale, label }: {
         <span className="photo-prev">{value ? <img src={value} alt={label} /> : <ImagePlus aria-hidden="true" />}</span>
         <div className="stack" style={{ gap: 6 }}>
           <div className="row" style={{ gap: 8 }}>
-            <button type="button" className="btn btn-sm" onClick={() => input.current?.click()}>{value ? (en ? "Change photo" : "Trocar foto") : (en ? "Add photo" : "Adicionar foto")}</button>
-            {value && <button type="button" className="btn btn-sm btn-ghost" onClick={() => onChange("")}><X aria-hidden="true" />{en ? "Remove" : "Remover"}</button>}
+            <button type="button" className="btn btn-sm" onClick={() => input.current?.click()}>{value ? u.changePhoto : u.addPhoto}</button>
+            {value && <button type="button" className="btn btn-sm btn-ghost" onClick={() => onChange("")}><X aria-hidden="true" />{u.removePhoto}</button>}
           </div>
           {err && <span className="err" role="alert">{err}</span>}
         </div>

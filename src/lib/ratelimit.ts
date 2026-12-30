@@ -20,5 +20,6 @@ export function resetLimits(): void {
 export const limits = {
   login: () => Number(process.env.BRIO_LIMIT_LOGIN ?? 10),
   signup: () => Number(process.env.BRIO_LIMIT_SIGNUP ?? 10),
+  accessPerIp: () => Number(process.env.BRIO_LIMIT_ACCESS ?? 10),
   publicLink: () => Number(process.env.BRIO_LIMIT_PUBLIC ?? 120),
 };

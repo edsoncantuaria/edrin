@@ -2,18 +2,19 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { stepAt, hotp, base32Decode } from "../../src/lib/totp";
 import { signedPdf } from "../helpers/signedPdf";
-import { addClientInEditor, asClient, newProposalFromTemplate, PASSWORD, sendAndGetLink, tinyPng, signAsClient, signup, uniqueEmail, waitPreview, waitSaved } from "./helpers";
+import { addClientInEditor, asClient, setPortuguese, newProposalFromTemplate, PASSWORD, sendAndGetLink, tinyPng, signAsClient, signup, uniqueEmail, waitPreview, waitSaved } from "./helpers";
 
 // As jornadas rodam uma vez (no projeto desktop); a aparência fica em visual.spec.ts, nos dois tamanhos.
 test.skip(({ viewport }) => (viewport?.width ?? 0) < 1000, "jornadas rodam no desktop");
 
 test("1. primeiro uso: da conta ao primeiro link enviado em menos de 2 minutos", async ({ page }) => {
   const t0 = Date.now();
+  await setPortuguese(page);
   await page.goto("/");
-  await page.getByRole("link", { name: "Criar primeira proposta" }).first().click();
+  await page.getByRole("link", { name: "Criar conta" }).first().click();
   await signup(page);
   await expect(page.getByRole("heading", { name: "Sua primeira proposta em 2 minutos" })).toBeVisible();
-  await page.getByRole("link", { name: "Criar proposta" }).click();
+  await page.getByRole("link", { name: "Nova proposta" }).click();
   await page.getByRole("button", { name: "Criar proposta" }).click();
   await page.waitForURL(/\/propostas\/[0-9a-f-]{36}$/);
   await addClientInEditor(page, "Ateliê Horizonte", "cliente@ateliehorizonte.test");
@@ -21,7 +22,7 @@ test("1. primeiro uso: da conta ao primeiro link enviado em menos de 2 minutos",
   const link = await sendAndGetLink(page);
   const elapsed = (Date.now() - t0) / 1000;
   console.log(`primeiro uso: ${elapsed.toFixed(1)} s`);
-  expect(link).toMatch(/\/p\/[\w-]{22}$/);
+  expect(link).toMatch(/\/p\/[\w-]{22}\.[\w-]{22}$/);
   expect(elapsed).toBeLessThan(120);
 });
 
@@ -117,7 +118,7 @@ test("5. dados: exportar, importar em outra conta, CSV e apagar a conta", async 
   await addClientInEditor(page, "Livraria Bússola", "rui@bussola.test");
   await waitSaved(page);
   await page.goto("/conta");
-  await page.locator("button.acc-head", { hasText: "Seus dados" }).click();
+  await openData(page);
   const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Exportar tudo (JSON)" }).click()]);
   const path = await dl.path();
   const dump = JSON.parse(readFileSync(path, "utf8"));
@@ -129,7 +130,7 @@ test("5. dados: exportar, importar em outra conta, CSV e apagar a conta", async 
   const p2 = await ctx2.newPage();
   await signup(p2);
   await p2.goto("/conta");
-  await p2.locator("button.acc-head", { hasText: "Seus dados" }).click();
+  await openData(p2);
   await p2.locator('input[type=file][aria-label="Importar backup (JSON)"]').setInputFiles(path);
   await expect(p2.getByText(/1 propostas/)).toBeVisible();
   await p2.goto("/propostas");
@@ -140,7 +141,8 @@ test("5. dados: exportar, importar em outra conta, CSV e apagar a conta", async 
   await ctx2.close();
 
   // apagar conta: só habilita com o e-mail certo
-  await page.locator("button.acc-head", { hasText: "Apagar conta" }).click();
+  await page.goto("/conta");
+  await openData(page, "Apagar conta");
   const del = page.locator("#danger-body").getByRole("button", { name: "Apagar conta" });
   await expect(del).toBeDisabled();
   await page.getByLabel("Digite seu e-mail para confirmar").fill(email);
@@ -154,6 +156,7 @@ test("5. dados: exportar, importar em outra conta, CSV e apagar a conta", async 
 });
 
 test("6. segurança: rotas protegidas, origem cruzada e link inexistente", async ({ page, request, baseURL }) => {
+  await setPortuguese(page);
   await page.goto("/hoje");
   await expect(page).toHaveURL(/\/entrar$/);
   expect((await request.get("/api/proposals")).status()).toBe(401);
@@ -172,6 +175,7 @@ test("6. segurança: rotas protegidas, origem cruzada e link inexistente", async
 test("7. redefinir senha pelo link enviado ao e-mail (driver de log)", async ({ page }) => {
   const email = await signup(page);
   await page.context().clearCookies();
+  await setPortuguese(page);
   await page.goto("/esqueci");
   await page.getByLabel("E-mail").fill(email);
   await page.getByRole("button", { name: "Enviar link" }).click();
@@ -189,6 +193,10 @@ test("7. redefinir senha pelo link enviado ao e-mail (driver de log)", async ({ 
   await page.waitForURL("**/hoje");
 });
 
+async function openData(page: import("@playwright/test").Page, title = "Seus dados") {
+  await page.getByRole("tab", { name: "Preferências e dados" }).click();
+  await page.locator("button.acc-head", { hasText: title }).click();
+}
 async function openSection(page: import("@playwright/test").Page, id: string) {
   const sec = page.locator(`#${id}`);
   if ((await sec.getAttribute("data-open")) !== "true") await sec.locator("button.acc-head").click();
@@ -322,7 +330,7 @@ test("12. campos faltando: o editor lista o que falta e leva ao campo; quantidad
 test("13. autenticador: ativar, enviar exige o código, recuperação e desativar", async ({ page }) => {
   await signup(page);
   await page.goto("/conta");
-  await page.locator("button.acc-head", { hasText: "Segurança" }).click();
+  await page.getByRole("tab", { name: "Segurança" }).click();
   await page.getByRole("button", { name: "Ativar autenticador" }).click();
   const secret = (await page.getByTestId("totp-secret").textContent())!.trim();
   const at = (ms: number) => hotp(base32Decode(secret), stepAt(ms));
@@ -350,7 +358,7 @@ test("13. autenticador: ativar, enviar exige o código, recuperação e desativa
 
   // recuperação: código de uso único para desativar
   await page.goto("/conta");
-  await page.locator("button.acc-head", { hasText: "Segurança" }).click();
+  await page.getByRole("tab", { name: "Segurança" }).click();
   await page.getByRole("button", { name: "Desativar autenticador" }).first().click();
   await page.getByLabel("Sua senha").fill(PASSWORD);
   await page.getByLabel("Código do autenticador").fill(codes[0]);

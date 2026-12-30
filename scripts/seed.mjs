@@ -1,8 +1,8 @@
 // Dados de demonstração (todos fictícios) criados pela própria API, para prints, demo e testes manuais.
 // Uso: BRIO_DB=./data/demo.db npm run dev   e em outro terminal:   npm run seed
 // Conta de demonstração: demo@edrin.test / demo-edrin-2026 (só existe onde você rodar o seed).
-import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
+import { clientSession } from "./client-access.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const DB = process.env.BRIO_DB ?? "./data/brio.db";
@@ -46,13 +46,6 @@ const catalog = await call("/api/catalog");
 const tpl = (await call("/api/templates"))[0];
 const item = (name, description, unit, price, qty = 1, extra = {}) => ({ name, description, unit, group: "", optional: false, qtyH: qty * 100, priceCents: Math.round(price * 100), ...extra });
 const send = (id) => call(`/api/proposals/${id}/send`, "POST", { password: PASSWORD });
-async function sign(token, name, document) {
-  const { challengeId } = await call(`/api/p/${token}/code`, "POST", { name, document });
-  const log = readFileSync(OUTBOX, "utf8");
-  const code = [...log.matchAll(/código de assinatura é (\d{6})/g)].pop()[1];
-  await call(`/api/p/${token}/accept`, "POST", { challengeId, code, consent: true });
-}
-
 async function make(company, title, items, over = {}) {
   const p = await call("/api/proposals", "POST", { templateId: tpl.id, clientId: clients[company] });
   const data = { ...p.latest.data, title, items, ...over };
@@ -60,10 +53,11 @@ async function make(company, title, items, over = {}) {
   await call(`/api/proposals/${p.id}`, "PUT", { data, clientId: clients[company] });
   return p.id;
 }
+const client = (token) => clientSession(BASE, token, OUTBOX);
 const open = async (id) => {
-  const v = (await call(`/api/proposals/${id}`)).proposal.latest;
-  await fetch(`${BASE}/p/${v.token}`, { headers: { "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Chrome/130 Safari/537.36" } });
-  return v.token;
+  const session = await client((await call(`/api/proposals/${id}`)).proposal.latest.token);
+  await session.open();
+  return session;
 };
 
 const rich = {
@@ -96,10 +90,10 @@ const b = await make("Studio Pardal", "Identidade visual", [item("Logo e variaç
 await send(b);
 
 const c = await make("Oficina Tomé", "App de pedidos", [item("Descoberta e protótipo", "", "projeto", 3000), item("App de pedidos", "Android e iOS", "projeto", 9000)], { scope, installments: 4, entry: { type: "pct", bp: 3000 } });
-const tc = await send(c).then((p) => p.latest.token);
-await open(c);
-await call(`/api/p/${tc}/comment`, "POST", { author: "Tomé Ribeiro", body: "Dá para dividir em 4 vezes?" });
-await sign(tc, "Tomé Ribeiro", "111.444.777-35");
+await send(c);
+const tome = await open(c);
+await tome.api("comment", { author: "Tomé Ribeiro", body: "Dá para dividir em 4 vezes?" });
+await tome.sign("Tomé Ribeiro", "111.444.777-35");
 
 const d = await make("Clínica Aurora", "Landing page", [item("Landing page", "Uma página, com formulário", "projeto", 3500)], { scope });
 await send(d); await open(d);
@@ -108,8 +102,8 @@ const e = await make("Padaria Flor de Sal", "E-commerce de encomendas", [item("L
 void e;
 
 const f = await make("Livraria Bússola", "Clube de leitura", [item("Sistema de assinaturas", "", "projeto", 8900)], { scope });
-const tf = await send(f).then((p) => p.latest.token);
-await call(`/api/p/${tf}/decline`, "POST", { reason: "Ficou fora do orçamento deste trimestre." });
+await send(f);
+await (await open(f)).api("decline", { reason: "Ficou fora do orçamento deste trimestre." });
 
 const g = await make("Café Maré", "Site institucional", [item("Site institucional", "5 páginas", "projeto", 4200)], { scope, validityDays: 5 });
 await send(g);

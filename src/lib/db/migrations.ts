@@ -292,4 +292,22 @@ ALTER TABLE versions ADD COLUMN auto_reminded_at TEXT;
     name: "foto_cliente",
     sql: `ALTER TABLE clients ADD COLUMN avatar TEXT NOT NULL DEFAULT '';`,
   },
+  {
+    id: 12,
+    name: "idioma_da_interface_e_codigos_de_acesso",
+    sql: `
+ALTER TABLE workspaces ADD COLUMN interface_locale TEXT CHECK (interface_locale IS NULL OR interface_locale IN ('pt-BR','en','es'));
+ALTER TABLE versions ADD COLUMN render_style INTEGER;
+CREATE TABLE access_codes (
+  id TEXT PRIMARY KEY,
+  version_id TEXT NOT NULL REFERENCES versions(id) ON DELETE CASCADE,
+  code_hash TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  consumed INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX access_codes_version ON access_codes(version_id, created_at);
+`,
+  },
 ];

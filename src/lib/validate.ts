@@ -1,5 +1,5 @@
 import { isTaxId } from "./br";
-import type { ProposalData } from "./types";
+import type { Locale, ProposalData } from "./types";
 
 export type Problem = {
   /** Campo para focar no editor (atributo data-field). */
@@ -13,7 +13,7 @@ export type Problem = {
 type Ctx = {
   clientId: string; clientEmail: string;
   profile: { legalName: string; document: string };
-  locale: "pt-BR" | "en";
+  locale: Locale;
 };
 
 const L = {
@@ -28,6 +28,12 @@ const L = {
     title: "Give the proposal a title", noItems: "Add at least one item that is not optional",
     itemName: (i: number) => `Item ${i}: name is missing`, itemQty: (i: number) => `Item ${i}: quantity must be greater than 0`, itemPrice: (i: number, n: string) => `Item ${i}${n ? ` (${n})` : ""}: price is 0.00. Confirm it is a freebie`,
     phase: (i: number) => `Phase ${i}: name is missing`, clause: (i: number) => `Clause ${i}: title is missing`,
+  },
+  es: {
+    client: "Elige el cliente", clientEmail: "El cliente necesita correo (el código de firma llega allí)", legal: "Completa la razón social o el nombre completo en Cuenta y datos", doc: "Escribe un CPF o CNPJ válido en Cuenta y datos",
+    title: "Pon un título a la propuesta", noItems: "Añade al menos un ítem que no sea opcional",
+    itemName: (i: number) => `Ítem ${i}: falta el nombre`, itemQty: (i: number) => `Ítem ${i}: la cantidad debe ser mayor que 0`, itemPrice: (i: number, n: string) => `Ítem ${i}${n ? ` (${n})` : ""}: precio 0,00. Confirma que es un obsequio`,
+    phase: (i: number) => `Fase ${i}: falta el nombre`, clause: (i: number) => `Cláusula ${i}: falta el título`,
   },
 } as const;
 

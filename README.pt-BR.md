@@ -150,7 +150,7 @@ Issues e correções pequenas são bem-vindas. Para mudança grande, abra uma is
 
 ## Licença
 
-MIT. Veja [LICENSE](LICENSE). A fonte DM Sans usa a SIL OFL (via @fontsource-variable/dm-sans).
+MIT. Veja [LICENSE](LICENSE). As fontes Lexend e Albert Sans usam a SIL OFL (via @fontsource-variable). Icons: IBM Carbon, Apache-2.0 ([license](public/licenses/carbon-Apache-2.0.txt)).
 
 ## Privacidade
 

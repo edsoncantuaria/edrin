@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { digits as digitsOnly, isTaxId } from "@/lib/br";
+import { digits as digitsOnly, isTaxId, isPhone } from "@/lib/br";
 import type { Db } from "@/lib/db";
 import { nowIso } from "@/lib/clock";
 import { newId } from "@/lib/crypto";
-import { proposalDataSchema, type ClientRow, type ProposalData } from "@/lib/types";
+import { localeSchema, proposalDataSchema, type ClientRow, type ProposalData } from "@/lib/types";
 import { badRequest, notFound } from "./errors";
 
 // ---- Clientes ----
@@ -11,7 +11,7 @@ export const clientSchema = z.object({
   name: z.string().trim().min(1).max(160),
   company: z.string().trim().max(160).default(""),
   email: z.union([z.literal(""), z.string().trim().toLowerCase().email().max(200)]).default(""),
-  phone: z.string().trim().max(40).default(""),
+  phone: z.string().trim().max(40).refine(isPhone, "phone").default(""),
   document: z.union([z.literal(""), z.string().trim().max(20).refine(isTaxId, "document")]).default(""),
   notes: z.string().max(2000).default(""),
   // Foto do cliente: data URL JPEG/PNG já reduzida no navegador (máx. ~400 KB).
@@ -145,10 +145,10 @@ export function deleteTemplate(db: Db, ws: string, id: string): void {
 export const settingsSchema = z.object({
   name: z.string().trim().min(1).max(120),
   issuerEmail: z.union([z.literal(""), z.string().trim().toLowerCase().email().max(200)]),
-  locale: z.enum(["pt-BR", "en"]),
+  locale: localeSchema,
   legalName: z.string().trim().max(160).default(""),
   document: z.union([z.literal(""), z.string().trim().max(20).refine(isTaxId, "document")]).default(""),
-  phone: z.string().trim().max(40).default(""),
+  phone: z.string().trim().max(40).refine(isPhone, "phone").default(""),
   website: z.string().trim().max(200).default(""),
   address: z.string().trim().max(300).default(""),
   about: z.string().max(3000).default(""),
@@ -180,7 +180,7 @@ export function updateSettings(db: Db, ws: string, input: unknown): void {
   const p = settingsSchema.safeParse(input);
   if (!p.success) throw badRequest("settings_invalid");
   const d = p.data;
-  db.prepare("UPDATE workspaces SET name=?, issuer_email=?, locale=?, legal_name=?, document=?, phone=?, website=?, address=?, about=?, payment_info=?, auto_remind_days=? WHERE id=?").run(
-    d.name, d.issuerEmail, d.locale, d.legalName, digitsOnly(d.document), d.phone, d.website, d.address, d.about, d.paymentInfo, d.autoRemindDays, ws,
+  db.prepare("UPDATE workspaces SET name=?, issuer_email=?, interface_locale=?, locale=CASE WHEN ? IN ('pt-BR','en') THEN ? ELSE locale END, legal_name=?, document=?, phone=?, website=?, address=?, about=?, payment_info=?, auto_remind_days=? WHERE id=?").run(
+    d.name, d.issuerEmail, d.locale, d.locale, d.locale, d.legalName, digitsOnly(d.document), d.phone, d.website, d.address, d.about, d.paymentInfo, d.autoRemindDays, ws,
   );
 }

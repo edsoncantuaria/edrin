@@ -4,9 +4,10 @@ import type { Db } from "@/lib/db";
 import { tx } from "@/lib/db";
 import { addDays, nowIso } from "@/lib/clock";
 import { newId, newToken, sha256 } from "@/lib/crypto";
-import { localeSchema, type Locale } from "@/lib/types";
+import { defaultCurrency, localeSchema, type Locale } from "@/lib/types";
 import { AppError, badRequest } from "./errors";
 import { sendMail } from "@/lib/mail";
+import { tm } from "@/lib/i18n-mail";
 import { seedStarter } from "./starter";
 
 const N = 16384;
@@ -29,7 +30,7 @@ export const signupSchema = z.object({
   name: z.string().trim().min(1).max(120),
   email: z.string().trim().toLowerCase().email().max(200),
   password: z.string().min(8).max(200),
-  locale: localeSchema.default("pt-BR"),
+  locale: localeSchema.default("en"),
 });
 
 export function signup(db: Db, input: unknown): { userId: string; workspaceId: string } {
@@ -41,7 +42,8 @@ export function signup(db: Db, input: unknown): { userId: string; workspaceId: s
     const wid = newId();
     const uid = newId();
     const at = nowIso();
-    db.prepare("INSERT INTO workspaces (id, name, locale, issuer_email, created_at) VALUES (?,?,?,?,?)").run(wid, name, locale, email, at);
+    // A coluna antiga só aceita pt-BR/en; o idioma escolhido (inclusive espanhol) mora em interface_locale.
+    db.prepare("INSERT INTO workspaces (id, name, locale, interface_locale, currency, issuer_email, created_at) VALUES (?,?,?,?,?,?,?)").run(wid, name, locale === "pt-BR" ? "pt-BR" : "en", locale, defaultCurrency(locale), email, at);
     db.prepare("INSERT INTO users (id, workspace_id, email, password_hash, created_at) VALUES (?,?,?,?,?)").run(uid, wid, email, hashPassword(password), at);
     seedStarter(db, wid, locale);
     return { userId: uid, workspaceId: wid };
@@ -71,7 +73,7 @@ export function resolveSession(db: Db, token: string | undefined): SessionUser |
   if (!token) return null;
   const r = db
     .prepare(
-      `SELECT u.id AS userId, u.email, w.id AS workspaceId, w.name AS workspaceName, w.locale, w.issuer_email AS issuerEmail, s.expires_at
+      `SELECT u.id AS userId, u.email, w.id AS workspaceId, w.name AS workspaceName, COALESCE(w.interface_locale, w.locale) AS locale, w.issuer_email AS issuerEmail, s.expires_at
        FROM sessions s JOIN users u ON u.id=s.user_id JOIN workspaces w ON w.id=u.workspace_id WHERE s.token_hash=?`,
     )
     .get(sha256(token)) as (SessionUser & { expires_at: string }) | undefined;
@@ -91,12 +93,13 @@ export function destroySession(db: Db, token: string | undefined): void {
 /** Resposta idêntica para e-mail existente e inexistente. */
 export async function requestReset(db: Db, emailRaw: string, baseUrl: string): Promise<void> {
   const email = emailRaw.trim().toLowerCase();
-  const u = db.prepare("SELECT id FROM users WHERE email=?").get(email) as { id: string } | undefined;
+  const u = db.prepare("SELECT u.id, COALESCE(w.interface_locale, w.locale) AS locale FROM users u JOIN workspaces w ON w.id=u.workspace_id WHERE u.email=?").get(email) as { id: string; locale: Locale } | undefined;
   if (!u) return;
   const token = newToken();
   const at = nowIso();
   db.prepare("INSERT INTO password_resets (token_hash, user_id, expires_at) VALUES (?,?,?)").run(sha256(token), u.id, addDays(at, 1 / 24));
-  await sendMail({ to: email, subject: "Redefinir senha / Reset password", text: `${baseUrl}/redefinir/${token}\n\nO link vale por 1 hora. / This link is valid for 1 hour.` });
+  const m = tm(u.locale);
+  await sendMail({ to: email, subject: m.resetSubject, text: `${baseUrl}/redefinir/${token}\n\n${m.resetNote}` });
 }
 
 export function resetPassword(db: Db, token: string, password: string): void {
@@ -108,4 +111,9 @@ export function resetPassword(db: Db, token: string, password: string): void {
     db.prepare("UPDATE password_resets SET used_at=? WHERE token_hash=?").run(nowIso(), sha256(token));
     db.prepare("DELETE FROM sessions WHERE user_id=?").run(r.user_id);
   });
+}
+
+/** Idioma escolhido no seletor; vale acima do idioma dos documentos da conta. */
+export function saveInterfaceLocale(db: Db, workspaceId: string, locale: Locale): void {
+  db.prepare("UPDATE workspaces SET interface_locale=? WHERE id=?").run(locale, workspaceId);
 }

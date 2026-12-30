@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Download, Paperclip, Trash2 } from "lucide-react";
+import { Download, Paperclip, Trash2 } from "@/components/Icon";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { api, ApiError } from "@/lib/client";
-import { errMessage, tr } from "@/lib/i18n";
+import { tr, apiMessage } from "@/lib/i18n";
 import { tu } from "@/lib/i18n-ui";
 import type { AttachmentView } from "@/lib/service/attachments";
 import type { Locale } from "@/lib/types";
@@ -35,11 +35,11 @@ export function AttachmentsPanel({
       fd.append("file", file);
       const res = await fetch(`/api/proposals/${proposalId}/attachments`, { method: "POST", body: fd });
       const data = await res.json();
-      if (!res.ok) throw new ApiError(res.status, data.error ?? "internal", data.message ?? "Erro");
+      if (!res.ok) throw new ApiError(res.status, data.error ?? "internal", data.message);
       setItems((prev) => [data.item, ...prev]);
       router.refresh();
     } catch (e) {
-      setErr(e instanceof ApiError ? e.message : errMessage(locale, "internal"));
+      setErr(apiMessage(locale, e));
     } finally {
       setBusy(false);
     }
@@ -54,7 +54,7 @@ export function AttachmentsPanel({
       setDeleting(null);
       router.refresh();
     } catch (e) {
-      setErr(e instanceof ApiError ? e.message : errMessage(locale, "internal"));
+      setErr(apiMessage(locale, e));
       setDeleting(null);
     } finally {
       setBusy(false);

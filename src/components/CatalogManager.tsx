@@ -2,21 +2,22 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { MoreHorizontal, MoreVertical, Package, Pencil, Plus, Search, Trash2, Upload, X } from "lucide-react";
+import { MoreHorizontal, MoreVertical, Package, Pencil, Plus, Search, Trash2, Upload, X } from "@/components/Icon";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Modal } from "./Modal";
 import { Pager } from "./Pager";
 import { MoneyInput } from "./Inputs";
 import { Toast, type ToastState } from "./Toast";
 import { api, ApiError } from "@/lib/client";
-import { errMessage, tr } from "@/lib/i18n";
+import { tr, apiMessage } from "@/lib/i18n";
 import { formatMoney } from "@/lib/money";
 import { tu } from "@/lib/i18n-ui";
 import { defaultCurrency, type Locale } from "@/lib/types";
 
-type Row = { id: string; name: string; description: string; unit: string; priceCents: number };
+export type CatalogRecord = { id: string; name: string; description: string; unit: string; priceCents: number };
+type Row = CatalogRecord;
 
-function ItemForm({ row, locale, onDone, onSaved, onDeleted }: { row?: Row; locale: Locale; onDone: () => void; onSaved: () => void; onDeleted: () => void }) {
+export function ItemForm({ row, locale, onDone, onSaved, onDeleted }: { row?: Row; locale: Locale; onDone: () => void; onSaved: (saved: CatalogRecord) => void; onDeleted?: () => void }) {
   const t = tr(locale);
   const router = useRouter();
   const [cents, setCents] = useState(row?.priceCents ?? 0);
@@ -26,15 +27,16 @@ function ItemForm({ row, locale, onDone, onSaved, onDeleted }: { row?: Row; loca
   const id = row?.id ?? "new";
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    e.stopPropagation();
     const f = new FormData(e.currentTarget);
     setBusy(true); setErr("");
-    try { await api(row ? `/api/catalog/${row.id}` : "/api/catalog", row ? "PUT" : "POST", { name: f.get("name"), description: f.get("description"), unit: f.get("unit"), priceCents: cents }); router.refresh(); onSaved(); onDone(); }
-    catch (x) { setErr(errMessage(locale, x instanceof ApiError ? x.code : "internal")); setBusy(false); }
+    try { const saved = await api<CatalogRecord>(row ? `/api/catalog/${row.id}` : "/api/catalog", row ? "PUT" : "POST", { name: f.get("name"), description: f.get("description"), unit: f.get("unit"), priceCents: cents }); router.refresh(); onSaved(saved); onDone(); }
+    catch (x) { setErr(apiMessage(locale, x)); setBusy(false); }
   }
   async function remove() {
     if (!row) return;
     setBusy(true);
-    try { await api(`/api/catalog/${row.id}`, "DELETE"); router.refresh(); onDeleted(); onDone(); }
+    try { await api(`/api/catalog/${row.id}`, "DELETE"); router.refresh(); onDeleted?.(); onDone(); }
     finally { setBusy(false); setAskDel(false); }
   }
   return (
@@ -49,7 +51,7 @@ function ItemForm({ row, locale, onDone, onSaved, onDeleted }: { row?: Row; loca
       <div className="row">
         <button className="btn btn-primary" disabled={busy}>{t.save}</button>
         <button type="button" className="btn btn-ghost" onClick={onDone}>{t.cancel}</button>
-        {row && <button type="button" className="btn btn-danger" style={{ marginLeft: "auto" }} onClick={() => setAskDel(true)}>{t.delete}</button>}
+        {row && onDeleted && <button type="button" className="btn btn-danger" style={{ marginLeft: "auto" }} onClick={() => setAskDel(true)}>{t.delete}</button>}
       </div>
       <ConfirmDialog open={askDel} title={tu(locale).confirmTitle} message={t.confirmDelete} confirmLabel={t.delete} cancelLabel={t.cancel} danger busy={busy} onConfirm={remove} onCancel={() => setAskDel(false)} />
     </form>
@@ -88,7 +90,7 @@ export function CatalogManager({ items, total, page, q, locale }: { items: Row[]
       setToast({ message: t.imported(data.imported), actionLabel: t.createProposal, actionHref: "/propostas/nova" });
       router.refresh();
     } catch (x) {
-      setToast({ message: x instanceof ApiError && x.message !== x.code ? x.message : errMessage(locale, x instanceof ApiError ? x.code : "internal"), tone: "err" });
+      setToast({ message: apiMessage(locale, x), tone: "err" });
     } finally {
       if (csvRef.current) csvRef.current.value = "";
     }
@@ -103,7 +105,7 @@ export function CatalogManager({ items, total, page, q, locale }: { items: Row[]
       setToast({ message: u.itemDeleted });
       router.refresh();
     } catch (x) {
-      setToast({ message: errMessage(locale, x instanceof ApiError ? x.code : "internal"), tone: "err" });
+      setToast({ message: apiMessage(locale, x), tone: "err" });
       setDeleting(null);
     } finally {
       setBusy(false);
@@ -168,7 +170,7 @@ export function CatalogManager({ items, total, page, q, locale }: { items: Row[]
           )}
           {items.length === 0 ? <p className="muted">{u.noMatch}</p> : (
             <div className="tbl-wrap" style={{ overflow: "visible" }}>
-              <table className="tbl">
+              <table className="tbl resp">
                 <thead><tr><th scope="col">{u.colItem}</th><th scope="col">{u.colDescription}</th><th scope="col">{u.colUnit}</th><th scope="col" className="n">{u.colPrice}</th><th scope="col" style={{ width: 48 }}><span className="sr">{u.rowActions}</span></th></tr></thead>
                 <tbody>
                   {items.map((r, idx) => {
@@ -177,8 +179,8 @@ export function CatalogManager({ items, total, page, q, locale }: { items: Row[]
                       <tr key={r.id} className="click-row" onClick={() => setEditing(r.id)}>
                         <td><b>{r.name}</b></td>
                         <td className="muted">{r.description || "—"}</td>
-                        <td>{r.unit || "—"}</td>
-                        <td className="n"><b>{formatMoney(r.priceCents, locale, defaultCurrency(locale))}</b></td>
+                        <td data-l={u.colUnit}>{r.unit || "—"}</td>
+                        <td className="n" data-l={u.colPrice}><b>{formatMoney(r.priceCents, locale, defaultCurrency(locale))}</b></td>
                         <td className="n" onClick={(e) => e.stopPropagation()}>
                           <div className="menu-wrap">
                             <button
@@ -211,7 +213,7 @@ export function CatalogManager({ items, total, page, q, locale }: { items: Row[]
               </table>
             </div>
           )}
-          <Pager base="/catalogo" params={{ q }} page={page} total={total} labels={{ prev: u.prev, next: u.next, of: u.of }} />
+          <Pager base="/catalogo" params={{ q }} page={page} total={total} labels={{ nav: u.pagination, prev: u.prev, next: u.next, of: u.of }} />
         </>
       )}
 

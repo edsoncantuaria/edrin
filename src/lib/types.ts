@@ -7,10 +7,17 @@ const bp = z.number().int().min(0).max(10_000);
  * `strict` vale para enviar, salvar modelo e importar. O rascunho usa a versão frouxa (nome vazio, quantidade 0 etc.)
  * para nunca perder o que a pessoa digitou; o editor lista o que falta antes de enviar (lib/validate.ts).
  */
+export type Locale = "pt-BR" | "en" | "es";
+export const LOCALES = ["en", "pt-BR", "es"] as const;
+export const localeSchema = z.enum(LOCALES);
+export const isLocale = (v: unknown): v is Locale => (LOCALES as readonly unknown[]).includes(v);
+/** Etiqueta BCP 47 usada em Intl (datas e moeda). */
+export const intlTag = (l: Locale): string => (l === "pt-BR" ? "pt-BR" : l === "es" ? "es-ES" : "en-US");
+
 export const currencySchema = z.enum(["BRL", "USD"]).default("BRL");
 export type Currency = "BRL" | "USD";
-/** Moeda padrão de cada idioma: inglês em dólar, português em real. A pessoa pode trocar à vontade. */
-export const defaultCurrency = (lang: "pt-BR" | "en"): Currency => (lang === "en" ? "USD" : "BRL");
+/** Moeda padrão de cada idioma: inglês em dólar; português e espanhol em real. A pessoa pode trocar à vontade. */
+export const defaultCurrency = (lang: Locale): Currency => (lang === "en" ? "USD" : "BRL");
 
 const build = (strict: boolean) => {
   const req = (max: number) => (strict ? z.string().trim().min(1).max(max) : z.string().trim().max(max));
@@ -57,7 +64,7 @@ const build = (strict: boolean) => {
     installments: z.number().int().min(1).max(48),
     entry: discount,
     validityDays: z.number().int().min(1).max(365),
-    lang: z.enum(["pt-BR", "en"]),
+    lang: localeSchema,
     currency: currencySchema,
     palette: z.enum(["papel", "tinta"]),
     terms: z.string().max(8000).default(""),
@@ -75,8 +82,9 @@ export type Snapshot = {
 };
 export type StoredData = ProposalData & { snapshot?: Snapshot };
 
-export const emptyData = (lang: "pt-BR" | "en"): ProposalData => ({
-  title: lang === "en" ? "New proposal" : "Nova proposta",
+const NEW_TITLE: Record<Locale, string> = { en: "New proposal", "pt-BR": "Nova proposta", es: "Nueva propuesta" };
+export const emptyData = (lang: Locale): ProposalData => ({
+  title: NEW_TITLE[lang],
   context: "",
   objectives: "",
   approach: "",
@@ -101,11 +109,9 @@ export const emptyData = (lang: "pt-BR" | "en"): ProposalData => ({
   terms: "",
 });
 
-export type Locale = "pt-BR" | "en";
-export const localeSchema = z.enum(["pt-BR", "en"]);
-
 export type ClientRow = { id: string; name: string; company: string; email: string; phone: string; document: string; notes: string; avatar: string; created_at: string };
 export type VersionRow = {
+  render_style?: number | null;
   id: string; proposal_id: string; version: number; status: import("./status").Status; data: string; total_cents: number;
   selected_optionals?: string;
   token: string | null; doc_hash: string | null; decline_reason: string | null; created_at: string; updated_at: string;
