@@ -29,7 +29,7 @@
 > Versión 0.3.1, instancia única (un dueño por espacio), lista para usar en producción en tu propio servidor. Las propuestas usan firma electrónica avanzada (Ley brasileña 14.063/2020) con adjunto opcional de PDF firmado en gov.br/ICP-Brasil, y cobro por boleto vinculado a las cuotas (manual o vía Asaas). Define `BRIO_SMTP_URL` para que los correos lleguen a las personas; sin eso van a un archivo de registro. Ver [docs/runbook.md](docs/runbook.md).
 
 <div align="center">
-  <img src="./docs/screenshots/hoje.jpg" alt="Pantalla Hoy de Edrin: propuestas esperando respuesta, lo que requiere atención y actividad reciente" width="760">
+  <img src="./docs/screenshots/landing-1440.png" alt="Landing de Edrin en escritorio" width="760">
 </div>
 
 ## Qué es
@@ -48,13 +48,11 @@ Tecnología: Next.js 16 (App Router, TypeScript), SQLite mediante `node:sqlite`,
 | --- | --- |
 | ![Editor de Edrin: formulario de ítems a la izquierda y la vista previa del PDF A4 a la derecha](./docs/screenshots/editor.jpg) | ![Lista de propuestas de Edrin filtrada por estado](./docs/screenshots/propostas.jpg) |
 
-| Enlace del cliente, sin necesidad de cuenta | Pantalla Hoy |
+| Landing (escritorio) | Pantalla Hoy |
 | --- | --- |
-| ![Enlace de la propuesta que el cliente abre sin cuenta](./docs/screenshots/link.jpg) | ![Pantalla Hoy de Edrin con importes esperando respuesta](./docs/screenshots/hoje.jpg) |
+| ![Landing de Edrin en escritorio](./docs/screenshots/landing-1440.png) | ![Pantalla Hoy de Edrin con importes esperando respuesta](./docs/screenshots/hoje.jpg) |
 
-| Demostración pública en /demo: formulario y vista previa A4 real, sin cuenta | De la landing al PDF descargado, en cuatro cuadros |
-| --- | --- |
-| ![Generador público de demostración con el ejemplo ficticio Ateliê Horizonte y la vista previa A4](./docs/screenshots/demo.jpg) | ![Animación de la landing, del formulario de la demostración, de la vista previa A4 y de la lista de la sesión tras descargar](./docs/preview.gif) |
+<p align="center"><img src="./docs/screenshots/landing-390.png" alt="Landing de Edrin en el móvil" width="260"><br>Landing (móvil)</p>
 
 ## Qué no es
 
@@ -83,6 +81,8 @@ Para solo generar un PDF, abre http://localhost:3000/demo — sin cuenta, con ej
 Personalización: tu logo (pantalla Cuenta, o directamente en el formulario de la demostración) aparece en la portada del PDF y en el enlace del cliente; el texto de las condiciones y las plantillas de cláusulas se editan por propuesta en el editor y se guardan en plantillas para reutilizar. Para una demostración con datos, en otra terminal: `npm run seed` (datos de ejemplo opcionales, cuenta `demo@edrin.test`, contraseña en `scripts/seed.mjs`).
 
 ## Instalación
+
+La migración 12, `idioma_da_interface_e_codigos_de_acesso`, añade el idioma de la interfaz, el estilo de representación de las propuestas y la tabla `access_codes` de los enlaces públicos. La variable opcional `BRIO_LIMIT_ACCESS` (predeterminado `10`) limita las solicitudes de código de acceso a los enlaces públicos por IP cada 15 minutos.
 
 Producción ejecuta el servidor standalone.
 
@@ -121,7 +121,7 @@ Las contrapartidas (SQLite, PDF en el navegador, aceptación simple, límites en
 
 ## i18n
 
-Interfaz y PDF en portugués (predeterminado) e inglés. El idioma viene de la cuenta, luego de la cookie `edrin_lang`, luego del navegador. La landing tiene un selector.
+Interfaz y PDF en inglés (predeterminado), portugués de Brasil y español. El idioma viene de la cuenta, luego de la cookie `edrin_lang`; sin elección, queda en inglés. La landing tiene un selector.
 
 ## Preguntas frecuentes
 

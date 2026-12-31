@@ -29,7 +29,7 @@
 > Version 0.3.1, single instance (one owner per workspace), ready to use in production on your own server. Proposals use advanced electronic signature (Brazilian Law 14.063/2020) with optional gov.br/ICP-Brasil PDF attachment, and installment boleto billing (manual or via Asaas). Set `BRIO_SMTP_URL` so emails reach people; without it they go to a log file. See [docs/runbook.md](docs/runbook.md).
 
 <div align="center">
-  <img src="./docs/screenshots/hoje.jpg" alt="Edrin Today screen: proposals waiting for an answer, what needs attention and recent activity" width="760">
+  <img src="./docs/screenshots/landing-1440.png" alt="Edrin landing page on desktop" width="760">
 </div>
 
 ## What it is
@@ -48,13 +48,11 @@ Stack: Next.js 16 (App Router, TypeScript), SQLite through `node:sqlite`, `@reac
 | --- | --- |
 | ![Edrin editor: item form on the left and the A4 PDF preview on the right](./docs/screenshots/editor.jpg) | ![Edrin proposals list filtered by status](./docs/screenshots/propostas.jpg) |
 
-| Client link, no account needed | Today screen |
+| Landing page (desktop) | Today screen |
 | --- | --- |
-| ![Proposal link the client opens without an account](./docs/screenshots/link.jpg) | ![Edrin Today screen with amounts waiting for an answer](./docs/screenshots/hoje.jpg) |
+| ![Edrin landing page on desktop](./docs/screenshots/landing-1440.png) | ![Edrin Today screen with amounts waiting for an answer](./docs/screenshots/hoje.jpg) |
 
-| Public demo at /demo: form and real A4 preview, no account | Landing to downloaded PDF, in four frames |
-| --- | --- |
-| ![Public demo generator with the fictional Ateliê Horizonte example and the A4 preview](./docs/screenshots/demo.jpg) | ![Animation of the landing, the demo form, the A4 preview and the session list after downloading](./docs/preview.gif) |
+<p align="center"><img src="./docs/screenshots/landing-390.png" alt="Edrin landing page on a phone" width="260"><br>Landing page (mobile)</p>
 
 ## What it is not
 
@@ -83,6 +81,8 @@ To just generate a PDF, open http://localhost:3000/demo — no account, fictiona
 Customizing: your logo (Account screen, or right in the demo form) appears on the PDF cover and the client link; the terms text and clause templates are edited per proposal in the editor and saved in templates for reuse. For a populated demo, in a second terminal: `npm run seed` (optional sample data, account `demo@edrin.test`, password in `scripts/seed.mjs`).
 
 ## Install
+
+Migration 12, `idioma_da_interface_e_codigos_de_acesso`, adds the interface language, the proposal rendering style and the `access_codes` table for public links. The optional `BRIO_LIMIT_ACCESS` (default `10`) limits public-link access code requests per IP every 15 minutes.
 
 Production runs the standalone server.
 
@@ -121,7 +121,7 @@ Trade-offs (SQLite, browser-side PDF, simple acceptance, in-memory limits) are i
 
 ## i18n
 
-Interface and PDF in Portuguese (default) and English. The language comes from the account, then the `edrin_lang` cookie, then the browser. The landing page has a switch.
+Interface and PDF in English (default), Brazilian Portuguese and Spanish. The language comes from the account, then the `edrin_lang` cookie, and falls back to English. The landing page has a switch.
 
 ## FAQ
 
